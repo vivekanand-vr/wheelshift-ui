@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { RoleGuard } from "@/components/common/RoleGuard";
+import { Can } from "@/lib/rbac";
 import { ShieldAlert, AlertTriangle } from "lucide-react";
 import type { ResourceType } from "../../types";
 import { Typography } from "@/components/ui/typography";
@@ -45,7 +45,7 @@ export function RevokeAllACLDialog({
   if (!resourceType || !resourceId) return null;
 
   return (
-    <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
+    <Can permission="rbac:acl:purge">
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent className="sm:max-w-125">
           <DialogHeader>
@@ -158,6 +158,6 @@ export function RevokeAllACLDialog({
           </div>
         </DialogContent>
       </Dialog>
-    </RoleGuard>
+    </Can>
   );
 }

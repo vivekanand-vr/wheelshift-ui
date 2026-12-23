@@ -1,61 +1,90 @@
-import type { UserRole } from "@/types";
-
 /**
- * Check if a user has permission to access a route based on their role
+ * Permission codes the backend checks (its `Perm.java`). A user's codes come
+ * from `/auth/me`: those of their roles plus any granted to them personally,
+ * so gate the UI on these and never on role names.
  */
-export function hasAccess(
-  userRole: UserRole,
-  allowedRoles?: UserRole[]
+export type PermissionCode =
+  | "cars:read"
+  | "cars:write"
+  | "cars:delete"
+  | "motorcycles:read"
+  | "motorcycles:write"
+  | "motorcycles:delete"
+  | "inventory:statistics"
+  | "inventory:value"
+  | "vehicle-models:read"
+  | "vehicle-models:write"
+  | "vehicle-models:delete"
+  | "storage:read"
+  | "storage:create"
+  | "storage:update"
+  | "storage:delete"
+  | "inspections:read"
+  | "inspections:create"
+  | "inspections:update"
+  | "inspections:delete"
+  | "clients:read"
+  | "clients:write"
+  | "clients:delete"
+  | "clients:statistics"
+  | "inquiries:read"
+  | "inquiries:write"
+  | "inquiries:assign"
+  | "inquiries:convert"
+  | "inquiries:delete"
+  | "lead-scoring:read"
+  | "reservations:read"
+  | "reservations:write"
+  | "reservations:convert"
+  | "reservations:deposit"
+  | "sales:read"
+  | "sales:create"
+  | "sales:update"
+  | "sales:delete"
+  | "sales:totals"
+  | "transactions:read"
+  | "transactions:create"
+  | "transactions:update"
+  | "transactions:delete"
+  | "employees:lookup"
+  | "employees:read"
+  | "employees:write"
+  | "employees:delete"
+  | "tasks:read"
+  | "tasks:write"
+  | "tasks:assign"
+  | "tasks:delete"
+  | "tasks:statistics"
+  | "events:read"
+  | "events:write"
+  | "events:delete"
+  | "files:read"
+  | "files:upload"
+  | "files:archive"
+  | "files:delete"
+  | "files:admin"
+  | "dashboards:admin"
+  | "dashboards:sales"
+  | "dashboards:inspector"
+  | "dashboards:finance"
+  | "dashboards:store-manager"
+  | "notifications:admin"
+  | "notification-templates:read"
+  | "notification-templates:write"
+  | "notification-templates:delete"
+  | "audit-logs:read"
+  | "rbac:read"
+  | "rbac:roles:assign"
+  | "rbac:scopes:manage"
+  | "rbac:acl:manage"
+  | "rbac:acl:purge"
+  | "rbac:permissions:grant";
+
+/** True when the user holds the permission, or any one of a list. */
+export function hasPermission(
+  held: readonly string[] | undefined,
+  required: PermissionCode | readonly PermissionCode[]
 ): boolean {
-  if (!allowedRoles || allowedRoles.length === 0) {
-    return true;
-  }
-  return allowedRoles.includes(userRole);
-}
-
-/**
- * Check if a user has one of multiple roles
- */
-export function hasRole(userRole: UserRole, roles: UserRole[]): boolean {
-  return roles.includes(userRole);
-}
-
-/**
- * Check if a user is an admin
- */
-export function isAdmin(userRole: UserRole): boolean {
-  return userRole === "ADMIN" || userRole === "SUPER_ADMIN";
-}
-
-/**
- * Check if a user is a manager or above
- */
-export function isManagerOrAbove(userRole: UserRole): boolean {
-  return ["ADMIN", "SUPER_ADMIN", "STORE_MANAGER"].includes(userRole);
-}
-
-/**
- * Get role priority (higher number = more permissions)
- */
-export function getRolePriority(role: UserRole): number {
-  const priorities: Record<UserRole, number> = {
-    SUPER_ADMIN: 6,
-    ADMIN: 5,
-    STORE_MANAGER: 4,
-    SALES: 3,
-    INSPECTOR: 2,
-    FINANCE: 2,
-    USER: 1,
-  };
-  return priorities[role] || 0;
-}
-
-/**
- * Check if a role has higher priority than another
- */
-export function hasHigherRole(
-  userRole: UserRole,
-  compareRole: UserRole
-): boolean {
-  return getRolePriority(userRole) > getRolePriority(compareRole);
+  const codes = typeof required === "string" ? [required] : required;
+  return codes.some((code) => held?.includes(code));
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Input } from "@/components/ui/input";
 import { Container } from "@/components/common/Container";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmployeesTable } from "./employee/EmployeesTable";
@@ -11,7 +10,6 @@ import {
   EmployeeDataScopesDialog,
   EmployeePermissionsDialog,
 } from "./employee";
-import { Search } from "lucide-react";
 import type { Employee } from "@/types";
 
 export function EmployeesFeature() {
@@ -41,36 +39,15 @@ export function EmployeesFeature() {
   return (
     <Container>
       <PageHeader
-        title="Employees"
+        title="Employee access"
         description="Manage employee roles, permissions, and data access"
       />
 
-      <div className="space-y-6">
-        {/* Search Bar */}
-        <div className="relative max-w-md">
-          <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-          <Input
-            placeholder="Search employees..."
-            value={employeeManagement.search}
-            onChange={(e) => employeeManagement.setSearch(e.target.value)}
-            className="pl-9"
-          />
-        </div>
-
-        <EmployeesTable
-          employees={employeeManagement.employees}
-          employeesLoading={employeeManagement.employeesLoading}
-          totalPages={employeeManagement.totalPages}
-          totalElements={employeeManagement.totalElements}
-          currentPage={employeeManagement.currentPage}
-          pageSize={employeeManagement.pageSize}
-          search={employeeManagement.search}
-          onManageRoles={handleManageRoles}
-          onManageScopes={handleManageScopes}
-          onManagePermissions={handleManagePermissions}
-          onPageChange={employeeManagement.setCurrentPage}
-        />
-      </div>
+      <EmployeesTable
+        onManageRoles={handleManageRoles}
+        onManageScopes={handleManageScopes}
+        onManagePermissions={handleManagePermissions}
+      />
 
       {/* Dialogs */}
       <EmployeeRolesDialog

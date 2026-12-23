@@ -1,8 +1,3 @@
-export type UserRole =
-  | "SUPER_ADMIN"
-  | "ADMIN"
-  | "SALES"
-  | "INSPECTOR"
-  | "FINANCE"
-  | "STORE_MANAGER"
-  | "USER";
+import type { Dto } from "./api";
+
+export type UserRole = NonNullable<Dto<"AuthResponse">["roles"]>[number];

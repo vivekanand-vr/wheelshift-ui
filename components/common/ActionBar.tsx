@@ -1,0 +1,106 @@
+"use client";
+
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { enumLabel } from "@/lib/format";
+
+const STATUS_PREFIX = "CHANGE_STATUS:";
+
+/** Every action the API can offer, in the order the buttons appear. */
+const ACTION_LABELS = {
+  CONVERT_TO_SALE: "Convert to sale",
+  CONVERT_TO_RESERVATION: "Convert to reservation",
+  CREATE_RESERVATION: "Reserve",
+  CREATE_INQUIRY: "New lead",
+  CREATE_INSPECTION: "Inspect",
+  MARK_DEPOSIT_PAID: "Mark deposit paid",
+  MARK_DEPOSIT_UNPAID: "Mark deposit unpaid",
+  SCORE_LEAD: "Score lead",
+  ASSIGN: "Assign",
+  MOVE: "Move",
+  EDIT: "Edit",
+  CANCEL: "Cancel",
+  DELETE: "Delete",
+} as const;
+
+export type RecordAction = keyof typeof ACTION_LABELS;
+
+const DESTRUCTIVE: RecordAction[] = ["CANCEL", "DELETE"];
+
+interface ActionBarProps {
+  /** `allowedActions` of the record: what this user may do with it now */
+  allowedActions: readonly string[] | undefined;
+  handlers: Partial<Record<RecordAction, () => void>>;
+  onChangeStatus?: (status: string) => void;
+  /** Labels that differ for this record, for example "Cancel reservation" */
+  labels?: Partial<Record<RecordAction, string>>;
+  disabled?: boolean;
+}
+
+/** The buttons of a detail page: exactly the actions the API allows. */
+export function ActionBar({
+  allowedActions = [],
+  handlers,
+  onChangeStatus,
+  labels,
+  disabled,
+}: ActionBarProps) {
+  const actions = (Object.keys(ACTION_LABELS) as RecordAction[]).filter(
+    (action) => allowedActions.includes(action) && handlers[action]
+  );
+  const statuses = onChangeStatus
+    ? allowedActions
+        .filter((action) => action.startsWith(STATUS_PREFIX))
+        .map((action) => action.slice(STATUS_PREFIX.length))
+    : [];
+
+  const button = (action: RecordAction, index: number) => (
+    <Button
+      key={action}
+      variant={
+        DESTRUCTIVE.includes(action)
+          ? "destructive"
+          : index === 0
+            ? "default"
+            : "outline"
+      }
+      onClick={handlers[action]}
+      disabled={disabled}
+    >
+      {labels?.[action] ?? ACTION_LABELS[action]}
+    </Button>
+  );
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {actions.filter((a) => !DESTRUCTIVE.includes(a)).map(button)}
+      {statuses.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" disabled={disabled}>
+              Change status
+              <ChevronDown />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {statuses.map((status) => (
+              <DropdownMenuItem
+                key={status}
+                onClick={() => onChangeStatus?.(status)}
+              >
+                {enumLabel(status)}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {actions.filter((a) => DESTRUCTIVE.includes(a)).map(button)}
+    </div>
+  );
+}

@@ -32,16 +32,7 @@ The Access Control feature provides a comprehensive Role-Based Access Control (R
 
 ### Feature Protection
 
-The entire feature is wrapped in `RoleGuard` to ensure only authorized users can access it:
-
-```tsx
-<RoleGuard
-  allowedRoles={["SUPER_ADMIN", "ADMIN"]}
-  fallback={<AccessDeniedMessage />}
->
-  <AccessControlFeature />
-</RoleGuard>
-```
+Each page opens only with its permission: `rbac:read` for all of them, and also `employees:read` for employee access. Buttons follow their own permissions, such as `rbac:roles:assign`, `rbac:acl:manage` and `rbac:permissions:grant`. See [Permissions](../permissions/README.md).
 
 ---
 
@@ -362,45 +353,7 @@ import { AddPermissionDialog } from "@/features/access-control";
   1. **Role-Based Permissions:** Checked and disabled (cannot be modified)
   2. **Custom Permissions:** Checked with remove capability
   3. **Available Permissions:** Unchecked, can be added
-- Checkbox-based selection interfacetect routes based on user permissions:
-
-```typescript
-import { RoleGuard } from "@/lib/rbac";
-
-<RoleGuard permission="EMPLOYEE:write" fallback={<UnauthorizedPage />}>
-  <ProtectedComponent />
-</RoleGuard>
-```
-
-**Features:**
-
-- Checks if user has required permission
-- Supports optional fallback component
-- Redirects to unauthorized page if no fallback provided
-- Works with both role-based and custom permissions
-
-### useRBAC Hook
-
-Check permissions programmatically:
-
-```typescript
-import { useRBAC } from "@/lib/rbac";
-
-function MyComponent() {
-  const { hasPermission, hasAnyPermission, hasAllPermissions } = useRBAC();
-
-  const canEdit = hasPermission("EMPLOYEE:write");
-  const canViewOrEdit = hasAnyPermission(["EMPLOYEE:read", "EMPLOYEE:write"]);
-  const isAdmin = hasAllPermissions(["ROLE:write", "PERMISSION:write"]);
-
-  return (
-    <div>
-      {canEdit && <EditButton />}
-      {canViewOrEdit && <ViewDetails />}
-    </div>
-  );
-}
-```
+- Checkbox-based selection
 
 ---
 
@@ -1094,7 +1047,7 @@ This feature provides a **complete RBAC (Role-Based Access Control) management i
 
 ### Security Features
 
-- ✅ Page-level protection with RoleGuard
+- ✅ Pages and buttons follow permissions
 - ✅ Component-level role checks
 - ✅ Action-level permission validation
 - ✅ SUPER_ADMIN override for all operationsdropdown (Shield icon)
@@ -1107,8 +1060,7 @@ This feature provides a **complete RBAC (Role-Based Access Control) management i
 
 ## Version History
 
-Page-level protection with RoleGuard
-
+- Page-level protection
 - Component-level role checks
 - Action-level permission validation
 - SUPER_ADMIN override for all operations
@@ -1144,8 +1096,8 @@ For issues or questions about the Access Control feature:
 **Ready for Production** ✅
 
 This feature is **fully functional** and ready for immediate use by administrators. All critical functionality has been implemented, tested, and documented.
-oleGuard Component](../roleGuard/README.md)
 
+- [Permissions](../permissions/README.md)
 - [File Structure Guide](../../FILE_STRUCTURE.md)
 - Backend API Documentation: `http://localhost:8080/swagger-ui/index.html#/`API documentation at `http://localhost:8080/swagger-ui/index.html#/`
 

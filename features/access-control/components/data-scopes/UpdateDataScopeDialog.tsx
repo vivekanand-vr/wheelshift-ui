@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { RoleGuard } from "@/components/common/RoleGuard";
+import { Can } from "@/lib/rbac";
 import {
   AlertCircle,
   Check,
@@ -90,7 +90,7 @@ function UpdateDataScopeDialogContent({
   };
 
   return (
-    <RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
+    <Can permission="rbac:scopes:manage">
       <Dialog open={open} onOpenChange={handleDialogOpenChange}>
         <DialogContent className="sm:max-w-150">
           <DialogHeader>
@@ -226,7 +226,7 @@ function UpdateDataScopeDialogContent({
           </form>
         </DialogContent>
       </Dialog>
-    </RoleGuard>
+    </Can>
   );
 }
 

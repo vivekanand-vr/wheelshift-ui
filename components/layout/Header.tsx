@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
+import { Bell, LogOut, Moon, Sun, User } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Typography } from "@/components/ui/typography";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,121 +13,88 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Bell, Moon, Sun, Search, LogOut, Settings, User } from "lucide-react";
+import { Typography } from "@/components/ui/typography";
 import { useAuth } from "@/features/auth";
+import { useUnreadCount } from "@/features/notifications";
+import { enumLabel, getInitials } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 
 export function Header() {
   const { user, logout } = useAuth();
   const { mode, toggleTheme } = useTheme();
-
-  const handleLogout = async () => {
-    await logout();
-  };
+  const { data: unread = 0 } = useUnreadCount();
+  const themeLabel = `Switch to ${mode === "light" ? "dark" : "light"} mode`;
 
   return (
-    <header className="border-border bg-header-background sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b px-6 dark:bg-neutral-950">
-      {/* Search */}
-      <div className="max-w-md flex-1">
-        <div className="relative">
-          <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-          <Input
-            type="search"
-            placeholder="Search..."
-            className="bg-background pl-9"
-          />
-        </div>
-      </div>
+    <header className="border-border bg-background sticky top-0 z-40 flex h-16 items-center justify-end gap-2 border-b px-6 dark:bg-neutral-950">
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={toggleTheme}
+        title={themeLabel}
+        aria-label={themeLabel}
+      >
+        {mode === "light" ? (
+          <Moon className="h-5 w-5" />
+        ) : (
+          <Sun className="h-5 w-5" />
+        )}
+      </Button>
 
-      {/* Actions */}
-      <div className="flex items-center gap-2">
-        {/* Theme Toggle */}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleTheme}
-          title={`Switch to ${mode === "light" ? "dark" : "light"} mode`}
+      <Button variant="ghost" size="icon" className="relative" asChild>
+        <Link
+          href="/notifications"
+          title="Notifications"
+          aria-label={`Notifications, ${unread} unread`}
         >
-          {mode === "light" ? (
-            <Moon className="h-5 w-5" />
-          ) : (
-            <Sun className="h-5 w-5" />
+          <Bell className="h-5 w-5" />
+          {unread > 0 && (
+            <Badge
+              variant="destructive"
+              className="absolute -top-1 -right-1 h-5 min-w-5 px-1 tabular-nums"
+            >
+              {unread > 99 ? "99+" : unread}
+            </Badge>
           )}
-        </Button>
+        </Link>
+      </Button>
 
-        {/* Notifications */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
-              <Badge
-                variant="destructive"
-                className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full p-0 text-xs"
-              >
-                5
-              </Badge>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
-            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <div className="max-h-96 overflow-auto">
-              <div className="p-4 text-center">
-                <Typography variant="muted" className="text-sm">
-                  No new notifications
-                </Typography>
-              </div>
+      {/* User Menu */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="h-auto gap-2 py-1.5 pl-2">
+            <Avatar className="h-8 w-8">
+              <AvatarFallback className="bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 text-xs font-semibold">
+                {getInitials(user?.name)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="hidden flex-col items-start gap-1 md:flex">
+              <Typography variant="small">{user?.name}</Typography>
+              <Typography variant="muted" as="span" className="text-xs">
+                {user?.roles.map(enumLabel).join(", ")}
+              </Typography>
             </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        {/* User Menu */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="gap-2 pl-2">
-              <Avatar className="h-8 w-8">
-                <AvatarFallback className="bg-primary-100 dark:bg-primary-900 text-primary-600 dark:text-primary-400 font-semibold">
-                  {user?.name.charAt(0).toUpperCase() || "U"}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col items-start">
-                <Typography
-                  variant="small"
-                  className="text-sm leading-none font-medium"
-                >
-                  {user?.name || "User"}
-                </Typography>
-                <Typography variant="muted" className="text-xs">
-                  {user?.role || "Guest"}
-                </Typography>
-              </div>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer">
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuLabel>My account</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild className="cursor-pointer">
+            <Link href="/profile">
               <User className="mr-2 h-4 w-4" />
               Profile
-            </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer">
-              <Settings className="mr-2 h-4 w-4" />
-              Settings
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="cursor-pointer text-red-600"
-              onClick={handleLogout}
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="cursor-pointer text-red-600 dark:text-red-400"
+            onClick={() => logout()}
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
   );
 }

@@ -4,11 +4,12 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Typography } from "@/components/ui/typography";
-import { RoleGuard } from "@/components/common/RoleGuard";
+import { Can } from "@/lib/rbac";
 import { Trash2, Calendar, User as UserIcon } from "lucide-react";
 import type { ResourceACL } from "../../types";
 import { ACCESS_LEVEL_ICONS, SUBJECT_TYPE_ICONS } from "../../constants";
-import { getAccessColor, getSubjectColor, formatDateTime } from "../../utils";
+import { formatDateTime } from "@/lib/format";
+import { getAccessColor, getSubjectColor } from "../../utils";
 
 interface ACLEntryProps {
   acl: ResourceACL;
@@ -58,7 +59,7 @@ export function ACLEntry({ acl, onDelete, isDeleting }: ACLEntryProps) {
             </div>
           </div>
 
-          <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
+          <Can permission="rbac:acl:manage">
             <Button
               variant="ghost"
               size="icon"
@@ -68,7 +69,7 @@ export function ACLEntry({ acl, onDelete, isDeleting }: ACLEntryProps) {
             >
               <Trash2 className="h-4 w-4" />
             </Button>
-          </RoleGuard>
+          </Can>
         </div>
 
         {/* Details Section */}

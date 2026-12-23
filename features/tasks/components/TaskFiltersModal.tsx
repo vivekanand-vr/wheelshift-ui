@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, User, Filter } from "lucide-react";
+import { Filter } from "lucide-react";
 import type {
   TaskFilters,
   TaskStatus,
@@ -13,7 +13,7 @@ import {
   TASK_STATUSES,
   TASK_STATUS_DISPLAY,
 } from "../constants";
-import type { EmployeeLookup } from "@/types";
+import { EmployeePicker, type EmployeeOption } from "@/components/pickers";
 import {
   Dialog,
   DialogContent,
@@ -31,9 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { AssignEmployeeModal } from "./AssignEmployeeModal";
 
 interface TaskFiltersModalProps {
   open: boolean;
@@ -57,8 +55,7 @@ export function TaskFiltersModal({
       (showMyTasksOnly && currentUserId ? { assignedToId: currentUserId } : {})
   );
   const [selectedEmployee, setSelectedEmployee] =
-    useState<EmployeeLookup | null>(null);
-  const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+    useState<EmployeeOption | null>(null);
 
   // Sync local state with external currentFilters when modal opens
   useEffect(() => {
@@ -92,15 +89,12 @@ export function TaskFiltersModal({
     setSelectedEmployee(null);
   };
 
-  const handleEmployeeSelect = (employee: EmployeeLookup) => {
+  const handleEmployeeChange = (employee: EmployeeOption | null) => {
     setSelectedEmployee(employee);
-    setFilters({ ...filters, assignedToId: String(employee.id) });
-  };
-
-  const handleRemoveEmployee = () => {
-    setSelectedEmployee(null);
-    const { assignedToId: _assignedToId, ...rest } = filters;
-    setFilters(rest);
+    setFilters({
+      ...filters,
+      assignedToId: employee ? String(employee.id) : undefined,
+    });
   };
 
   const activeFiltersCount = Object.keys(filters).filter(
@@ -129,58 +123,21 @@ export function TaskFiltersModal({
           <div className="space-y-6">
             {/* Assigned To */}
             <div className="flex items-center gap-4">
-              <Label className="min-w-25">Assigned To</Label>
+              <Label htmlFor="assignee-filter" className="min-w-25">
+                Assigned To
+              </Label>
               <div className="flex-1">
-                {selectedEmployee || (showMyTasksOnly && currentUserId) ? (
-                  <div className="flex items-center justify-between rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-9 w-9">
-                        <div className="bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 flex h-full w-full items-center justify-center text-sm font-medium">
-                          {showMyTasksOnly && !selectedEmployee
-                            ? "ME"
-                            : selectedEmployee?.name
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")
-                                .toUpperCase()
-                                .slice(0, 2)}
-                        </div>
-                      </Avatar>
-                      <div>
-                        <p className="font-medium text-neutral-900 dark:text-neutral-100">
-                          {showMyTasksOnly && !selectedEmployee
-                            ? "My Tasks"
-                            : selectedEmployee?.name}
-                        </p>
-                        {selectedEmployee?.position && (
-                          <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                            {selectedEmployee.position}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    {!showMyTasksOnly && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleRemoveEmployee}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    )}
-                  </div>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => setShowEmployeeModal(true)}
-                  >
-                    <User className="mr-2 h-4 w-4" />
-                    Select Employee
-                  </Button>
-                )}
+                <EmployeePicker
+                  id="assignee-filter"
+                  placeholder="Anyone"
+                  value={
+                    showMyTasksOnly
+                      ? { id: Number(currentUserId), name: "My tasks" }
+                      : selectedEmployee
+                  }
+                  onChange={handleEmployeeChange}
+                  disabled={showMyTasksOnly}
+                />
               </div>
             </div>
 
@@ -292,17 +249,6 @@ export function TaskFiltersModal({
           </div>
         </DialogContent>
       </Dialog>
-
-      {!showMyTasksOnly && (
-        <AssignEmployeeModal
-          open={showEmployeeModal}
-          onClose={() => setShowEmployeeModal(false)}
-          onSelect={handleEmployeeSelect}
-          currentAssigneeId={
-            selectedEmployee?.id ? String(selectedEmployee.id) : undefined
-          }
-        />
-      )}
     </>
   );
 }

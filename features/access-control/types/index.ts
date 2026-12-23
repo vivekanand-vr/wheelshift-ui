@@ -5,76 +5,39 @@
 
 // Re-export API error type from global types
 export type { ApiErrorResponse } from "@/types";
+import type { Dto, DtoWith } from "@/types";
 
-export type RoleType =
-  | "SUPER_ADMIN"
-  | "ADMIN"
-  | "SALES"
-  | "INSPECTOR"
-  | "FINANCE"
-  | "STORE_MANAGER"
-  | string; // Allow custom roles
+type Acl = Dto<"ResourceACLResponse">;
+type Scope = Dto<"DataScopeResponse">;
+
+export type RoleType = NonNullable<Dto<"RoleResponse">["name"]>;
 
 /** Resources that support access control entries */
-export type ResourceType =
-  | "CAR"
-  | "CLIENT"
-  | "INQUIRY"
-  | "RESERVATION"
-  | "SALE"
-  | "TRANSACTION";
+export type ResourceType = NonNullable<Acl["resourceType"]>;
+export type AccessLevel = NonNullable<Acl["access"]>;
+export type SubjectType = NonNullable<Acl["subjectType"]>;
+export type ScopeType = NonNullable<Scope["scopeType"]>;
+export type ScopeEffect = NonNullable<Scope["effect"]>;
 
-export type AccessLevel = "READ" | "WRITE" | "ADMIN";
+export type Permission = DtoWith<
+  "PermissionResponse",
+  "id" | "resource" | "action" | "name"
+>;
 
-export type SubjectType = "EMPLOYEE" | "ROLE";
+export type Role = Omit<
+  DtoWith<"RoleResponse", "id" | "name">,
+  "permissions"
+> & { permissions: Permission[] };
 
-export type ScopeType = "LOCATION" | "DEPARTMENT" | "ASSIGNMENT";
+export type EmployeeDataScope = DtoWith<
+  "DataScopeResponse",
+  "id" | "employeeId" | "scopeType" | "scopeValue" | "effect"
+>;
 
-export type ScopeEffect = "INCLUDE" | "EXCLUDE";
-
-export interface Permission {
-  id: number;
-  resource: string;
-  action: string;
-  name: string; // Auto-generated: resource:action
-  description?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface Role {
-  id: number;
-  name: RoleType;
-  description?: string;
-  isSystem: boolean;
-  permissions: Permission[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface EmployeeDataScope {
-  id: number;
-  employeeId: number;
-  scopeType: ScopeType;
-  scopeValue: string;
-  effect: ScopeEffect;
-  description?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ResourceACL {
-  id: number;
-  resourceType: ResourceType;
-  resourceId: number; // ID is a number as per API specification
-  subjectType: SubjectType;
-  subjectId: number;
-  access: AccessLevel;
-  reason?: string; // Optional reason for the ACL entry
-  grantedBy?: number; // Employee ID who granted this ACL
-  createdAt: string;
-  updatedAt: string;
-}
+export type ResourceACL = DtoWith<
+  "ResourceACLResponse",
+  "id" | "resourceType" | "resourceId" | "subjectType" | "subjectId" | "access"
+>;
 
 export interface EmployeeRole {
   employeeId: number;
@@ -125,21 +88,10 @@ export interface ResourceACLRequest {
 
 export type ResourceACLResponse = ResourceACL;
 
-export interface EmployeePermission {
-  id: number;
-  employeeId: number;
-  employeeName: string;
-  employeeEmail: string;
-  permissionId: number;
-  permissionName: string;
-  permissionResource: string;
-  permissionAction: string;
-  grantedBy: number;
-  grantedByName: string;
-  reason?: string;
-  createdAt: string;
-  updatedAt: string;
-}
+export type EmployeePermission = DtoWith<
+  "EmployeePermissionResponse",
+  "id" | "employeeId" | "permissionId"
+>;
 
 export interface EmployeePermissionRequest {
   permissionId: number;

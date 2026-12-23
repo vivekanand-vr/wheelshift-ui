@@ -8,16 +8,13 @@ wheelshift-ui/
 ├── 📂 app/                         # Next.js App Router
 │   ├── 📂 (authenticated)/         # ⭐ Protected routes group
 │   │   ├── layout.tsx             # Auth layout (Sidebar + Header)
-│   │   ├── 📂 analytics/          # Analytics dashboard page
-│   │   ├── 📂 calendar/           # Calendar page
-│   │   ├── 📂 dashboard/          # Main dashboard page
-│   │   ├── 📂 notifications/      # Notifications page
-│   │   ├── 📂 orders/             # Orders management page
-│   │   ├── 📂 products/           # Products page
-│   │   ├── 📂 profile/            # User profile page
-│   │   ├── 📂 settings/           # Settings page
+│   │   ├── 📂 dashboard/          # Live dashboard per role
+│   │   ├── 📂 access-control/     # Roles, permissions, employee access, ACLs
 │   │   ├── 📂 tasks/              # Tasks management page
-│   │   └── 📂 team/               # Team page
+│   │   └── …                      # Placeholders: cars, motorcycles, inspections, locations,
+│   │                              # vehicle-models, leads, clients, reservations, sales,
+│   │                              # transactions, calendar, employees, audit-log,
+│   │                              # settings/templates, notifications, profile
 │   │
 │   ├── 📂 api/                     # API routes
 │   │   ├── 📂 analytics/          # Analytics API endpoints
@@ -40,15 +37,9 @@ wheelshift-ui/
 │   │   ├── 📂 validations/        # Auth-specific Zod schemas
 │   │   └── index.ts               # Feature barrel export
 │   │
-│   ├── 📂 dashboard/               # Dashboard feature
-│   │   ├── 📂 api/                # Dashboard API services
-│   │   ├── 📂 components/         # Dashboard UI components
-│   │   │   ├── 📂 dashboards/    # Role-specific dashboards
-│   │   │   └── 📂 widgets/       # Reusable dashboard widgets
-│   │   ├── 📂 hooks/              # Dashboard business logic hooks
-│   │   ├── 📂 queries/            # React Query configurations
-│   │   ├── 📂 types/              # Dashboard-specific types
-│   │   └── index.ts               # Feature exports
+│   ├── 📂 access-control/          # Roles, permissions, data scopes, ACLs
+│   ├── 📂 dashboard/               # Five live dashboards and their widgets
+│   ├── 📂 notifications/           # Unread count
 │   │
 │   └── 📂 tasks/                   # Tasks management feature
 │       ├── 📂 api/                # Tasks API services, mutations, queries
@@ -72,8 +63,15 @@ wheelshift-ui/
 │   │   ├── Section.tsx            # Section wrapper
 │   │   ├── EmptyState.tsx         # Empty state display
 │   │   ├── ConfirmationDialog.tsx # Confirmation dialog
-│   │   ├── RoleGuard.tsx          # ⭐ Role-based content guard
+│   │   ├── StatusBadge.tsx        # Colored status label
+│   │   ├── ActionBar.tsx          # Buttons from allowedActions
+│   │   ├── FileUpload.tsx         # Photos and documents
+│   │   ├── ErrorState.tsx         # Error, no access or not found, in place
+│   │   ├── FormServerError.tsx    # API error on a form
 │   │   └── index.ts               # Common exports
+│   │
+│   ├── 📂 data/                    # ⭐ DataTable, FilterBar, Pagination
+│   ├── 📂 pickers/                 # ⭐ Employee, client, location, vehicle
 │   │
 │   ├── 📂 ui/                      # shadcn/ui base components
 │   │   ├── avatar.tsx             # Avatar component
@@ -108,7 +106,8 @@ wheelshift-ui/
 │   │
 │   ├── 📂 constants/               # ⭐ Application-wide constants
 │   │   ├── colors.ts              # Theme color system
-│   │   ├── navigation.ts          # Sidebar navigation config
+│   │   ├── navigation.ts          # Menu and page permissions
+│   │   ├── status.ts              # Status colors
 │   │   └── index.ts               # Constants exports
 │   │
 │   ├── 📂 monitoring/              # Application monitoring
@@ -118,8 +117,8 @@ wheelshift-ui/
 │   │
 │   ├── 📂 rbac/                    # ⭐ Role-Based Access Control
 │   │   ├── permissions.ts         # Permission definitions
-│   │   ├── Protected.tsx          # Protected component wrapper
-│   │   ├── useRBAC.ts             # RBAC hook
+│   │   ├── Can.tsx                # Shows children with a permission
+│   │   ├── useCan.ts              # Permission check hook
 │   │   └── index.ts               # RBAC exports
 │   │
 │   ├── 📂 react-query/             # React Query configuration
@@ -138,10 +137,16 @@ wheelshift-ui/
 │   ├── 📂 validations/             # Shared validation schemas
 │   │   └── index.ts               # Common Zod schemas
 │   │
+│   ├── format.ts                   # Rupees, dates, labels
+│   ├── forms.ts                    # API errors into form fields
 │   └── utils.ts                    # Utility functions
 │
+├── 📂 hooks/                       # Shared hooks (useListParams, useDebouncedValue)
+│
 ├── 📂 types/                       # ⭐ Global TypeScript types
-│   ├── user.ts                     # User-related types
+│   ├── generated/api.d.ts          # Generated from the API, do not edit
+│   ├── api.ts                      # Dto<>, Page<>, ApiResponse<>
+│   ├── employee.ts, user.ts        # Derived from the generated types
 │   └── index.ts                    # Type exports
 │
 ├── 📂 assets/                      # Static assets
@@ -190,8 +195,10 @@ Each feature contains:
 **Purpose:** Shared components used across multiple features
 
 - **layout/** - App structure (Sidebar, Header)
-- **common/** - Reusable components (Container, RoleGuard, etc.)
+- **common/** - Reusable components (Container, StatusBadge, ActionBar, etc.)
 - **ui/** - shadcn/ui base components
+- **data/** - Tables with filters in the URL
+- **pickers/** - Searchable choices of records
 - **forms/** - Shared form components
 
 ### 📂 lib/
@@ -201,7 +208,7 @@ Each feature contains:
 - **api/** - Axios configuration with interceptors
 - **constants/** - App-wide constants (colors, navigation)
 - **monitoring/** - Analytics and performance tracking
-- **rbac/** - Role-based access control system
+- **rbac/** - Permission checks
 - **react-query/** - React Query provider setup
 - **redux/** - Redux store configuration
 - **theme/** - Theme provider and management
@@ -228,7 +235,7 @@ Each feature contains:
 ```tsx
 // Import main feature component
 import { LoginFeature } from "@/features/auth";
-import { DashboardContainer } from "@/features/dashboard";
+import { DashboardFeature } from "@/features/dashboard";
 import { TasksContainer } from "@/features/tasks";
 ```
 
@@ -240,7 +247,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 // Common components
-import { Container, PageHeader, RoleGuard } from "@/components/common";
+import { Container, PageHeader, StatusBadge } from "@/components/common";
 
 // Layout components
 import { Sidebar, Header } from "@/components/layout";
@@ -255,13 +262,13 @@ import { useTasks } from "@/features/tasks";
 
 // Library hooks
 import { useTheme } from "@/lib/theme";
-import { useRBAC } from "@/lib/rbac";
+import { useCan } from "@/lib/rbac";
 ```
 
 ### Constant Imports
 
 ```tsx
-import { colors, navigationItems } from "@/lib/constants";
+import { colors, getNavigation } from "@/lib/constants";
 ```
 
 ### Type Imports

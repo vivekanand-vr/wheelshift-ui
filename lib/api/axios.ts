@@ -127,6 +127,9 @@ api.interceptors.response.use(
 
     // Handle 403 Forbidden (Insufficient Permissions or Access Denied)
     if (error.response?.status === 403) {
+      // A page that may not load its data says so in place (ErrorState)
+      if (error.config?.method === "get") return Promise.reject(error);
+
       markErrorNotified(error);
       if (errorCode === "INSUFFICIENT_PERMISSIONS") {
         toast.error("You do not have permission to perform this action.");

@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { RoleGuard } from "@/components/common/RoleGuard";
+import { Can } from "@/lib/rbac";
 import {
   MapPin,
   Building2,
@@ -125,7 +125,7 @@ export function CreateDataScopeDialog({
   const SelectedIcon = selectedIcon;
 
   return (
-    <RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
+    <Can permission="rbac:scopes:manage">
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="sm:max-w-150">
           <DialogHeader>
@@ -305,6 +305,6 @@ export function CreateDataScopeDialog({
           </form>
         </DialogContent>
       </Dialog>
-    </RoleGuard>
+    </Can>
   );
 }

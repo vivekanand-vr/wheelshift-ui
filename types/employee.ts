@@ -1,22 +1,6 @@
-/** Entry of the employee picker. Has no contact details, so any role may load it. */
-export interface EmployeeLookup {
-  id: number;
-  name: string;
-  position?: string;
-  status: string;
-  roles: string[];
-}
+import type { DtoWith } from "./api";
 
-export interface Employee {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  position: string;
-  department: string;
-  joinDate: string;
-  status: string;
-  avatar?: string;
-  createdAt: string;
-  updatedAt: string;
-}
+/** Entry of the employee picker. Has no contact details, so any role may load it. */
+export type EmployeeLookup = DtoWith<"EmployeeLookupResponse", "id" | "name">;
+
+export type Employee = DtoWith<"EmployeeResponse", "id" | "name" | "email">;

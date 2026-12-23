@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { RoleGuard } from "@/components/common/RoleGuard";
+import { Can } from "@/lib/rbac";
 import { AlertTriangle } from "lucide-react";
 import type { ResourceACL } from "../../types";
 import { ACCESS_LEVEL_ICONS, SUBJECT_TYPE_ICONS } from "../../constants";
@@ -47,7 +47,7 @@ export function DeleteACLDialog({
   const SubjectIcon = SUBJECT_TYPE_ICONS[acl.subjectType];
 
   return (
-    <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
+    <Can permission="rbac:acl:manage">
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent className="sm:max-w-125">
           <DialogHeader>
@@ -158,6 +158,6 @@ export function DeleteACLDialog({
           </div>
         </DialogContent>
       </Dialog>
-    </RoleGuard>
+    </Can>
   );
 }

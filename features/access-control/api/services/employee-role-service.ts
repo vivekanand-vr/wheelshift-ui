@@ -1,15 +1,13 @@
-import { Employee, ApiResponse } from "@/types";
+import type { ApiResponse, Employee, Page } from "@/types";
 import { api, unwrap } from "@/lib/api";
-import { Role } from "../../types";
+import type { Role } from "../../types";
 
-interface PaginatedResponse<T> {
-  content: T[];
-  pageNumber: number;
-  pageSize: number;
-  totalElements: number;
-  totalPages: number;
-  last: boolean;
-  first: boolean;
+/** Request parameters of the employee list, as `useListParams` makes them */
+export interface EmployeeListParams {
+  search?: string;
+  page: number;
+  size: number;
+  sort?: string;
 }
 
 export const employeeRoleService = {
@@ -43,26 +41,11 @@ export const employeeRoleService = {
   },
 
   /**
-   * Get all employees (for role assignment)
+   * One page of employees
+   * GET /api/v1/employees
    */
-  getAllEmployees: async (params?: {
-    page?: number;
-    pageSize?: number;
-    search?: string;
-  }): Promise<PaginatedResponse<Employee>> => {
-    const queryParams = new URLSearchParams();
-    // API uses 0-indexed pages, so subtract 1 from the UI page number
-    if (params?.page) queryParams.append("page", (params.page - 1).toString());
-    // API uses 'size' parameter instead of 'pageSize'
-    if (params?.pageSize)
-      queryParams.append("size", params.pageSize.toString());
-    if (params?.search) queryParams.append("search", params.search);
-
-    // Return full paginated response
-    return unwrap(
-      await api.get<ApiResponse<PaginatedResponse<Employee>>>(
-        `/employees?${queryParams.toString()}`
-      )
-    );
-  },
+  getEmployees: async (params: EmployeeListParams): Promise<Page<Employee>> =>
+    unwrap(
+      await api.get<ApiResponse<Page<Employee>>>("/employees", { params })
+    ),
 };

@@ -1,19 +1,23 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/features/auth";
+import { Suspense, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth, useSessionRefresh } from "@/features/auth";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import Loader from "@/components/common/Loader";
+import { Error403 } from "@/components/error";
+import { canOpen } from "@/lib/constants/navigation";
 
 export default function AuthenticatedLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  useSessionRefresh();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -32,9 +36,16 @@ export default function AuthenticatedLayout({
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
-        <main className="bg-background flex-1 overflow-auto">{children}</main>
+        <main className="bg-background flex-1 overflow-auto">
+          {canOpen(pathname, user?.permissions) ? (
+            // Pages read their filters from the URL, which needs a boundary
+            <Suspense fallback={<Loader />}>{children}</Suspense>
+          ) : (
+            <Error403 />
+          )}
+        </main>
       </div>
     </div>
   );

@@ -4,15 +4,16 @@ Web app only; the mobile app is a separate product. Screen IDs (V1, L2, …) ref
 
 ## 1. Where we are
 
-Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after the Stage 0 repairs.
+Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after Stage 1.
 
-| UI area        | State         | Notes                                                                                                                                                      |
-| -------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Login, session | Works         | All six demo users sign in and out                                                                                                                         |
-| Access control | Works         | Roles and permissions are read-only, because the API no longer allows editing them. Employee roles, extra permissions, data scopes and ACLs can be changed |
-| Tasks          | Works         | List, create, edit, assign, unassign, move, delete. The list shows the first 20 tasks only; Stage 7 moves it to the board endpoint                         |
-| Dashboards     | **Mock data** | All five live endpoints answer 200, but the UI never calls them. Several UI fields do not exist in the API                                                 |
-| Placeholders   | Not built     | Calendar, Notifications, Profile, Settings, Team, Orders, Products, Analytics                                                                              |
+| UI area        | State     | Notes                                                                                                                                                      |
+| -------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login, session | Works     | All six demo users sign in and out                                                                                                                         |
+| Access control | Works     | Roles and permissions are read-only, because the API no longer allows editing them. Employee roles, extra permissions, data scopes and ACLs can be changed |
+| Tasks          | Works     | List, create, edit, assign, unassign, move, delete. The list shows the first 20 tasks only; Stage 7 moves it to the board endpoint                         |
+| Dashboards     | Works     | All five show live data; admins can switch between them                                                                                                    |
+| Menu           | Works     | Follows the permissions of the user                                                                                                                        |
+| Placeholders   | Not built | Every other page in the menu, plus Notifications and Profile                                                                                               |
 
 ### Backend bugs fixed in Stage 0
 
@@ -46,19 +47,19 @@ Each stage ends with something usable. Build them in order; later screens reuse 
 
 ### Stage 1: Foundation
 
-- [ ] Generate API types from `/api-docs`; stop writing them by hand
-- [ ] Gate menus and buttons on `permissions`, not on role names
-- [ ] New sidebar from the design brief. Orders → Sales, Products → Cars, Team → Employees; drop Analytics (not in the design)
-- [ ] Shared parts: data table with URL filters, form with server errors, status badge, action bar (`allowedActions`), confirm dialog, file upload, ₹ and date formats
-- [ ] Pickers: employee, client, location, vehicle
-- [ ] Connect the five dashboards to live data (D1–D5)
+- [x] Generate API types from `/api-docs`; stop writing them by hand
+- [x] Gate menus and buttons on `permissions`, not on role names
+- [x] New sidebar from the design brief. Orders → Sales, Products → Cars, Team → Employees; drop Analytics (not in the design)
+- [x] Shared parts: data table with URL filters, form with server errors, status badge, action bar (`allowedActions`), confirm dialog, file upload, ₹ and date formats
+- [x] Pickers: employee, client, location, vehicle
+- [x] Connect the five dashboards to live data (D1–D5)
 
 **Done when:** each role sees its own menu and a live dashboard.
 
 ### Stage 2: Inventory
 
 - [ ] Locations (S1, S2) and vehicle models (M1): simple screens that prove the shared parts
-- [ ] Cars: list, detail, add/edit, move (V1–V4), then the same for motorcycles
+- [ ] Cars: list, detail, add/edit, move (V1–V4), then the same for motorcycles. Then link the dashboard rows to the detail pages (`vehicleHref`)
 
 **Done when:** a store manager adds a car with photos, moves it and sees the move in its history. Purchase price is visible to admins only.
 
@@ -70,7 +71,7 @@ Each stage ends with something usable. Build them in order; later screens reuse 
 
 ### Stage 4: Clients and leads
 
-- [ ] Clients (C1, C2)
+- [ ] Clients (C1, C2). Send `status: ACTIVE` on create: without it the API saves none, and such a client is missing from the picker and cannot get a lead
 - [ ] Leads with AI score, assign, respond (L1–L3). Hide the score when AI is off
 
 **Done when:** sales creates a client and a lead, assigns it and answers it.

@@ -20,7 +20,8 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 interface KanbanBoardProps {
   tasks: Task[];
-  onTaskMove: (taskId: string, newStatus: TaskStatus) => void;
+  /** Without it the cards cannot be dragged. */
+  onTaskMove?: (taskId: number, newStatus: TaskStatus) => void;
   onTaskClick: (task: Task) => void;
   onCreateTask?: () => void;
 }
@@ -53,9 +54,7 @@ export function KanbanBoard({
     const taskArray = Array.isArray(tasks) ? tasks : [];
     return COLUMNS.map((col) => ({
       ...col,
-      tasks: taskArray
-        .filter((task) => task.status === col.id)
-        .sort((a, b) => a.order - b.order),
+      tasks: taskArray.filter((task) => task.status === col.id),
     }));
   }, [tasks]);
 
@@ -97,7 +96,7 @@ export function KanbanBoard({
 
     // Only the status is saved: the API has no order within a column
     if (activeTask.status !== newStatus) {
-      onTaskMove(activeTask.id, newStatus);
+      onTaskMove?.(activeTask.id, newStatus);
     }
 
     setActiveTask(null);
@@ -109,7 +108,7 @@ export function KanbanBoard({
 
   return (
     <DndContext
-      sensors={sensors}
+      sensors={onTaskMove ? sensors : []}
       collisionDetection={closestCorners}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}

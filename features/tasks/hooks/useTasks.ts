@@ -11,12 +11,7 @@ import {
   setSelectedTask,
 } from "../store/tasksSlice";
 import type { TaskFilters, Task, TaskStatus, SaveTaskInput } from "../types";
-import {
-  useTasksQuery,
-  useTaskQuery,
-  useEmployeesQuery,
-  useEmployeeQuery,
-} from "../api/queries";
+import { useTasksQuery, useTaskQuery } from "../api/queries";
 import {
   useCreateTaskMutation,
   useUpdateTaskMutation,
@@ -30,23 +25,8 @@ export function useTasks(filters?: TaskFilters) {
   return useTasksQuery(filters);
 }
 
-export function useTask(id: string) {
+export function useTask(id: number) {
   return useTaskQuery(id);
-}
-
-export function useEmployees(
-  params?: {
-    page?: number;
-    pageSize?: number;
-    search?: string;
-  },
-  enabled = true
-) {
-  return useEmployeesQuery(params, enabled);
-}
-
-export function useEmployee(id: string) {
-  return useEmployeeQuery(id);
 }
 
 // Main Tasks Container Hook - Contains all business logic
@@ -63,7 +43,7 @@ export function useTasksContainer() {
   const [showMyTasksOnly, setShowMyTasksOnly] = useState(false);
   const [advancedFilters, setAdvancedFilters] = useState<TaskFilters>({});
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [taskToDelete, setTaskToDelete] = useState<string | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<number | null>(null);
 
   // Debounce search term
   useEffect(() => {
@@ -181,7 +161,7 @@ export function useTasksContainer() {
     [updateTaskMutation, createTaskMutation, dispatch]
   );
 
-  const handleDeleteTask = useCallback((id: string) => {
+  const handleDeleteTask = useCallback((id: number) => {
     setTaskToDelete(id);
     setShowDeleteConfirm(true);
   }, []);
@@ -205,7 +185,7 @@ export function useTasksContainer() {
   }, []);
 
   const handleTaskMove = useCallback(
-    (taskId: string, status: TaskStatus) => {
+    (taskId: number, status: TaskStatus) => {
       updateTaskStatusMutation.mutate({ taskId, status });
     },
     [updateTaskStatusMutation]

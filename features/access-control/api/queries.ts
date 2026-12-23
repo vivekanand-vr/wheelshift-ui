@@ -2,7 +2,7 @@
  * React Query Hooks for Access Control
  */
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   roleService,
   permissionService,
@@ -11,6 +11,7 @@ import {
   dataScopeService,
   resourceACLService,
 } from "./services";
+import type { EmployeeListParams } from "./services/employee-role-service";
 import type { ResourceType } from "../types";
 
 // Query keys
@@ -80,11 +81,12 @@ export const usePermission = (permissionId: number) => {
 // EMPLOYEE QUERIES
 // ============================================================================
 
-export const useEmployees = () => {
+/** One page of employees; `params` comes from `useListParams`. */
+export const useEmployees = (params: EmployeeListParams) => {
   return useQuery({
-    queryKey: accessControlKeys.employees(),
-    queryFn: () => employeeRoleService.getAllEmployees(),
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    queryKey: [...accessControlKeys.employees(), params],
+    queryFn: () => employeeRoleService.getEmployees(params),
+    placeholderData: keepPreviousData,
   });
 };
 

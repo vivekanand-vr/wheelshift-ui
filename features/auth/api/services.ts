@@ -1,6 +1,5 @@
 import { api, removeAccessToken, setAccessToken, unwrap } from "@/lib/api";
 import type { LoginCredentials, LoginResponse, User } from "../types";
-import type { UserRole } from "@/types";
 import type { ApiResponse } from "@/types";
 
 /**
@@ -10,23 +9,6 @@ import type { ApiResponse } from "@/types";
  * These functions should only handle HTTP requests and responses.
  * No business logic, state management, or side effects should be here.
  */
-
-// Map backend roles to frontend roles
-const mapRole = (roles: string[]): UserRole => {
-  if (roles.includes("SUPER_ADMIN")) return "SUPER_ADMIN";
-  if (roles.includes("ADMIN")) return "ADMIN";
-  if (roles.includes("SALES")) return "SALES";
-  if (roles.includes("INSPECTOR")) return "INSPECTOR";
-  if (roles.includes("FINANCE")) return "FINANCE";
-  if (roles.includes("STORE_MANAGER")) return "STORE_MANAGER";
-  return "USER";
-};
-
-// Transform backend response to frontend User type
-const transformUser = (response: LoginResponse): User => ({
-  ...response,
-  role: mapRole(response.roles),
-});
 
 /**
  * Auth API Services
@@ -38,14 +20,14 @@ export const authApi = {
    * @returns Authenticated user data with access token
    */
   login: async (credentials: LoginCredentials): Promise<User> => {
-    const session = unwrap(
+    const { accessToken, ...user } = unwrap(
       await api.post<ApiResponse<LoginResponse>>("/auth/login", credentials)
     );
 
     // Store JWT access token
-    setAccessToken(session.accessToken);
+    setAccessToken(accessToken);
 
-    return transformUser(session);
+    return user;
   },
 
   /**
@@ -64,8 +46,6 @@ export const authApi = {
    * @returns Current user data
    */
   getCurrentUser: async (): Promise<User> => {
-    return transformUser(
-      unwrap(await api.get<ApiResponse<LoginResponse>>("/auth/me"))
-    );
+    return unwrap(await api.get<ApiResponse<User>>("/auth/me"));
   },
 };

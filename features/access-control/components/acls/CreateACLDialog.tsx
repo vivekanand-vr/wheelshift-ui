@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { RoleGuard } from "@/components/common/RoleGuard";
+import { Can } from "@/lib/rbac";
 import { Shield, Info } from "lucide-react";
 import type {
   ResourceACLRequest,
@@ -97,7 +97,7 @@ export function CreateACLDialog({
     resourceId && !isNaN(parseInt(resourceId)) && formData.subjectId > 0;
 
   return (
-    <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
+    <Can permission="rbac:acl:manage">
       <Dialog open={open} onOpenChange={handleDialogOpenChange}>
         <DialogContent className="sm:max-w-150">
           <DialogHeader>
@@ -315,6 +315,6 @@ export function CreateACLDialog({
           </form>
         </DialogContent>
       </Dialog>
-    </RoleGuard>
+    </Can>
   );
 }

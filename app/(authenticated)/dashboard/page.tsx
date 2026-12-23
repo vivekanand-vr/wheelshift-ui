@@ -1,16 +1,5 @@
-"use client";
-
-import { DashboardContainer } from "@/features/dashboard";
-import { Container, PageHeader } from "@/components/common";
+import { DashboardFeature } from "@/features/dashboard";
 
 export default function DashboardPage() {
-  return (
-    <Container>
-      <PageHeader
-        title="Dashboard"
-        description="Overview of your activities and metrics"
-      />
-      <DashboardContainer />
-    </Container>
-  );
+  return <DashboardFeature />;
 }

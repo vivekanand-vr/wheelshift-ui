@@ -1,52 +1,21 @@
-export type TaskStatus = "TODO" | "IN_PROGRESS" | "REVIEW" | "DONE";
-export type TaskPriority = "LOW" | "MEDIUM" | "HIGH";
+import type { Dto, DtoWith } from "@/types";
 
-export interface Task {
-  id: string;
-  title: string;
-  description: string;
-  status: TaskStatus;
-  priority: TaskPriority;
-  assigneeId?: number;
-  assigneeName?: string;
-  dueDate?: string;
-  tags?: string[];
-  order: number;
-  createdAt: string;
-  updatedAt: string;
-}
+export type Task = DtoWith<
+  "TaskResponse",
+  "id" | "title" | "status" | "priority" | "createdAt" | "updatedAt"
+>;
+export type TaskStatus = Task["status"];
+export type TaskPriority = Task["priority"];
 
-export interface TaskComment {
-  id: string;
-  taskId: string;
-  userId: string;
-  userName: string;
-  content: string;
-  createdAt: string;
-}
+export type CreateTaskInput = Dto<"TaskRequest">;
 
-export interface CreateTaskInput {
-  title: string;
-  description?: string;
-  status?: TaskStatus;
-  priority?: TaskPriority;
-  assigneeId?: string;
-  dueDate?: string;
-  tags?: string[];
-}
-
-export interface UpdateTaskInput extends Partial<CreateTaskInput> {
-  id: string;
-  order?: number;
-  completedDate?: string;
-  actualHours?: number;
-}
+export type UpdateTaskInput = Partial<CreateTaskInput> & { id: number };
 
 /** What the task form submits: an id when editing */
-export interface SaveTaskInput extends CreateTaskInput {
-  id?: string;
+export type SaveTaskInput = CreateTaskInput & {
+  id?: number;
   unassign?: boolean;
-}
+};
 
 export interface TaskFilters {
   status?: TaskStatus | TaskStatus[];
@@ -55,16 +24,6 @@ export interface TaskFilters {
   search?: string;
   startDate?: string;
   endDate?: string;
-}
-
-export interface PaginatedResponse<T> {
-  content: T[];
-  pageNumber: number;
-  pageSize: number;
-  totalElements: number;
-  totalPages: number;
-  last: boolean;
-  first: boolean;
 }
 
 export interface TasksState {

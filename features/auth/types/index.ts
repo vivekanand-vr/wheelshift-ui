@@ -1,14 +1,14 @@
-import { UserRole } from "@/types";
+import type { DtoWith } from "@/types";
 
 // API Types
-export interface User {
-  employeeId: number;
-  email: string;
-  name: string;
-  roles: string[];
-  permissions: string[];
-  role?: UserRole; // Mapped from roles array
-}
+/** The signed-in employee. The access token is kept out of it. */
+export type User = Omit<
+  DtoWith<
+    "AuthResponse",
+    "employeeId" | "email" | "name" | "roles" | "permissions"
+  >,
+  "accessToken" | "tokenType"
+>;
 
 export interface AuthState {
   user: User | null;
@@ -22,16 +22,7 @@ export interface LoginCredentials {
   password: string;
 }
 
-export interface LoginResponse {
-  employeeId: number;
-  email: string;
-  name: string;
-  roles: string[];
-  permissions: string[];
-  accessToken: string;
-  tokenType: string;
-  message?: string;
-}
+export type LoginResponse = User & { accessToken: string };
 
 // Component Types
 export interface LoginFormData {

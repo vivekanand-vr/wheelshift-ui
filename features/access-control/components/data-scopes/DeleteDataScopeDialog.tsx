@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { RoleGuard } from "@/components/common/RoleGuard";
+import { Can } from "@/lib/rbac";
 import {
   MapPin,
   Building2,
@@ -59,7 +59,7 @@ export function DeleteDataScopeDialog({
   const Icon = SCOPE_TYPE_ICONS[scope.scopeType];
 
   return (
-    <RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
+    <Can permission="rbac:scopes:manage">
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent className="sm:max-w-125">
           <DialogHeader>
@@ -154,6 +154,6 @@ export function DeleteDataScopeDialog({
           </div>
         </DialogContent>
       </Dialog>
-    </RoleGuard>
+    </Can>
   );
 }

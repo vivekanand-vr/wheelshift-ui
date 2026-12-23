@@ -58,7 +58,6 @@ features/tasks/
 ├── api/
 │   └── index.ts                 # API services + TanStack Query keys
 ├── components/
-│   ├── AssignEmployeeModal.tsx  # Employee selection with pagination
 │   ├── KanbanBoard.tsx          # Main Kanban view with DnD
 │   ├── KanbanColumn.tsx         # Single Kanban column
 │   ├── SortableTaskCard.tsx    # Draggable task card wrapper

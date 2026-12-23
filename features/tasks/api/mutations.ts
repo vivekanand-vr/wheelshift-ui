@@ -44,7 +44,7 @@ export function useDeleteTaskMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => tasksApi.deleteTask(id),
+    mutationFn: (id: number) => tasksApi.deleteTask(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       toast.success("Task deleted successfully");
@@ -62,8 +62,8 @@ export function useAssignTaskMutation() {
       taskId,
       employeeId,
     }: {
-      taskId: string;
-      employeeId: string;
+      taskId: number;
+      employeeId: number;
     }) => tasksApi.assignTask(taskId, employeeId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
@@ -78,7 +78,7 @@ export function useUpdateTaskStatusMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ taskId, status }: { taskId: string; status: TaskStatus }) =>
+    mutationFn: ({ taskId, status }: { taskId: number; status: TaskStatus }) =>
       tasksApi.updateTaskStatus(taskId, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });

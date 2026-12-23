@@ -5,6 +5,7 @@ import type { RootState } from "@/lib/redux/store";
 import { checkAuthAsync, clearError, setUser } from "../store";
 import { getApiErrorMessage } from "@/lib/api";
 import type { LoginCredentials } from "../types";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useLoginMutation, useLogoutMutation } from "../api/mutations";
 import { toast } from "sonner";
@@ -27,12 +28,16 @@ export const useAuth = () => {
   const dispatch = useAppDispatch();
   const auth = useAppSelector((state: RootState) => state.auth);
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   /**
    * Login mutation with state management and navigation
    */
   const loginMutation = useLoginMutation({
     onSuccess: (user) => {
+      // Nothing cached for an earlier user may reach this one
+      queryClient.clear();
+
       // Update Redux state with user data
       dispatch(setUser(user));
 
@@ -63,6 +68,7 @@ export const useAuth = () => {
     onSuccess: async () => {
       // Clear Redux state (the mutation has already called the API)
       dispatch(setUser(null));
+      queryClient.clear();
 
       // Clear access token and local storage
       if (typeof window !== "undefined") {

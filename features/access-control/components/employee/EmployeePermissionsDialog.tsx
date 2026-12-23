@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Typography } from "@/components/ui/typography";
+import { Can } from "@/lib/rbac";
 import {
   UserCircle,
   Mail,
@@ -132,12 +133,12 @@ export function EmployeePermissionsDialog({
                   {customPermissions.length} custom
                 </Typography>
               </div>
-              <div className="flex gap-2">
+              <Can permission="rbac:permissions:grant">
                 <Button size="sm" onClick={() => setShowManageDialog(true)}>
                   <Shield className="mr-2 h-4 w-4" />
-                  Manage Permissions
+                  Manage permissions
                 </Button>
-              </div>
+              </Can>
             </div>
 
             {customPermissionsLoading || employeeAllPermissionsLoading ? (
@@ -146,10 +147,6 @@ export function EmployeePermissionsDialog({
               <div className="border-muted bg-muted/20 flex flex-col items-center justify-center rounded-lg border border-dashed py-12">
                 <Shield className="text-muted-foreground mb-2 h-12 w-12" />
                 <Typography variant="muted">No permissions assigned</Typography>
-                <Typography variant="muted" className="mt-1 text-xs">
-                  Click &ldquo;Add Permission&rdquo; to assign custom
-                  permissions
-                </Typography>
               </div>
             ) : (
               <ScrollArea className="h-100 pr-4">

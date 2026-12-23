@@ -20,7 +20,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { RoleGuard } from "@/components/common/RoleGuard";
+import { Can } from "@/lib/rbac";
 import { ErrorDialog } from "@/components/common/ErrorDialog";
 import { Shield, Plus, Search, Lock, ShieldAlert } from "lucide-react";
 import { CreateACLDialog } from "./CreateACLDialog";
@@ -187,14 +187,14 @@ export function ACLs() {
             </div>
 
             <div className="flex items-center gap-2">
-              <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
+              <Can permission="rbac:acl:manage">
                 <Button onClick={handleOpenCreateDialog}>
                   <Plus className="mr-2 h-4 w-4" />
                   Grant Access
                 </Button>
-              </RoleGuard>
+              </Can>
               {filteredACLs.length > 0 && (
-                <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
+                <Can permission="rbac:acl:purge">
                   <Button
                     variant="destructive"
                     onClick={handleOpenRevokeAllDialog}
@@ -202,7 +202,7 @@ export function ACLs() {
                     <ShieldAlert className="mr-2 h-4 w-4" />
                     Revoke All
                   </Button>
-                </RoleGuard>
+                </Can>
               )}
             </div>
           </div>
@@ -222,12 +222,12 @@ export function ACLs() {
               action={
                 !searchQuery &&
                 filterSubjectType === "all" && (
-                  <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
+                  <Can permission="rbac:acl:manage">
                     <Button onClick={handleOpenCreateDialog}>
                       <Plus className="mr-2 h-4 w-4" />
                       Grant Access
                     </Button>
-                  </RoleGuard>
+                  </Can>
                 )
               }
             />

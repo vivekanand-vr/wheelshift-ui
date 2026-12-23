@@ -18,6 +18,8 @@ import { Typography } from "@/components/ui/typography";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { getRoleDisplay, getIconBackground } from "../../utils";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useCan } from "@/lib/rbac";
+import { cn } from "@/lib/utils";
 import { EmployeeRolesSkeleton } from "../shimmer";
 
 interface EmployeeRolesDialogContentProps {
@@ -53,7 +55,11 @@ function EmployeeRolesDialogContent({
     () => new Set(employeeRoles.map((role) => role.id))
   );
 
+  const canAssign = useCan()("rbac:roles:assign");
+  const locked = !canAssign || isAssigning || isRemoving;
+
   const handleToggleRole = async (roleId: number) => {
+    if (locked) return;
     const isCurrentlyAssigned = localRoleIds.has(roleId);
 
     setLocalRoleIds((prev) => {
@@ -160,16 +166,19 @@ function EmployeeRolesDialogContent({
                   return (
                     <div
                       key={role.id}
-                      className={`hover:bg-accent mr-4 flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-all ${
-                        isAssigned ? "bg-primary/5 border-primary/20" : ""
-                      }`}
+                      className={cn(
+                        "mr-4 flex items-start gap-3 rounded-lg border p-3 transition-all",
+                        canAssign && "hover:bg-accent cursor-pointer",
+                        isAssigned && "bg-primary/5 border-primary/20"
+                      )}
                       onClick={() => handleToggleRole(role.id)}
                     >
                       <Checkbox
+                        aria-label={roleDisplay.label}
                         checked={isAssigned}
                         onCheckedChange={() => handleToggleRole(role.id)}
                         onClick={(e) => e.stopPropagation()}
-                        disabled={isAssigning || isRemoving}
+                        disabled={locked}
                         className="mt-2"
                       />
                       <div

@@ -10,6 +10,7 @@ import {
   User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Can, useCan } from "@/lib/rbac";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -59,6 +60,8 @@ export function TasksContainer() {
     handleCloseFiltersModal,
     handleCloseTaskForm,
   } = useTasksContainer();
+  const can = useCan();
+  const canWrite = can("tasks:write");
 
   return (
     <div className="space-y-6">
@@ -163,10 +166,16 @@ export function TasksContainer() {
             </div>
 
             {/* Create Task Button */}
-            <Button onClick={handleCreateTask} size="sm" className="h-9 gap-2">
-              <Plus className="h-4 w-4" />
-              New Task
-            </Button>
+            <Can permission="tasks:write">
+              <Button
+                onClick={handleCreateTask}
+                size="sm"
+                className="h-9 gap-2"
+              >
+                <Plus className="h-4 w-4" />
+                New Task
+              </Button>
+            </Can>
           </div>
         </div>
       </div>
@@ -196,19 +205,23 @@ export function TasksContainer() {
             >
               {hasFilters
                 ? "Try adjusting your filters to see more results."
-                : "Get started by creating your first task."}
+                : canWrite
+                  ? "Get started by creating your first task."
+                  : "Tasks will show here once they are created."}
             </Typography>
-            <Button onClick={handleCreateTask} className="gap-2">
-              <Plus className="h-4 w-4" />
-              Create Your First Task
-            </Button>
+            <Can permission="tasks:write">
+              <Button onClick={handleCreateTask} className="gap-2">
+                <Plus className="h-4 w-4" />
+                Create Your First Task
+              </Button>
+            </Can>
           </div>
         ) : viewMode === "kanban" ? (
           <KanbanBoard
             tasks={tasks}
-            onTaskMove={handleTaskMove}
+            onTaskMove={canWrite ? handleTaskMove : undefined}
             onTaskClick={handleTaskClick}
-            onCreateTask={handleCreateTask}
+            onCreateTask={canWrite ? handleCreateTask : undefined}
           />
         ) : (
           <TaskTableView tasks={tasks} onTaskClick={handleTaskClick} />
@@ -220,8 +233,9 @@ export function TasksContainer() {
         open={isCreatingTask || isEditingTask}
         onClose={handleCloseTaskForm}
         task={selectedTask}
-        onSave={handleSaveTask}
-        onDelete={handleDeleteTask}
+        onSave={canWrite ? handleSaveTask : undefined}
+        onDelete={can("tasks:delete") ? handleDeleteTask : undefined}
+        canUnassign={can("tasks:assign")}
         isLoading={isSaving}
       />
 

@@ -181,31 +181,9 @@ features/auth/
 - Read by components and guards
 - Contains async thunks for login/logout/checkAuth
 
-## 🔐 Role-Based Access
+## 🔐 Permissions
 
-After login, user roles are mapped from backend:
-
-```
-Backend Roles       →    Frontend Role
-──────────────────      ─────────────────
-["SUPER_ADMIN"]     →    SUPER_ADMIN
-["ADMIN"]           →    ADMIN
-["SALES"]           →    SALES
-["INSPECTOR"]       →    INSPECTOR
-["FINANCE"]         →    FINANCE
-["STORE_MANAGER"]   →    STORE_MANAGER
-Other               →    USER
-```
-
-Protected pages wrap features in RoleGuard:
-
-```
-app/admin/page.tsx
-    │
-    └─→ RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN"]}
-            │
-            └─→ AdminDashboard (only shown to allowed roles)
-```
+The user in the store has the `roles` and `permissions` from `/auth/me`, which is loaded again when the app opens. Menus, pages and buttons follow `permissions`. See [Permissions](../permissions/README.md).
 
 ## 📊 State Management
 
@@ -219,7 +197,6 @@ app/admin/page.tsx
     name: string
     roles: string[]
     permissions: string[]
-    role: UserRole  // Mapped frontend role
   } | null,
   isAuthenticated: boolean,
   isLoading: boolean,
@@ -232,7 +209,7 @@ app/admin/page.tsx
 - **Global access:** Auth state needed everywhere
 - **Persistence:** State survives page refreshes
 - **Consistency:** Single source of truth
-- **Guards:** RoleGuard reads from Redux store
+- **Guards:** permission checks read from the Redux store
 - **Navigation:** Protected routes check auth state
 
 ## 🛡️ Security Features
@@ -241,7 +218,7 @@ app/admin/page.tsx
 2. **Token handling:** Backend manages JWT/session tokens
 3. **Session persistence:** Redux state saved to localStorage
 4. **Session validation:** `checkAuth()` verifies on app load
-5. **Role-based access:** RoleGuard protects routes
+5. **Role-based access:** the layout checks the page permission
 6. **Error handling:** Failed auth clears state and redirects
 
 ## 🔌 Integration Points
@@ -271,18 +248,7 @@ export default function LoginPage() {
 
 ### Protecting Routes
 
-```typescript
-import { RoleGuard } from "@/components/common";
-import { AdminDashboard } from "@/features/admin";
-
-export default function AdminPage() {
-  return (
-    <RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
-      <AdminDashboard />
-    </RoleGuard>
-  );
-}
-```
+Add the page with its permission to `lib/constants/navigation.ts`. The layout does the rest.
 
 ## ✅ Best Practices
 

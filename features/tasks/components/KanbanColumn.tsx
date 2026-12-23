@@ -65,6 +65,10 @@ export function KanbanColumnComponent({
                 onClick={() => onTaskClick(task)}
               />
             ))
+          ) : !onCreateTask ? (
+            <p className="text-muted-foreground py-12 text-center text-sm">
+              No tasks
+            </p>
           ) : (
             <button
               onClick={onCreateTask}

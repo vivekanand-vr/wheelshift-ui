@@ -42,7 +42,7 @@ import { Error401 } from "@/components/error";
 
 #### Error403 - Forbidden
 
-**Use Case**: User doesn't have permission (Used as default in RoleGuard)
+**Use Case**: User doesn't have permission (shown by the authenticated layout)
 
 ```tsx
 import { Error403 } from "@/components/error";
@@ -61,22 +61,7 @@ import { Error403 } from "@/components/error";
 - `showHomeButton?: boolean` - Show home button (default: true)
 - `customAction?: { label: string; onClick: () => void }` - Custom action
 
-**RoleGuard Integration**:
-
-```tsx
-// Error403 is now the default fallback
-<RoleGuard allowedRoles={["ADMIN"]}>
-  <AdminPanel />
-</RoleGuard>
-
-// Or with custom fallback
-<RoleGuard
-  allowedRoles={["ADMIN"]}
-  fallback={<CustomAccessDenied />}
->
-  <AdminPanel />
-</RoleGuard>
-```
+The layout in `app/(authenticated)/layout.tsx` shows it for pages the user may not open. See [Permissions](../features/permissions/README.md).
 
 ---
 
@@ -244,17 +229,6 @@ const MyComponent = () => {
 };
 ```
 
-### With RoleGuard (Default)
-
-```tsx
-import { RoleGuard } from "@/components/common/RoleGuard";
-
-// Error403 is shown automatically when access is denied
-<RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
-  <SettingsPanel />
-</RoleGuard>;
-```
-
 ### With ErrorBoundary
 
 ```tsx
@@ -352,7 +326,7 @@ api.interceptors.response.use(
     if (status === 401) {
       // Redirect to login or show Error401
     } else if (status === 403) {
-      // RoleGuard shows Error403 automatically
+      // Show ErrorState, which says "No access"
     } else if (status === 404) {
       // Show Error404
     } else if (status === 500) {
@@ -404,7 +378,7 @@ describe("Error403", () => {
 
 ## Related Documentation
 
-- [RoleGuard Documentation](../common/RoleGuard.tsx)
+- [Permissions](../features/permissions/README.md)
 - [Auth System](../../features/auth/README.md)
 - [Next.js Error Handling](https://nextjs.org/docs/app/building-your-application/routing/error-handling)
 

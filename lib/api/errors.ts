@@ -35,6 +35,19 @@ export function toastApiError(error: unknown, fallback: string): void {
   toast.error(getApiErrorMessage(error, fallback));
 }
 
+/** Status, business code and request id of a failed request. */
+export function getApiErrorInfo(error: unknown) {
+  const response = axios.isAxiosError<Partial<ApiErrorResponse>>(error)
+    ? error.response
+    : undefined;
+  return {
+    status: response?.status,
+    code: response?.data?.code,
+    fieldErrors: response?.data?.errors ?? [],
+    requestId: response?.headers?.["x-request-id"] as string | undefined,
+  };
+}
+
 /** Normalises any failure to the shape ErrorDialog shows. */
 export function toApiErrorResponse(
   error: unknown,

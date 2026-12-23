@@ -45,7 +45,7 @@ This is a modern web application built with Next.js 16, React 19, and TypeScript
 - [Authentication Guide](./docs/features/auth/README.md) - Authentication system documentation
 - [Dashboard Guide](./docs/features/dashboard/README.md) - Dashboard feature documentation
 - [Tasks Guide](./docs/features/tasks/README.md) - Task management documentation
-- [RoleGuard Component](./docs/features/roleGuard/README.md) - Permission-based component protection
+- [Permissions](./docs/features/permissions/README.md) - What each user sees and may do
 
 **General Documentation**
 
@@ -155,31 +155,29 @@ function MyComponent() {
 }
 ```
 
-## Role-Based Access Control
+## Permissions
 
-Protect routes and components based on user roles:
-
-```tsx
-import { RoleGuard } from "@/components/common/RoleGuard";
-
-<RoleGuard allowedRoles={["SUPER_ADMIN", "ADMIN"]}>
-  <AdminContent />
-</RoleGuard>;
-```
-
-Or use the hook for programmatic checks:
+Menus, pages and buttons follow the `permissions` the API returns for the user, not role names:
 
 ```tsx
-import { useRBAC } from "@/lib/rbac";
+import { Can } from "@/lib/rbac";
 
-function MyComponent() {
-  const { hasPermission } = useRBAC();
-
-  if (hasPermission("EMPLOYEE:write")) {
-    return <EditButton />;
-  }
-}
+<Can permission="employees:write">
+  <AddEmployeeButton />
+</Can>;
 ```
+
+In code, use `const can = useCan()` and `can("employees:write")`. See [Permissions](./docs/features/permissions/README.md).
+
+## API Types
+
+`types/generated/api.d.ts` is generated from the API. Do not edit it. With the backend running on port 8080:
+
+```bash
+npm run generate:types
+```
+
+Use the types through `Dto<"CarResponse">` from `@/types`.
 
 ## Theme System
 

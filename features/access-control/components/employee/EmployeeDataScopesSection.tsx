@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/common/EmptyState";
-import { RoleGuard } from "@/components/common/RoleGuard";
+import { Can } from "@/lib/rbac";
 import { ErrorDialog } from "@/components/common/ErrorDialog";
 import { Plus, MapPin, MoreVertical, Edit, Trash2 } from "lucide-react";
 import { CreateDataScopeDialog } from "../data-scopes/CreateDataScopeDialog";
@@ -121,7 +121,7 @@ export function EmployeeDataScopesSection({
           <Typography variant="small" className="text-sm font-semibold">
             Data Scopes ({scopes.length})
           </Typography>
-          <RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
+          <Can permission="rbac:scopes:manage">
             <Button
               size="sm"
               onClick={() => setCreateDialogOpen(true)}
@@ -130,7 +130,7 @@ export function EmployeeDataScopesSection({
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               Add Scope
             </Button>
-          </RoleGuard>
+          </Can>
         </div>
 
         {/* Content */}
@@ -181,7 +181,7 @@ export function EmployeeDataScopesSection({
                           )}
                         </div>
 
-                        <RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
+                        <Can permission="rbac:scopes:manage">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button
@@ -215,7 +215,7 @@ export function EmployeeDataScopesSection({
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
-                        </RoleGuard>
+                        </Can>
                       </div>
                     ))}
                   </div>
