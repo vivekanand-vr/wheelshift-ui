@@ -1,12 +1,8 @@
-import { Warehouse } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { LocationsFeature } from "@/features/locations";
+
+export const metadata: Metadata = { title: "Locations" };
 
 export default function LocationsPage() {
-  return (
-    <ModulePlaceholder
-      title="Locations"
-      description="Storage locations and their free space"
-      icon={Warehouse}
-    />
-  );
+  return <LocationsFeature />;
 }

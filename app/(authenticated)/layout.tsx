@@ -38,7 +38,8 @@ export default function AuthenticatedLayout({
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
-        <main className="bg-background flex-1 overflow-auto">
+        {/* relative: hidden inputs must not make the document itself scroll */}
+        <main className="bg-background relative flex-1 overflow-auto">
           {canOpen(pathname, user?.permissions) ? (
             // Pages read their filters from the URL, which needs a boundary
             <Suspense fallback={<Loader />}>{children}</Suspense>

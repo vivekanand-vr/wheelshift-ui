@@ -28,7 +28,11 @@ export type FilterDefinition<F extends string> = FilterBase<F> &
     | { type: "search" }
     | { type: "number" }
     | { type: "date" }
-    | { type: "select"; options: readonly string[] }
+    | {
+        type: "select";
+        /** Enum values, or values with their own label */
+        options: readonly (string | { value: string; label: string })[];
+      }
   );
 
 interface FilterBarProps<F extends string> {
@@ -88,6 +92,15 @@ function TypedFilter({
         onChange={(event) => setText(event.target.value)}
         className={cn(type === "search" && "pl-9")}
       />
+      {type !== "search" && text && (
+        // The placeholder is gone once there is a value
+        <span
+          aria-hidden
+          className="bg-background text-muted-foreground absolute -top-2 left-2 px-1 text-xs"
+        >
+          {label}
+        </span>
+      )}
     </div>
   );
 }
@@ -138,11 +151,17 @@ export function FilterBar<F extends string>({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>{filter.label}: all</SelectItem>
-              {filter.options.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {enumLabel(option)}
-                </SelectItem>
-              ))}
+              {filter.options.map((option) => {
+                const { value, label } =
+                  typeof option === "string"
+                    ? { value: option, label: enumLabel(option) }
+                    : option;
+                return (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
         );

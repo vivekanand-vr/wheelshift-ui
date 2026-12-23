@@ -11,8 +11,10 @@ wheelshift-ui/
 │   │   ├── 📂 dashboard/          # Live dashboard per role
 │   │   ├── 📂 access-control/     # Roles, permissions, employee access, ACLs
 │   │   ├── 📂 tasks/              # Tasks management page
-│   │   └── …                      # Placeholders: cars, motorcycles, inspections, locations,
-│   │                              # vehicle-models, leads, clients, reservations, sales,
+│   │   ├── 📂 cars/, motorcycles/ # List, new, [id], [id]/edit
+│   │   ├── 📂 locations/          # List and [id]
+│   │   ├── 📂 vehicle-models/     # Models of both kinds
+│   │   └── …                      # Placeholders: inspections, leads, clients, reservations, sales,
 │   │                              # transactions, calendar, employees, audit-log,
 │   │                              # settings/templates, notifications, profile
 │   │
@@ -39,7 +41,10 @@ wheelshift-ui/
 │   │
 │   ├── 📂 access-control/          # Roles, permissions, data scopes, ACLs
 │   ├── 📂 dashboard/               # Five live dashboards and their widgets
+│   ├── 📂 locations/               # Storage locations and their capacity
 │   ├── 📂 notifications/           # Unread count
+│   ├── 📂 vehicle-models/          # Makes, models and variants, ModelPicker
+│   ├── 📂 vehicles/                # Cars and motorcycles
 │   │
 │   └── 📂 tasks/                   # Tasks management feature
 │       ├── 📂 api/                # Tasks API services, mutations, queries
@@ -137,6 +142,7 @@ wheelshift-ui/
 │   ├── 📂 validations/             # Shared validation schemas
 │   │   └── index.ts               # Common Zod schemas
 │   │
+│   ├── fields.ts                   # Field lists: inputs, checks, requests
 │   ├── format.ts                   # Rupees, dates, labels
 │   ├── forms.ts                    # API errors into form fields
 │   └── utils.ts                    # Utility functions

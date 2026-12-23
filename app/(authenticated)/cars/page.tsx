@@ -1,12 +1,8 @@
-import { Car } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { VehiclesFeature } from "@/features/vehicles";
+
+export const metadata: Metadata = { title: "Cars" };
 
 export default function CarsPage() {
-  return (
-    <ModulePlaceholder
-      title="Cars"
-      description="Cars in stock, reserved and sold"
-      icon={Car}
-    />
-  );
+  return <VehiclesFeature kind="car" />;
 }

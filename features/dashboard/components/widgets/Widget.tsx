@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
-import { MaybeLink } from "./MaybeLink";
+import { MaybeLink } from "@/components/common/MaybeLink";
 
 interface WidgetProps {
   title: string;

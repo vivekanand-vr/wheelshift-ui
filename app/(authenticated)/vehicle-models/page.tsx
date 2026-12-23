@@ -1,12 +1,8 @@
-import { BookOpen } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { VehicleModelsFeature } from "@/features/vehicle-models";
+
+export const metadata: Metadata = { title: "Vehicle models" };
 
 export default function VehicleModelsPage() {
-  return (
-    <ModulePlaceholder
-      title="Vehicle models"
-      description="The catalogue of makes, models and variants"
-      icon={BookOpen}
-    />
-  );
+  return <VehicleModelsFeature />;
 }

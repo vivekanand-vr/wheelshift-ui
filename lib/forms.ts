@@ -29,6 +29,9 @@ export function applyServerErrors<T extends FieldValues>(
 
   for (const { field, message } of fieldErrors) {
     if (field in known) setFieldError(field as Path<T>, message);
+    else if (known.values && field in known.values)
+      // Forms built from field lists keep their inputs under `values`
+      setFieldError(`values.${field}` as Path<T>, message);
     else rest.push(message);
   }
 

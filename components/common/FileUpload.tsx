@@ -23,6 +23,8 @@ interface FileUploadProps {
   /** The full new list. Submit its `fileId`s with the form. */
   onChange: (files: UploadedFile[]) => void;
   multiple?: boolean;
+  /** The first photo is the main one; the others can take its place */
+  firstIsMain?: boolean;
   disabled?: boolean;
 }
 
@@ -70,6 +72,7 @@ export function FileUpload({
   value,
   onChange,
   multiple = false,
+  firstIsMain = false,
   disabled = false,
 }: FileUploadProps) {
   const id = useId();
@@ -120,7 +123,7 @@ export function FileUpload({
             kind === "images" ? "flex flex-wrap gap-3" : "space-y-2"
           )}
         >
-          {value.map((file) => (
+          {value.map((file, index) => (
             <li
               key={file.fileId}
               className={cn(
@@ -164,6 +167,26 @@ export function FileUpload({
               >
                 <X className="size-3.5" />
               </Button>
+              {firstIsMain &&
+                (index === 0 ? (
+                  <span className="bg-background/90 absolute inset-x-0 bottom-0 py-0.5 text-center text-xs font-medium">
+                    Main photo
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() =>
+                      onChange([
+                        file,
+                        ...value.filter((f) => f.fileId !== file.fileId),
+                      ])
+                    }
+                    className="bg-background/90 hover:bg-accent absolute inset-x-0 bottom-0 cursor-pointer py-0.5 text-center text-xs"
+                  >
+                    Make main
+                  </button>
+                ))}
             </li>
           ))}
         </ul>

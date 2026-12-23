@@ -4,7 +4,7 @@ Web app only; the mobile app is a separate product. Screen IDs (V1, L2, …) ref
 
 ## 1. Where we are
 
-Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after Stage 1.
+Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after Stage 2.
 
 | UI area        | State     | Notes                                                                                                                                                      |
 | -------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,6 +13,7 @@ Checked on 23 December 2026 in a browser against the running backend, with all s
 | Tasks          | Works     | List, create, edit, assign, unassign, move, delete. The list shows the first 20 tasks only; Stage 7 moves it to the board endpoint                         |
 | Dashboards     | Works     | All five show live data; admins can switch between them                                                                                                    |
 | Menu           | Works     | Follows the permissions of the user                                                                                                                        |
+| Inventory      | Works     | Cars, motorcycles, locations and vehicle models                                                                                                            |
 | Placeholders   | Not built | Every other page in the menu, plus Notifications and Profile                                                                                               |
 
 ### Backend bugs fixed in Stage 0
@@ -58,8 +59,8 @@ Each stage ends with something usable. Build them in order; later screens reuse 
 
 ### Stage 2: Inventory
 
-- [ ] Locations (S1, S2) and vehicle models (M1): simple screens that prove the shared parts
-- [ ] Cars: list, detail, add/edit, move (V1–V4), then the same for motorcycles. Then link the dashboard rows to the detail pages (`vehicleHref`)
+- [x] Locations (S1, S2) and vehicle models (M1): simple screens that prove the shared parts
+- [x] Cars: list, detail, add/edit, move (V1–V4), then the same for motorcycles. Then link the dashboard rows to the detail pages (`vehicleHref`)
 
 **Done when:** a store manager adds a car with photos, moves it and sees the move in its history. Purchase price is visible to admins only.
 

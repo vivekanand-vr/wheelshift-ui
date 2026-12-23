@@ -32,5 +32,5 @@ features/dashboard/
 - The API leaves out empty fields. Format values with `lib/format.ts`, which shows a dash for a missing value and `₹0` for a real zero.
 - Finance figures per vehicle include profit only for users who may see purchase prices.
 - `MaybeLink` turns a figure into a link only when the user may open the page behind it.
-- Vehicle rows link to the vehicle lists until Stage 2 adds detail pages (`vehicleHref` in `utils.ts`).
+- Vehicle rows link to the detail page of the vehicle (`vehicleHref` in `utils.ts`).
 - The API spec mixes up two schemas that are both called `PersonalStats` (sales and inspector). `types/index.ts` corrects the inspector one by hand.

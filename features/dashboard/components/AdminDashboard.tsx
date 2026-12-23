@@ -8,7 +8,7 @@ import {
 import { formatMoney, formatNumber, formatRelative } from "@/lib/format";
 import type { AdminDashboardData } from "../types";
 import { plural, vehicleHref, vehicleName } from "../utils";
-import { MaybeLink } from "./widgets/MaybeLink";
+import { MaybeLink } from "@/components/common/MaybeLink";
 import {
   CountBars,
   KpiCard,

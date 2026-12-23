@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { MaybeLink } from "./MaybeLink";
+import { MaybeLink } from "@/components/common/MaybeLink";
 
 interface KpiCardProps {
   label: string;
