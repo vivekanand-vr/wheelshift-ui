@@ -1,12 +1,8 @@
-import { MessageSquare } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { LeadsFeature } from "@/features/leads";
+
+export const metadata: Metadata = { title: "Leads" };
 
 export default function LeadsPage() {
-  return (
-    <ModulePlaceholder
-      title="Leads"
-      description="Client inquiries and their follow-ups"
-      icon={MessageSquare}
-    />
-  );
+  return <LeadsFeature />;
 }

@@ -87,20 +87,6 @@ export const useSimilarVehicles = (
     enabled,
   });
 
-/** File names and sizes: a vehicle holds only the ids of its documents. */
-export const useFileDetails = (fileIds: string[]) =>
-  useQuery({
-    queryKey: ["files", fileIds],
-    queryFn: async () =>
-      unwrap(
-        await api.post<ApiResponse<Dto<"FileMetadataResponse">[]>>(
-          "/files/batch-metadata",
-          fileIds
-        )
-      ),
-    enabled: fileIds.length > 0,
-  });
-
 /** Stock figures also show in lists, pickers, locations and dashboards. */
 function useRefreshVehicles() {
   const client = useQueryClient();

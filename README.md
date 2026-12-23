@@ -48,6 +48,7 @@ This is a modern web application built with Next.js 16, React 19, and TypeScript
 - [Permissions](./docs/features/permissions/README.md) - What each user sees and may do
 - [Inventory](./docs/features/vehicles/README.md) - Vehicles, locations, models and field lists
 - [Inspections](./docs/features/inspections/README.md) - Queue, history and the inspection forms
+- [Clients and leads](./docs/features/clients-leads/README.md) - Clients, their inquiries and the answers
 
 **General Documentation**
 

@@ -12,10 +12,11 @@ wheelshift-ui/
 │   │   ├── 📂 access-control/     # Roles, permissions, employee access, ACLs
 │   │   ├── 📂 tasks/              # Tasks management page
 │   │   ├── 📂 cars/, motorcycles/ # List, new, [id], [id]/edit
+│   │   ├── 📂 clients/, leads/    # List and [id]
 │   │   ├── 📂 inspections/        # History, queue, new, [id], [id]/edit
 │   │   ├── 📂 locations/          # List and [id]
 │   │   ├── 📂 vehicle-models/     # Models of both kinds
-│   │   └── …                      # Placeholders: leads, clients, reservations, sales,
+│   │   └── …                      # Placeholders: reservations, sales,
 │   │                              # transactions, calendar, employees, audit-log,
 │   │                              # settings/templates, notifications, profile
 │   │
@@ -41,8 +42,10 @@ wheelshift-ui/
 │   │   └── index.ts               # Feature barrel export
 │   │
 │   ├── 📂 access-control/          # Roles, permissions, data scopes, ACLs
+│   ├── 📂 clients/                 # Clients and their records
 │   ├── 📂 dashboard/               # Five live dashboards and their widgets
 │   ├── 📂 inspections/             # Car and motorcycle inspections
+│   ├── 📂 leads/                   # Client inquiries: assign, respond, score
 │   ├── 📂 locations/               # Storage locations and their capacity
 │   ├── 📂 notifications/           # Unread count
 │   ├── 📂 vehicle-models/          # Makes, models and variants, ModelPicker
@@ -73,6 +76,7 @@ wheelshift-ui/
 │   │   ├── StatusBadge.tsx        # Colored status label
 │   │   ├── ActionBar.tsx          # Buttons from allowedActions
 │   │   ├── FileUpload.tsx         # Photos and documents
+│   │   ├── FileList.tsx           # Saved files to open
 │   │   ├── ErrorState.tsx         # Error, no access or not found, in place
 │   │   ├── FormServerError.tsx    # API error on a form
 │   │   └── index.ts               # Common exports
@@ -149,7 +153,7 @@ wheelshift-ui/
 │   ├── forms.ts                    # API errors into form fields
 │   └── utils.ts                    # Utility functions
 │
-├── 📂 hooks/                       # Shared hooks (useListParams, useDebouncedValue)
+├── 📂 hooks/                       # Shared hooks (useListParams, useFileDetails, useDebouncedValue)
 │
 ├── 📂 types/                       # ⭐ Global TypeScript types
 │   ├── generated/api.d.ts          # Generated from the API, do not edit

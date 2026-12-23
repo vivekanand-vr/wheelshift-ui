@@ -33,7 +33,7 @@ export function SalesDashboard({ data }: { data: SalesDashboardData }) {
           value={formatNumber(stats?.activeInquiries)}
           icon={MessageSquare}
           detail={`Response rate ${formatPercent(stats?.conversionRate)}`}
-          href="/leads"
+          href="/leads?assignee=me"
         />
         <KpiCard
           label="Active reservations"
@@ -65,14 +65,14 @@ export function SalesDashboard({ data }: { data: SalesDashboardData }) {
                 key: "responses",
                 title: "Leads waiting for a response",
                 aside: formatNumber(quickActions?.pendingResponses),
-                href: "/leads",
+                href: "/leads?assignee=me&status=OPEN",
               },
               {
                 key: "today",
                 title: "Follow-ups due today",
                 detail: `${formatNumber(pipeline?.followUpThisWeek)} due by Sunday`,
                 aside: formatNumber(pipeline?.followUpToday),
-                href: "/leads",
+                href: "/leads?assignee=me&followUp=TODAY",
               },
               {
                 key: "expiring",

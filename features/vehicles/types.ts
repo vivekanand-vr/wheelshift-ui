@@ -1,10 +1,13 @@
 import type { UploadedFile } from "@/components/common";
 import type { VehicleKind } from "@/lib/constants/vehicles";
-import type { DtoWith } from "@/types";
+import type { Dto, DtoWith } from "@/types";
 
 export type Car = DtoWith<"CarResponse", "id">;
 export type Motorcycle = DtoWith<"MotorcycleResponse", "id">;
 export type Movement = DtoWith<"VehicleMovementResponse", "id">;
+
+/** The vehicle of a lead, reservation, sale, transaction or event */
+export type VehicleSummary = Dto<"VehicleSummaryResponse">;
 
 /** What the screens need of a car or a motorcycle, under one set of names */
 export interface Vehicle {

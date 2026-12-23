@@ -30,7 +30,7 @@ describe("dashboards", () => {
     );
     expect(screen.getByRole("link", { name: /active leads/i })).toHaveAttribute(
       "href",
-      "/leads"
+      "/leads?assignee=me"
     );
     expect(
       screen.queryByRole("link", { name: /active reservations/i })

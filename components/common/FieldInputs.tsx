@@ -60,14 +60,15 @@ function ChoiceButtons({
     >
       <div
         className={cn(
-          "grid grid-cols-2 gap-2",
-          options.length > 2 && "@xs:grid-cols-4"
+          "gap-2",
+          options.length > 4 ? "flex flex-wrap" : "grid grid-cols-2",
+          options.length > 2 && options.length <= 4 && "@xs:grid-cols-4"
         )}
       >
         {options.map((option, index) => (
           <label
             key={option.value}
-            className="hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-ring/50 dark:bg-input/30 relative flex min-h-11 cursor-pointer items-center justify-center rounded-md border px-1 text-sm font-medium shadow-xs transition-colors has-focus-visible:ring-[3px]"
+            className="hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-ring/50 dark:bg-input/30 relative flex min-h-11 cursor-pointer items-center justify-center rounded-md border px-2 text-sm font-medium shadow-xs transition-colors has-focus-visible:ring-[3px]"
           >
             <input
               ref={index === 0 ? inputRef : undefined}
@@ -179,7 +180,11 @@ export function FieldInputs({
                   ) : (
                     <Input
                       {...input}
-                      type={field.type === "date" ? "date" : "text"}
+                      type={
+                        field.type === "date" || field.type === "email"
+                          ? field.type
+                          : "text"
+                      }
                       inputMode={
                         field.type === "integer" || field.type === "year"
                           ? "numeric"

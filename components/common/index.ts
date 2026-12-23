@@ -15,3 +15,4 @@ export * from "./RecordFormDialog";
 export * from "./LinkTabs";
 export * from "./BackLink";
 export * from "./MaybeLink";
+export * from "./FileList";

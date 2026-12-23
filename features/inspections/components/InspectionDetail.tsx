@@ -16,14 +16,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  useFileDetails,
-  useSetVehicleStatus,
-  useVehicle,
-} from "@/features/vehicles/api";
+import { useSetVehicleStatus, useVehicle } from "@/features/vehicles/api";
 import { PhotoViewer } from "@/features/vehicles/components/PhotoViewer";
 import { VehicleCell } from "@/features/vehicles/components/VehicleCell";
 import { Facts } from "@/features/vehicles/components/VehicleTabs";
+import { useFileDetails } from "@/hooks/useFileDetails";
 import {
   inspectionPath,
   RATINGS,

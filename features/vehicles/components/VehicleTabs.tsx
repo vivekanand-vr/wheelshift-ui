@@ -2,19 +2,14 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, FileText, MapPin } from "lucide-react";
-import { ErrorState, StatusBadge } from "@/components/common";
+import { ArrowRight, MapPin } from "lucide-react";
+import { ErrorState, FileList, StatusBadge } from "@/components/common";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { vehiclePath } from "@/lib/constants/vehicles";
 import { formatField, type FieldDef } from "@/lib/fields";
-import {
-  formatDate,
-  formatDateTime,
-  formatMoney,
-  formatNumber,
-} from "@/lib/format";
-import { useFileDetails, useMovements, useSimilarVehicles } from "../api";
+import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
+import { useMovements, useSimilarVehicles } from "../api";
 import { VEHICLE_FIELDS } from "../fields";
 import type { Car, Motorcycle, Vehicle } from "../types";
 import { VehiclePhoto } from "./VehiclePhoto";
@@ -36,7 +31,7 @@ export function Facts({
   );
 }
 
-const Quiet = ({ children }: { children: ReactNode }) => (
+export const Quiet = ({ children }: { children: ReactNode }) => (
   <Card className="text-muted-foreground items-center p-8 text-sm">
     {children}
   </Card>
@@ -143,41 +138,13 @@ export function MovementsTab({ vehicle }: { vehicle: Vehicle }) {
   );
 }
 
-const megabytes = (bytes = 0) =>
-  bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-
 export function DocumentsTab({ vehicle }: { vehicle: Vehicle }) {
   const { documents } = vehicle;
-  const { data: details } = useFileDetails(documents.map((d) => d.fileId));
-
-  if (documents.length === 0) return <Quiet>No documents</Quiet>;
-
-  return (
-    <Card className="gap-0 divide-y p-0">
-      {documents.map((file, index) => {
-        const detail = details?.find(({ fileId }) => fileId === file.fileId);
-        return (
-          <a
-            key={file.fileId}
-            href={file.url}
-            target="_blank"
-            rel="noreferrer"
-            className="hover:bg-accent flex items-center gap-3 px-5 py-3"
-          >
-            <FileText className="text-muted-foreground h-5 w-5 shrink-0" />
-            <span className="min-w-0 flex-1 truncate text-sm font-medium">
-              {detail?.originalFilename ?? `Document ${index + 1}`}
-            </span>
-            {detail && (
-              <span className="text-muted-foreground text-xs">
-                {megabytes(detail.fileSize)}, {formatDate(detail.createdAt)}
-              </span>
-            )}
-          </a>
-        );
-      })}
+  return documents.length === 0 ? (
+    <Quiet>No documents</Quiet>
+  ) : (
+    <Card className="overflow-hidden p-0">
+      <FileList files={documents} />
     </Card>
   );
 }

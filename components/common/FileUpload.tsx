@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, Loader2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useFileDetails } from "@/hooks/useFileDetails";
 import { api, getApiErrorMessage, unwrap } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, Dto, DtoWith } from "@/types";
@@ -89,6 +90,15 @@ export function FileUpload({
       unwrap(await api.get<ApiResponse<FileType[]>>("/meta/file-types")),
     staleTime: Infinity,
   });
+  // A saved record gives only ids; photos speak for themselves
+  const { data: details } = useFileDetails(
+    kind === "documents"
+      ? value.filter((file) => !file.name).map((file) => file.fileId)
+      : []
+  );
+  const nameOf = (file: UploadedFile) =>
+    file.name ??
+    details?.find(({ fileId }) => fileId === file.fileId)?.originalFilename;
   const types = allTypes?.filter((t) => KIND_TYPES[kind].includes(t.type!));
   const extensions = types?.flatMap((t) => t.allowedExtensions ?? []) ?? [];
 
@@ -155,7 +165,7 @@ export function FileUpload({
                     rel="noreferrer"
                     className="truncate py-1 text-sm hover:underline"
                   >
-                    {file.name ?? "Document"}
+                    {nameOf(file) ?? "Document"}
                   </a>
                 </>
               )}
@@ -165,7 +175,7 @@ export function FileUpload({
                 size="icon-sm"
                 className="absolute top-1 right-1 size-6"
                 disabled={disabled}
-                aria-label={`Remove ${file.name ?? "file"}`}
+                aria-label={`Remove ${nameOf(file) ?? "file"}`}
                 onClick={() =>
                   onChange(value.filter((f) => f.fileId !== file.fileId))
                 }

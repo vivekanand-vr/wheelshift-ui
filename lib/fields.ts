@@ -23,6 +23,7 @@ export interface FieldDef {
   label: string;
   type:
     | "text"
+    | "email"
     | "textarea"
     | "integer"
     | "year"
@@ -61,7 +62,8 @@ export const today = () => format(new Date(), "yyyy-MM-dd");
 const isNumeric = ({ type }: FieldDef) =>
   ["integer", "year", "decimal", "money"].includes(type);
 
-const isText = ({ type }: FieldDef) => type === "text" || type === "textarea";
+const isText = ({ type }: FieldDef) =>
+  ["text", "email", "textarea"].includes(type);
 
 export const toTexts = (
   fields: readonly FieldDef[],
@@ -90,6 +92,8 @@ export function checkField(
       return `${label} can be changed but not removed`;
     return undefined;
   }
+  if (field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+    return `${label} must be a valid address`;
   if (field.notFuture && value > today())
     return `${label} cannot be in the future`;
   if (field.length && value.length !== field.length)

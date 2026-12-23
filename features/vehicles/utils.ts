@@ -1,7 +1,8 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
 import type { UploadedFile } from "@/components/common";
-import type { VehicleKind } from "@/lib/constants/vehicles";
-import type { Car, Motorcycle, Vehicle } from "./types";
+import type { VehicleOption } from "@/components/pickers";
+import { VEHICLE_KINDS, type VehicleKind } from "@/lib/constants/vehicles";
+import type { Car, Motorcycle, Vehicle, VehicleSummary } from "./types";
 
 const joinName = (...parts: (string | number | undefined)[]) =>
   parts.filter(Boolean).join(" ");
@@ -82,3 +83,19 @@ export function marginOf(selling?: number, purchase?: number) {
     percent: selling > 0 ? Math.round((amount / selling) * 1000) / 10 : 0,
   };
 }
+
+/** A vehicle as the picker holds it */
+export const toVehicleOption = (vehicle: Vehicle): VehicleOption => ({
+  type: VEHICLE_KINDS[vehicle.kind].type,
+  id: vehicle.id,
+  name: vehicle.name,
+  registrationNumber: vehicle.registrationNumber,
+});
+
+/** "2021 Hyundai Santro Asta" from the summary that other records carry */
+export const summaryName = (vehicle?: VehicleSummary) =>
+  joinName(vehicle?.year, vehicle?.make, vehicle?.model, vehicle?.variant) ||
+  vehicle?.vinNumber;
+
+export const summaryKind = (vehicle?: VehicleSummary): VehicleKind =>
+  vehicle?.type === "MOTORCYCLE" ? "motorcycle" : "car";

@@ -49,7 +49,7 @@ import { applyServerErrors } from "@/lib/forms";
 import { formatMoney, formatPercent } from "@/lib/format";
 import { useCan } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
-import { useFileDetails, useSaveVehicle, useVehicle } from "../api";
+import { useSaveVehicle, useVehicle } from "../api";
 import { PURCHASE_PRICE, type FieldGroup } from "../fields";
 import {
   checkVehicle,
@@ -506,12 +506,8 @@ export function NewVehicle({ kind }: { kind: VehicleKind }) {
 export function EditVehicle({ kind, id }: { kind: VehicleKind; id: number }) {
   const { title, noun, path } = VEHICLE_KINDS[kind];
   const { data: vehicle, error, refetch } = useVehicle(kind, id);
-  // Names tell the documents apart; without them the form still works
-  const { data: files, isLoading: isLoadingFiles } = useFileDetails(
-    vehicle?.documents.map((file) => file.fileId) ?? []
-  );
 
-  if (!vehicle || isLoadingFiles) {
+  if (!vehicle) {
     return (
       <Container size="md">
         <BackLink href={path} label={title} />
@@ -529,11 +525,5 @@ export function EditVehicle({ kind, id }: { kind: VehicleKind; id: number }) {
   }
   // Sold vehicles are read-only, whoever asks
   if (!vehicle.allowedActions.includes("EDIT")) return <Error403 />;
-  const documents = vehicle.documents.map((file) => ({
-    ...file,
-    name: files?.find(({ fileId }) => fileId === file.fileId)?.originalFilename,
-  }));
-  return (
-    <VehicleFormBody key={id} kind={kind} vehicle={{ ...vehicle, documents }} />
-  );
+  return <VehicleFormBody key={id} kind={kind} vehicle={vehicle} />;
 }

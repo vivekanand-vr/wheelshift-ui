@@ -21,13 +21,12 @@ import { Form, FormField, FormItem } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth";
-import { useFileDetails, useVehicle } from "@/features/vehicles/api";
+import { useVehicle } from "@/features/vehicles/api";
 import { VehicleCell } from "@/features/vehicles/components/VehicleCell";
-import type { Vehicle } from "@/features/vehicles/types";
+import { toVehicleOption } from "@/features/vehicles/utils";
 import { UNSAVED_MESSAGE, useUnsavedWarning } from "@/hooks/useUnsavedWarning";
 import {
   inspectionPath,
-  VEHICLE_KINDS,
   vehiclePath,
   type VehicleKind,
 } from "@/lib/constants/vehicles";
@@ -224,13 +223,6 @@ function InspectionFormBody({
   );
 }
 
-const toOption = (vehicle: Vehicle): VehicleOption => ({
-  type: VEHICLE_KINDS[vehicle.kind].type,
-  id: vehicle.id,
-  name: vehicle.name,
-  registrationNumber: vehicle.registrationNumber,
-});
-
 interface NewInspectionProps {
   /** The vehicle to inspect, when the user comes from one */
   preset?: { kind: VehicleKind; id: number };
@@ -254,7 +246,8 @@ export function NewInspection({ preset }: NewInspectionProps) {
   const back = preset
     ? { href: vehiclePath(preset.kind, preset.id), label: given?.name }
     : { href: "/inspections/queue", label: "Inspections" };
-  const option = picked !== undefined ? picked : given ? toOption(given) : null;
+  const option =
+    picked !== undefined ? picked : given ? toVehicleOption(given) : null;
   const kind = option?.type === "MOTORCYCLE" ? "motorcycle" : "car";
   const isLoading = !!preset && !given;
 
@@ -313,10 +306,6 @@ interface EditInspectionProps {
 export function EditInspection({ kind, id }: EditInspectionProps) {
   const can = useCan();
   const { data, error, refetch } = useInspection(kind, id);
-  // The name of the report file; without it the form still works
-  const { data: files, isLoading: isLoadingFiles } = useFileDetails(
-    data?.report.map(({ fileId }) => fileId) ?? []
-  );
   const back = inspectionPath(kind, id);
 
   if (!can("inspections:update")) return <Error403 />;
@@ -331,20 +320,14 @@ export function EditInspection({ kind, id }: EditInspectionProps) {
           noun="this inspection"
           onRetry={() => refetch()}
         />
-      ) : !data || isLoadingFiles ? (
+      ) : !data ? (
         <Skeleton className="h-96" />
       ) : (
         <InspectionFormBody
           key={id}
           kind={kind}
           vehicleId={data.vehicleId}
-          inspection={{
-            ...data,
-            report: data.report.map((file) => ({
-              ...file,
-              name: files?.[0]?.originalFilename,
-            })),
-          }}
+          inspection={data}
           vehicle={
             <VehicleCell kind={kind} id={data.vehicleId} vin={data.vin} />
           }

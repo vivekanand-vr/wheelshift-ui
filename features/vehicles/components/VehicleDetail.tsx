@@ -14,6 +14,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LeadFormDialog } from "@/features/leads/components/LeadFormDialog";
 import { InspectionsTab } from "@/features/inspections/components/InspectionsTab";
 import {
   newInspectionPath,
@@ -37,7 +38,7 @@ import {
   useVehicle,
 } from "../api";
 import type { Car, Motorcycle, Vehicle } from "../types";
-import { daysInStock, marginOf } from "../utils";
+import { daysInStock, marginOf, toVehicleOption } from "../utils";
 import { MoveVehicleDialog } from "./MoveVehicleDialog";
 import { PhotoGallery } from "./PhotoGallery";
 import {
@@ -130,7 +131,7 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
   const { data: similar = [] } = useSimilarVehicles(kind, id, !!vehicle);
   const setStatus = useSetVehicleStatus(kind, id);
   const remove = useDeleteVehicle(kind, id);
-  const [dialog, setDialog] = useState<"move" | "delete">();
+  const [dialog, setDialog] = useState<"move" | "delete" | "lead">();
   const close = () => setDialog(undefined);
 
   if (!vehicle) {
@@ -196,6 +197,7 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
               allowedActions={vehicle.allowedActions}
               disabled={setStatus.isPending}
               handlers={{
+                CREATE_INQUIRY: () => setDialog("lead"),
                 CREATE_INSPECTION: () =>
                   router.push(newInspectionPath(kind, id)),
                 EDIT: () => router.push(`${vehiclePath(kind, id)}/edit`),
@@ -274,6 +276,9 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
         </TabsContent>
       </Tabs>
 
+      {dialog === "lead" && (
+        <LeadFormDialog vehicle={toVehicleOption(vehicle)} onClose={close} />
+      )}
       {dialog === "move" && (
         <MoveVehicleDialog vehicle={vehicle} onClose={close} />
       )}

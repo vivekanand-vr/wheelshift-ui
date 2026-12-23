@@ -4,7 +4,7 @@ Web app only; the mobile app is a separate product. Screen IDs (V1, L2, …) ref
 
 ## 1. Where we are
 
-Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after Stage 3.
+Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after Stage 4.
 
 | UI area        | State     | Notes                                                                                                                                                      |
 | -------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,6 +15,7 @@ Checked on 23 December 2026 in a browser against the running backend, with all s
 | Menu           | Works     | Follows the permissions of the user                                                                                                                        |
 | Inventory      | Works     | Cars, motorcycles, locations and vehicle models                                                                                                            |
 | Inspections    | Works     | Cars to inspect, history, form, detail, and the tab on the vehicle page                                                                                    |
+| Clients, leads | Works     | Lists, forms, details, assign and respond. The AI score is hidden while the AI service is off; converting a lead comes in Stage 5                          |
 | Placeholders   | Not built | Every other page in the menu, plus Notifications and Profile                                                                                               |
 
 ### Backend bugs fixed in Stage 0
@@ -73,8 +74,8 @@ Each stage ends with something usable. Build them in order; later screens reuse 
 
 ### Stage 4: Clients and leads
 
-- [ ] Clients (C1, C2). Send `status: ACTIVE` on create: without it the API saves none, and such a client is missing from the picker and cannot get a lead
-- [ ] Leads with AI score, assign, respond (L1–L3). Hide the score when AI is off
+- [x] Clients (C1, C2). Send `status: ACTIVE` on create: without it the API saves none, and such a client is missing from the picker and cannot get a lead
+- [x] Leads with AI score, assign, respond (L1–L3). Hide the score when AI is off
 
 **Done when:** sales creates a client and a lead, assigns it and answers it.
 
