@@ -36,7 +36,9 @@ export function Widget({
 
 export function WidgetGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">{children}</div>
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      {children}
+    </div>
   );
 }
 

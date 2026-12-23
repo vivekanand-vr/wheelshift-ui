@@ -58,12 +58,6 @@ export const FOLLOW_UPS: Record<string, { label: string; by: () => string }> = {
 export const isLate = ({ status, followUpDate }: Lead) =>
   !!followUpDate && status !== "CLOSED" && followUpDate < today();
 
-/** The vehicle and the client, which the API wants with every update */
-export const leadParties = ({ carId, motorcycleId, clientId }: Lead) => ({
-  clientId,
-  ...(motorcycleId ? { motorcycleId } : { carId }),
-});
-
 export const scoreTone = ({ priority }: LeadScore): Tone =>
   (({ Hot: "danger", Warm: "warning" }) as Record<string, Tone>)[
     priority ?? ""

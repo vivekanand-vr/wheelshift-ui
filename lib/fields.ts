@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import {
   set,
   type FieldErrors,
@@ -49,6 +49,8 @@ export interface FieldDef {
   answers?: readonly [yes: string, no: string];
   /** A date that has already come */
   notFuture?: boolean;
+  /** Today or later */
+  notPast?: boolean;
   /** Text that the API cannot empty again, for example because it is unique */
   permanent?: boolean;
 }
@@ -56,8 +58,12 @@ export interface FieldDef {
 /** Inputs hold text; an empty string means "no value". */
 export type FieldTexts = Record<string, string>;
 
+/** The local day of a point in time, as date inputs hold it */
+export const dayOf = (time: string | Date) =>
+  format(typeof time === "string" ? parseISO(time) : time, "yyyy-MM-dd");
+
 /** Today as the API writes dates, in the time zone of the user */
-export const today = () => format(new Date(), "yyyy-MM-dd");
+export const today = () => dayOf(new Date());
 
 const isNumeric = ({ type }: FieldDef) =>
   ["integer", "year", "decimal", "money"].includes(type);
@@ -96,6 +102,9 @@ export function checkField(
     return `${label} must be a valid address`;
   if (field.notFuture && value > today())
     return `${label} cannot be in the future`;
+  // A saved day may have passed in the meantime
+  if (field.notPast && value < today() && value !== initial)
+    return `${label} cannot be in the past`;
   if (field.length && value.length !== field.length)
     return `${label} must have exactly ${field.length} characters`;
   if (field.maxLength && value.length > field.maxLength)
@@ -166,6 +175,7 @@ export function formatField(field: FieldDef, value: unknown): string {
     case "integer":
     case "decimal": {
       const text = formatNumber(value as number);
+      if (field.unit === "%") return `${text}%`;
       return field.unit ? `${text} ${field.unit}` : text;
     }
     case "date":

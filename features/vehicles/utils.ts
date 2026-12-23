@@ -90,6 +90,42 @@ export const toVehicleOption = (vehicle: Vehicle): VehicleOption => ({
   id: vehicle.id,
   name: vehicle.name,
   registrationNumber: vehicle.registrationNumber,
+  sellingPrice: vehicle.sellingPrice,
+});
+
+/** The same from the summary of a record */
+export const summaryOption = (
+  vehicle?: VehicleSummary
+): VehicleOption | undefined =>
+  vehicle?.id
+    ? {
+        type: VEHICLE_KINDS[summaryKind(vehicle)].type,
+        id: vehicle.id,
+        name: summaryName(vehicle) ?? "",
+        registrationNumber: vehicle.registrationNumber,
+        sellingPrice: vehicle.sellingPrice,
+      }
+    : undefined;
+
+export const kindOf = ({ type }: Pick<VehicleOption, "type">): VehicleKind =>
+  type === "MOTORCYCLE" ? "motorcycle" : "car";
+
+/** How a request names the chosen vehicle */
+export const vehicleIdOf = ({ type, id }: VehicleOption) =>
+  type === "MOTORCYCLE" ? { motorcycleId: id } : { carId: id };
+
+/** Client and vehicle of a record, which the API wants with every update */
+export const partiesOf = ({
+  carId,
+  motorcycleId,
+  clientId,
+}: {
+  carId?: number;
+  motorcycleId?: number;
+  clientId?: number;
+}) => ({
+  clientId,
+  ...(motorcycleId ? { motorcycleId } : { carId }),
 });
 
 /** "2021 Hyundai Santro Asta" from the summary that other records carry */

@@ -87,6 +87,7 @@ export function ReservationsTab({ id }: { id: number }) {
       noun="reservations"
       toRow={(reservation) => ({
         key: reservation.id,
+        href: `/reservations/${reservation.id}`,
         title: summaryName(reservation.vehicle),
         detail: `${formatDate(reservation.reservationDate)}, deposit ${formatMoney(reservation.depositAmount)}`,
         aside: <StatusBadge status={reservation.status} />,
@@ -103,6 +104,7 @@ export function PurchasesTab({ id }: { id: number }) {
       noun="purchases"
       toRow={(sale) => ({
         key: sale.id,
+        href: `/sales/${sale.id}`,
         title: summaryName(sale.vehicle),
         detail: `${formatDate(sale.saleDate)}, sold by ${sale.employeeName}`,
         aside: formatMoney(sale.salePrice),

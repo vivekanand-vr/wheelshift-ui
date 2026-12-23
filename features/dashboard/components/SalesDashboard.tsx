@@ -46,13 +46,13 @@ export function SalesDashboard({ data }: { data: SalesDashboardData }) {
           value={formatNumber(stats?.salesThisMonth)}
           icon={Handshake}
           detail={`${formatMoney(performance?.avgSaleValue)} on average`}
-          href="/sales"
+          href="/sales?seller=me"
         />
         <KpiCard
           label="Commission this month"
           value={formatMoney(stats?.commissionEarned)}
           icon={Percent}
-          href="/sales"
+          href="/sales?seller=me"
         />
       </KpiGrid>
 
@@ -78,7 +78,7 @@ export function SalesDashboard({ data }: { data: SalesDashboardData }) {
                 key: "expiring",
                 title: "Reservations expiring within 3 days",
                 aside: formatNumber(quickActions?.expiringReservations),
-                href: "/reservations",
+                href: "/reservations?view=expiring",
               },
             ]}
           />

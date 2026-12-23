@@ -19,7 +19,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "mb-4 flex items-center justify-between space-y-2",
+        "mb-4 flex flex-wrap items-center justify-between space-y-2 gap-x-4",
         className
       )}
     >

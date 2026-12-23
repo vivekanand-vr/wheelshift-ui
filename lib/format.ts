@@ -67,6 +67,7 @@ export const getInitials = (name: Maybe<string>) =>
 
 const LABELS: Record<string, string> = {
   TODO: "To do",
+  FULFILLED: "Completed",
   REVIEW: "In review",
   CNG: "CNG",
   LPG: "LPG",

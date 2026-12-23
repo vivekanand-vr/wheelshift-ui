@@ -16,14 +16,14 @@ The API calls a lead an "inquiry".
 Open → In progress → Responded → Closed. A lead can be closed at any point, and never opened again.
 
 - A response can be written once the lead is in progress. "Mark responded" saves the text and the status in one call.
-- A responded lead can no longer be converted to a reservation, so the page warns first. Converting itself comes with Stage 5.
+- A responded lead can no longer be converted to a reservation, so the page warns first. When the vehicle is taken, the page says why the lead cannot be converted and links to the reservation or to available vehicles.
 - The buttons follow `allowedActions` of the lead.
 
 ## Good to know
 
 - **New clients are sent with `status: ACTIVE`.** Without it the API saves none, and the client cannot get leads.
 - **Search or status.** The API cannot combine them for clients, so one replaces the other.
-- **Client and vehicle of a lead are fixed.** The API still wants both ids with every update (`leadParties`).
+- **Client and vehicle of a lead are fixed.** The API still wants both ids with every update (`partiesOf`).
 - **The next contact and the assignee can be changed, not cleared.** The API ignores empty values for them.
 - **The score needs the AI service.** While `aiAvailable` is false, the column and the card are not shown.
 - **Delete is not offered for clients with purchases,** because the API would delete their sales as well. Set such a client inactive instead.

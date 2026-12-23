@@ -1,12 +1,8 @@
-import { CalendarCheck } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { ReservationsFeature } from "@/features/reservations";
+
+export const metadata: Metadata = { title: "Reservations" };
 
 export default function ReservationsPage() {
-  return (
-    <ModulePlaceholder
-      title="Reservations"
-      description="Vehicles held for clients"
-      icon={CalendarCheck}
-    />
-  );
+  return <ReservationsFeature />;
 }

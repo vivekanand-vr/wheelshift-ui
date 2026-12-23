@@ -193,6 +193,7 @@ export function FieldInputs({
                             : undefined
                       }
                       maxLength={field.length}
+                      min={field.notPast ? today() : undefined}
                       max={field.notFuture ? today() : undefined}
                       autoComplete="off"
                       className={cn(field.uppercase && "font-mono")}

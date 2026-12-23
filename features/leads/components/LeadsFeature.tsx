@@ -2,20 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { MessageSquare, Plus } from "lucide-react";
 import { Container, PageHeader, StatusBadge } from "@/components/common";
 import { DataTable, FilterBar, type Column } from "@/components/data";
 import { ClientPicker } from "@/components/pickers";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/features/auth";
 import { useClient } from "@/features/clients/api";
 import { VehicleSummaryCell } from "@/features/vehicles/components/VehicleCell";
+import { useEmployeeFilter } from "@/hooks/useEmployeeFilter";
 import { useListParams } from "@/hooks/useListParams";
-import { api, unwrap } from "@/lib/api";
 import { EMPTY, enumLabel, formatDate } from "@/lib/format";
 import { Can, useCan } from "@/lib/rbac";
-import type { ApiResponse, EmployeeLookup, Page } from "@/types";
 import { useLeads, useLeadScores } from "../api";
 import type { Lead } from "../types";
 import { FOLLOW_UPS, LEAD_STATUSES } from "../utils";
@@ -23,27 +20,11 @@ import { FollowUpDate } from "./FollowUpDate";
 import { LeadFormDialog } from "./LeadFormDialog";
 import { ScoreBadge } from "./ScoreBadge";
 
-/** In links and filters, instead of the id of whoever looks at the page */
-const ME = "me";
-
-/** Active employees by name, for the filter */
-const useColleagues = () =>
-  useQuery({
-    queryKey: ["picker", "employees", "all"],
-    queryFn: async () =>
-      unwrap(
-        await api.get<ApiResponse<Page<EmployeeLookup>>>("/employees/lookup", {
-          params: { status: "ACTIVE", size: 100 },
-        })
-      ).content,
-  });
-
 export function LeadsFeature() {
   const router = useRouter();
   const can = useCan();
-  const { user } = useAuth();
   const [isAdding, setAdding] = useState(false);
-  const { data: colleagues = [] } = useColleagues();
+  const employees = useEmployeeFilter("My leads");
 
   const params = useListParams([
     "assignee",
@@ -56,7 +37,7 @@ export function LeadsFeature() {
   const { assignee, followUp, ...rest } = params.query;
   const query = useLeads({
     ...rest,
-    assignedEmployeeId: assignee === ME ? String(user?.employeeId) : assignee,
+    assignedEmployeeId: employees.toId(assignee),
     followUpBy: followUp && FOLLOW_UPS[followUp]?.by(),
   });
   const { data: scores } = useLeadScores(
@@ -155,12 +136,7 @@ export function LeadsFeature() {
             key: "assignee",
             label: "Assigned to",
             type: "select",
-            options: [
-              { value: ME, label: "My leads" },
-              ...colleagues
-                .filter(({ id }) => id !== user?.employeeId)
-                .map(({ id, name }) => ({ value: String(id), label: name })),
-            ],
+            options: employees.options,
           },
           {
             key: "status",

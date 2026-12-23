@@ -19,7 +19,7 @@ export function LinkTabs({ label, tabs }: LinkTabsProps) {
           href={tab.href}
           aria-current={tab.active ? "page" : undefined}
           className={cn(
-            "focus-visible:ring-ring/50 inline-flex h-full items-center rounded-md border border-transparent px-4 text-sm font-medium outline-none focus-visible:ring-[3px]",
+            "focus-visible:ring-ring/50 inline-flex h-full items-center rounded-md border border-transparent px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-[3px]",
             tab.active
               ? "bg-background dark:border-input dark:bg-input/30 shadow-sm"
               : "text-muted-foreground hover:text-foreground"

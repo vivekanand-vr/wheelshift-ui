@@ -1,28 +1,30 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ActionBar,
   BackLink,
   ConfirmationDialog,
   Container,
+  DateShortcuts,
   ErrorState,
   FileList,
-  MaybeLink,
+  SideCard,
   StatusBadge,
 } from "@/components/common";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useClient } from "@/features/clients/api";
-import { ContactButtons } from "@/features/clients/components/ContactButtons";
-import { VehicleSummaryCell } from "@/features/vehicles/components/VehicleCell";
-import { summaryKind } from "@/features/vehicles/utils";
+import { ClientCard } from "@/features/clients/components/ClientCard";
+import { useHoldingReservation } from "@/features/reservations/api";
+import { ConvertLeadDialog } from "@/features/reservations/components/ReservationFormDialog";
+import { VehicleCard } from "@/features/vehicles/components/VehicleCard";
+import { summaryKind, toFiles } from "@/features/vehicles/utils";
 import { toastApiError } from "@/lib/api";
-import { vehiclePath } from "@/lib/constants/vehicles";
-import { enumLabel, formatDateTime, formatMoney } from "@/lib/format";
+import { VEHICLE_KINDS } from "@/lib/constants/vehicles";
+import { enumLabel, formatDateTime } from "@/lib/format";
 import { useCan } from "@/lib/rbac";
 import {
   useDeleteLead,
@@ -39,52 +41,36 @@ import { EditLeadDialog } from "./LeadFormDialog";
 import { ResponseCard } from "./ResponseCard";
 import { ScoreBadge } from "./ScoreBadge";
 
-function SideCard({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Card className="gap-3 p-5">
-      <h2 className="font-semibold">{title}</h2>
-      {children}
-    </Card>
+/** Why the lead cannot be converted now, although its status allows it */
+function BlockedConversion({ lead }: { lead: Lead }) {
+  const can = useCan();
+  const { vehicle, status, clientId } = lead;
+  const isBlocked =
+    (status === "OPEN" || status === "IN_PROGRESS") &&
+    can("inquiries:convert") &&
+    !!vehicle?.status &&
+    vehicle.status !== "AVAILABLE";
+  const kind = summaryKind(vehicle);
+  const holding = useHoldingReservation(
+    kind,
+    vehicle?.id,
+    isBlocked && vehicle?.status === "RESERVED"
   );
-}
+  if (!isBlocked) return null;
 
-function ClientCard({ lead }: { lead: Lead }) {
-  const { data: client } = useClient(lead.clientId);
+  const { noun, nouns, path } = VEHICLE_KINDS[kind];
+  const link = holding
+    ? { href: `/reservations/${holding.id}`, label: "Open the reservation" }
+    : { href: `${path}?status=AVAILABLE`, label: `See available ${nouns}` };
   return (
-    <SideCard title="Client">
-      <MaybeLink
-        href={`/clients/${lead.clientId}`}
-        className="-mx-2 rounded-md px-2 py-1"
-      >
-        <p className="font-medium">{lead.clientName}</p>
-        <p className="text-muted-foreground text-sm break-all">
-          {[client?.phone, lead.clientEmail].filter(Boolean).join(", ")}
-        </p>
-      </MaybeLink>
-      <div className="flex flex-wrap gap-2">
-        <ContactButtons phone={client?.phone} email={lead.clientEmail} />
-      </div>
-    </SideCard>
-  );
-}
-
-function VehicleCard({ vehicle }: { vehicle: Lead["vehicle"] }) {
-  if (!vehicle?.id) return null;
-  return (
-    <SideCard title="Vehicle">
-      <MaybeLink
-        href={vehiclePath(summaryKind(vehicle), vehicle.id)}
-        className="-mx-2 rounded-md px-2 py-1"
-      >
-        <VehicleSummaryCell vehicle={vehicle} />
-      </MaybeLink>
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-medium tabular-nums">
-          {formatMoney(vehicle.sellingPrice)}
-        </span>
-        <StatusBadge status={vehicle.status} />
-      </div>
-    </SideCard>
+    <p className="text-muted-foreground mt-3 text-sm">
+      {holding?.clientId === clientId
+        ? `This ${noun} is reserved for this client. `
+        : `This lead cannot be converted now: the ${noun} is ${enumLabel(vehicle?.status).toLowerCase()}. `}
+      <Link href={link.href} className="underline underline-offset-4">
+        {link.label}
+      </Link>
+    </p>
   );
 }
 
@@ -101,27 +87,20 @@ function FollowUpCard({ lead }: { lead: Lead }) {
         )}
       </p>
       {mayEdit && (
-        <div className="flex flex-wrap gap-2">
-          {followUpShortcuts().map(({ label, date }) => (
-            <Button
-              key={label}
-              variant="outline"
-              size="sm"
-              disabled={update.isPending || lead.followUpDate === date}
-              onClick={() =>
-                update.mutate(
-                  { followUpDate: date },
-                  {
-                    onError: (error) =>
-                      toastApiError(error, "Could not change the date"),
-                  }
-                )
+        <DateShortcuts
+          shortcuts={followUpShortcuts()}
+          value={lead.followUpDate}
+          disabled={update.isPending}
+          onSelect={(date) =>
+            update.mutate(
+              { followUpDate: date },
+              {
+                onError: (error) =>
+                  toastApiError(error, "Could not change the date"),
               }
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
+            )
+          }
+        />
       )}
     </SideCard>
   );
@@ -169,7 +148,7 @@ export function LeadDetail({ id }: { id: number }) {
   const setStatus = useSetLeadStatus(id);
   const remove = useDeleteLead(id);
   const [dialog, setDialog] = useState<
-    "edit" | "assign" | "delete" | "close" | "respond"
+    "convert" | "edit" | "assign" | "delete" | "close" | "respond"
   >();
   const close = () => setDialog(undefined);
 
@@ -202,10 +181,7 @@ export function LeadDetail({ id }: { id: number }) {
   };
 
   const note = NOTES[lead.status ?? ""];
-  const attachments = (lead.attachmentFileIds ?? []).map((fileId, index) => ({
-    fileId,
-    url: lead.attachmentFileUrls?.[index],
-  }));
+  const attachments = toFiles(lead.attachmentFileIds, lead.attachmentFileUrls);
 
   return (
     <Container className="space-y-6">
@@ -233,6 +209,7 @@ export function LeadDetail({ id }: { id: number }) {
             allowedActions={lead.allowedActions}
             disabled={setStatus.isPending}
             handlers={{
+              CONVERT_TO_RESERVATION: () => setDialog("convert"),
               ASSIGN: () => setDialog("assign"),
               EDIT: () => setDialog("edit"),
               DELETE: () => setDialog("delete"),
@@ -241,6 +218,7 @@ export function LeadDetail({ id }: { id: number }) {
           />
         </div>
         {note && <p className="text-muted-foreground mt-3 text-sm">{note}</p>}
+        <BlockedConversion lead={lead} />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -267,13 +245,20 @@ export function LeadDetail({ id }: { id: number }) {
           )}
         </div>
         <div className="space-y-4">
-          <ClientCard lead={lead} />
+          <ClientCard
+            id={lead.clientId}
+            name={lead.clientName}
+            email={lead.clientEmail}
+          />
           <VehicleCard vehicle={lead.vehicle} />
           <FollowUpCard lead={lead} />
           <ScoreCard id={id} />
         </div>
       </div>
 
+      {dialog === "convert" && (
+        <ConvertLeadDialog lead={lead} onClose={close} />
+      )}
       {dialog === "edit" && <EditLeadDialog lead={lead} onClose={close} />}
       {dialog === "assign" && <AssignLeadDialog lead={lead} onClose={close} />}
       <ConfirmationDialog

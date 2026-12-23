@@ -1,12 +1,8 @@
-import { Handshake } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { SalesFeature } from "@/features/sales";
+
+export const metadata: Metadata = { title: "Sales" };
 
 export default function SalesPage() {
-  return (
-    <ModulePlaceholder
-      title="Sales"
-      description="Completed sales"
-      icon={Handshake}
-    />
-  );
+  return <SalesFeature />;
 }

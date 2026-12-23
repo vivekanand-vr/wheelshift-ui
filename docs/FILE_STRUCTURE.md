@@ -15,9 +15,9 @@ wheelshift-ui/
 │   │   ├── 📂 clients/, leads/    # List and [id]
 │   │   ├── 📂 inspections/        # History, queue, new, [id], [id]/edit
 │   │   ├── 📂 locations/          # List and [id]
+│   │   ├── 📂 reservations/, sales/ # List and [id]
 │   │   ├── 📂 vehicle-models/     # Models of both kinds
-│   │   └── …                      # Placeholders: reservations, sales,
-│   │                              # transactions, calendar, employees, audit-log,
+│   │   └── …                      # Placeholders: transactions, calendar, employees, audit-log,
 │   │                              # settings/templates, notifications, profile
 │   │
 │   ├── 📂 api/                     # API routes
@@ -48,6 +48,8 @@ wheelshift-ui/
 │   ├── 📂 leads/                   # Client inquiries: assign, respond, score
 │   ├── 📂 locations/               # Storage locations and their capacity
 │   ├── 📂 notifications/           # Unread count
+│   ├── 📂 reservations/            # Vehicles held for a client, lead conversion
+│   ├── 📂 sales/                   # Completed and direct sales, totals
 │   ├── 📂 vehicle-models/          # Makes, models and variants, ModelPicker
 │   ├── 📂 vehicles/                # Cars and motorcycles
 │   │
@@ -77,6 +79,7 @@ wheelshift-ui/
 │   │   ├── ActionBar.tsx          # Buttons from allowedActions
 │   │   ├── FileUpload.tsx         # Photos and documents
 │   │   ├── FileList.tsx           # Saved files to open
+│   │   ├── FormDialog.tsx         # Dialog around any record form
 │   │   ├── ErrorState.tsx         # Error, no access or not found, in place
 │   │   ├── FormServerError.tsx    # API error on a form
 │   │   └── index.ts               # Common exports
@@ -153,7 +156,7 @@ wheelshift-ui/
 │   ├── forms.ts                    # API errors into form fields
 │   └── utils.ts                    # Utility functions
 │
-├── 📂 hooks/                       # Shared hooks (useListParams, useFileDetails, useDebouncedValue)
+├── 📂 hooks/                       # Shared hooks (useListParams, useEmployeeFilter, useRefreshDeals, …)
 │
 ├── 📂 types/                       # ⭐ Global TypeScript types
 │   ├── generated/api.d.ts          # Generated from the API, do not edit

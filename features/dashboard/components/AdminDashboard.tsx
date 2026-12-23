@@ -26,7 +26,7 @@ function AlertStrip({ alerts }: { alerts: AdminDashboardData["alerts"] }) {
       count: alerts?.expiringReservations,
       text: plural(alerts?.expiringReservations, "reservation"),
       suffix: "expiring within 3 days",
-      href: "/reservations",
+      href: "/reservations?view=expiring",
     },
     {
       count: alerts?.inspectionsDue,
@@ -159,7 +159,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
                 .filter(Boolean)
                 .join(" · "),
               aside: formatMoney(sale.amount),
-              href: "/sales",
+              href: sale.entityId ? `/sales/${sale.entityId}` : "/sales",
             }))}
           />
         </Widget>

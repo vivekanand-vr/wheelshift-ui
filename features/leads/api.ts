@@ -9,7 +9,7 @@ import { api, toastApiError, unwrap } from "@/lib/api";
 import { enumLabel } from "@/lib/format";
 import type { ApiResponse, Dto, Page } from "@/types";
 import type { Lead, LeadScore, LeadStatus } from "./types";
-import { leadParties } from "./utils";
+import { partiesOf } from "@/features/vehicles/utils";
 
 export const leadKeys = {
   all: ["leads"] as const,
@@ -114,7 +114,7 @@ export function useUpdateLead(lead: Lead) {
   const refresh = useRefreshLeads();
   return useMutation({
     mutationFn: (changes: Record<string, unknown>) =>
-      api.put(`/inquiries/${lead.id}`, { ...leadParties(lead), ...changes }),
+      api.put(`/inquiries/${lead.id}`, { ...partiesOf(lead), ...changes }),
     onSuccess: (_, { status }) => {
       toast.success(
         status === "RESPONDED" ? "Lead marked as responded" : "Changes saved"

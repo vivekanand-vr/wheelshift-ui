@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ActionBar,
@@ -15,6 +16,8 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LeadFormDialog } from "@/features/leads/components/LeadFormDialog";
+import { useHoldingReservation } from "@/features/reservations/api";
+import { ReservationFormDialog } from "@/features/reservations/components/ReservationFormDialog";
 import { InspectionsTab } from "@/features/inspections/components/InspectionsTab";
 import {
   newInspectionPath,
@@ -131,7 +134,14 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
   const { data: similar = [] } = useSimilarVehicles(kind, id, !!vehicle);
   const setStatus = useSetVehicleStatus(kind, id);
   const remove = useDeleteVehicle(kind, id);
-  const [dialog, setDialog] = useState<"move" | "delete" | "lead">();
+  const holding = useHoldingReservation(
+    kind,
+    id,
+    vehicle?.status === "RESERVED" && can("reservations:read")
+  );
+  const [dialog, setDialog] = useState<
+    "move" | "delete" | "lead" | "reserve"
+  >();
   const close = () => setDialog(undefined);
 
   if (!vehicle) {
@@ -197,6 +207,7 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
               allowedActions={vehicle.allowedActions}
               disabled={setStatus.isPending}
               handlers={{
+                CREATE_RESERVATION: () => setDialog("reserve"),
                 CREATE_INQUIRY: () => setDialog("lead"),
                 CREATE_INSPECTION: () =>
                   router.push(newInspectionPath(kind, id)),
@@ -206,7 +217,19 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
               }}
               onChangeStatus={(status) => setStatus.mutate(status)}
             />
-            {note && <p className="text-muted-foreground text-sm">{note}</p>}
+            {note && (
+              <p className="text-muted-foreground text-sm">
+                {note}{" "}
+                {holding && (
+                  <Link
+                    href={`/reservations/${holding.id}`}
+                    className="underline underline-offset-4"
+                  >
+                    Open the reservation
+                  </Link>
+                )}
+              </p>
+            )}
 
             <Card className="p-5">
               <Facts items={factsOf(vehicle)} />
@@ -278,6 +301,12 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
 
       {dialog === "lead" && (
         <LeadFormDialog vehicle={toVehicleOption(vehicle)} onClose={close} />
+      )}
+      {dialog === "reserve" && (
+        <ReservationFormDialog
+          vehicle={toVehicleOption(vehicle)}
+          onClose={close}
+        />
       )}
       {dialog === "move" && (
         <MoveVehicleDialog vehicle={vehicle} onClose={close} />

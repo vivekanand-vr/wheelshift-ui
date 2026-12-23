@@ -2,16 +2,6 @@
 
 import { useState } from "react";
 import { useForm, useWatch, type Path } from "react-hook-form";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Form } from "@/components/ui/form";
 import {
   checkFields,
   problemsResolver,
@@ -20,11 +10,10 @@ import {
   type FieldDef,
   type FieldTexts,
 } from "@/lib/fields";
-import { UNSAVED_MESSAGE } from "@/hooks/useUnsavedWarning";
 import { applyServerErrors } from "@/lib/forms";
 import { FieldInputs } from "./FieldInputs";
 import { FileUpload, type UploadedFile } from "./FileUpload";
-import { FormServerError } from "./FormServerError";
+import { FormDialog } from "./FormDialog";
 
 interface DialogValues {
   values: FieldTexts;
@@ -86,14 +75,8 @@ export function RecordFormDialog({
       checkFields(fields, values, initial)
     ),
   });
-  const { isSubmitting, isDirty } = form.formState;
   const photo = useWatch({ control: form.control, name: "image" });
   const files = useWatch({ control: form.control, name: "documents" });
-
-  const cancel = () => {
-    if (isSubmitting) return;
-    if (!isDirty || window.confirm(UNSAVED_MESSAGE)) onClose();
-  };
 
   const submit = async ({ values, ...uploads }: DialogValues) => {
     // These endpoints check the whole record, also on update
@@ -114,66 +97,41 @@ export function RecordFormDialog({
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && cancel()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-          <form
-            noValidate
-            className="space-y-6"
-            onSubmit={(event) => {
-              // The dialog may be opened from within another form
-              event.stopPropagation();
-              void form.handleSubmit(submit)(event);
-            }}
-          >
-            <FormServerError />
-            <FieldInputs fields={fields} />
-            {image && (
-              <FileUpload
-                label="Choose photo"
-                kind="images"
-                value={photo}
-                onUploadingChange={setUploading}
-                onChange={(files) =>
-                  form.setValue("image", files, { shouldDirty: true })
-                }
-              />
-            )}
-            {documents && (
-              <div className="space-y-2">
-                <p className="text-sm font-medium">{documents.title}</p>
-                <FileUpload
-                  label="Add documents"
-                  kind="documents"
-                  multiple
-                  value={files}
-                  onUploadingChange={setUploading}
-                  onChange={(next) =>
-                    form.setValue("documents", next, { shouldDirty: true })
-                  }
-                />
-              </div>
-            )}
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={cancel}
-                disabled={isSubmitting}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isSubmitting || isUploading}>
-                {isUploading ? "Uploading…" : isSubmitting ? "Saving…" : "Save"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      form={form}
+      onSubmit={submit}
+      onClose={onClose}
+      title={title}
+      description={description}
+      isUploading={isUploading}
+    >
+      <FieldInputs fields={fields} />
+      {image && (
+        <FileUpload
+          label="Choose photo"
+          kind="images"
+          value={photo}
+          onUploadingChange={setUploading}
+          onChange={(files) =>
+            form.setValue("image", files, { shouldDirty: true })
+          }
+        />
+      )}
+      {documents && (
+        <div className="space-y-2">
+          <p className="text-sm font-medium">{documents.title}</p>
+          <FileUpload
+            label="Add documents"
+            kind="documents"
+            multiple
+            value={files}
+            onUploadingChange={setUploading}
+            onChange={(next) =>
+              form.setValue("documents", next, { shouldDirty: true })
+            }
+          />
+        </div>
+      )}
+    </FormDialog>
   );
 }

@@ -8,10 +8,9 @@ import {
   isLate,
   LEAD_TYPES,
   leadFields,
-  leadParties,
   scoreTone,
 } from "@/features/leads/utils";
-import { summaryKind, summaryName } from "@/features/vehicles/utils";
+import { partiesOf, summaryKind, summaryName } from "@/features/vehicles/utils";
 import { checkFields, today } from "@/lib/fields";
 
 const mockUpdate = jest.fn().mockResolvedValue(undefined);
@@ -73,10 +72,11 @@ describe("lead", () => {
   });
 
   it("names its client and exactly one vehicle in updates", () => {
-    expect(leadParties(lead)).toEqual({ clientId: 29, carId: 22 });
-    expect(
-      leadParties({ ...lead, carId: undefined, motorcycleId: 14 })
-    ).toEqual({ clientId: 29, motorcycleId: 14 });
+    expect(partiesOf(lead)).toEqual({ clientId: 29, carId: 22 });
+    expect(partiesOf({ ...lead, carId: undefined, motorcycleId: 14 })).toEqual({
+      clientId: 29,
+      motorcycleId: 14,
+    });
   });
 
   it("filters follow-ups up to today or the coming Sunday", () => {

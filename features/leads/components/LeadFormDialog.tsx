@@ -4,39 +4,26 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import {
+  DateShortcuts,
   FieldInputs,
   FileUpload,
-  FormServerError,
+  FormDialog,
   type UploadedFile,
 } from "@/components/common";
 import {
-  ClientPicker,
   EmployeePicker,
-  VehiclePicker,
   type ClientOption,
   type EmployeeOption,
   type VehicleOption,
 } from "@/components/pickers";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Form,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { useAuth } from "@/features/auth";
-import { ClientFormDialog } from "@/features/clients/components/ClientFormDialog";
-import { summaryName } from "@/features/vehicles/utils";
-import { UNSAVED_MESSAGE } from "@/hooks/useUnsavedWarning";
+import {
+  checkParties,
+  PartyFields,
+  type Parties,
+} from "@/features/clients/components/PartyFields";
+import { summaryName, toFiles, vehicleIdOf } from "@/features/vehicles/utils";
 import {
   checkFields,
   problemsResolver,
@@ -50,9 +37,7 @@ import { useCreateLead, useUpdateLead } from "../api";
 import type { Lead } from "../types";
 import { followUpShortcuts, leadFields } from "../utils";
 
-interface LeadFormValues {
-  client: ClientOption | null;
-  vehicle: VehicleOption | null;
+interface LeadFormValues extends Parties {
   assignee: EmployeeOption | null;
   values: FieldTexts;
   files: UploadedFile[];
@@ -71,7 +56,6 @@ function LeadDialog({ lead, client, vehicle, save, onClose }: LeadDialogProps) {
   const can = useCan();
   const { user } = useAuth();
   const [isUploading, setUploading] = useState(false);
-  const [isAddingClient, setAddingClient] = useState(false);
   const [fields] = useState(() => leadFields(lead));
   const [initial] = useState<LeadFormValues>(() => ({
     client: client ?? null,
@@ -81,26 +65,16 @@ function LeadDialog({ lead, client, vehicle, save, onClose }: LeadDialogProps) {
       ? { id: user.employeeId, name: user.name }
       : null,
     values: toTexts(fields, lead),
-    files: (lead?.attachmentFileIds ?? []).map((fileId, index) => ({
-      fileId,
-      url: lead?.attachmentFileUrls?.[index],
-    })),
+    files: toFiles(lead?.attachmentFileIds, lead?.attachmentFileUrls),
   }));
 
   const form = useForm<LeadFormValues>({
     defaultValues: initial,
-    resolver: problemsResolver(({ client, vehicle, values }) => ({
-      ...checkFields(fields, values, lead && initial.values),
-      ...(!lead && !client && { client: "Select a client" }),
-      ...(!lead && !vehicle && { vehicle: "Select a vehicle" }),
+    resolver: problemsResolver((input) => ({
+      ...checkFields(fields, input.values, lead && initial.values),
+      ...(!lead && checkParties(input)),
     })),
   });
-  const { isSubmitting, isDirty } = form.formState;
-
-  const cancel = () => {
-    if (isSubmitting) return;
-    if (!isDirty || window.confirm(UNSAVED_MESSAGE)) onClose();
-  };
 
   const submit = async (input: LeadFormValues) => {
     const body = toRequest(fields, input.values, lead && initial.values);
@@ -108,10 +82,9 @@ function LeadDialog({ lead, client, vehicle, save, onClose }: LeadDialogProps) {
     if (files.join() !== initial.files.map((file) => file.fileId).join()) {
       body.attachmentFileIds = files;
     }
-    if (!lead) {
-      const isCar = input.vehicle?.type === "CAR";
+    if (!lead && input.vehicle) {
+      Object.assign(body, vehicleIdOf(input.vehicle));
       body.clientId = input.client?.id;
-      body[isCar ? "carId" : "motorcycleId"] = input.vehicle?.id;
       if (input.assignee) body.assignedEmployeeId = input.assignee.id;
     }
     try {
@@ -123,160 +96,72 @@ function LeadDialog({ lead, client, vehicle, save, onClose }: LeadDialogProps) {
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && cancel()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{lead ? "Edit lead" : "New lead"}</DialogTitle>
-          <DialogDescription>
-            {lead
-              ? `${lead.clientName} about ${summaryName(lead.vehicle)}`
-              : "A client asks about one vehicle"}
-          </DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-          <form
-            noValidate
-            className="space-y-5"
-            onSubmit={(event) => {
-              event.stopPropagation();
-              void form.handleSubmit(submit)(event);
-            }}
-          >
-            <FormServerError />
-            {!lead && (
-              <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="client"
-                  render={({ field, fieldState }) => (
-                    <FormItem className="min-w-0">
-                      <FormLabel htmlFor="lead-client">Client*</FormLabel>
-                      <ClientPicker
-                        id="lead-client"
-                        value={field.value}
-                        onChange={field.onChange}
-                        aria-invalid={!!fieldState.error}
-                        onCreate={
-                          can("clients:write")
-                            ? () => setAddingClient(true)
-                            : undefined
-                        }
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="vehicle"
-                  render={({ field, fieldState }) => (
-                    <FormItem className="min-w-0">
-                      <FormLabel htmlFor="lead-vehicle">Vehicle*</FormLabel>
-                      <VehiclePicker
-                        id="lead-vehicle"
-                        only="unsold"
-                        value={field.value}
-                        onChange={field.onChange}
-                        aria-invalid={!!fieldState.error}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            )}
-            <FieldInputs
-              fields={fields.slice(0, 2)}
-              className="sm:grid-cols-1 sm:*:col-span-1"
-            />
-            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <FieldInputs
-                  fields={fields.slice(2)}
-                  className="sm:grid-cols-1"
-                />
-                <div className="flex flex-wrap gap-2">
-                  {followUpShortcuts().map(({ label, date }) => (
-                    <Button
-                      key={label}
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        form.setValue("values.followUpDate", date, {
-                          shouldDirty: true,
-                          shouldValidate: true,
-                        })
-                      }
-                    >
-                      {label}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-              {!lead && can("inquiries:assign") && (
-                <FormField
-                  control={form.control}
-                  name="assignee"
-                  render={({ field }) => (
-                    <FormItem className="min-w-0">
-                      <FormLabel htmlFor="lead-assignee">Assigned to</FormLabel>
-                      <EmployeePicker
-                        id="lead-assignee"
-                        placeholder="Unassigned"
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    </FormItem>
-                  )}
-                />
-              )}
-            </div>
-            <FormField
-              control={form.control}
-              name="files"
-              render={({ field }) => (
-                <FormItem>
-                  <p className="text-sm font-medium">Attachments</p>
-                  <FileUpload
-                    label="Add files"
-                    kind="documents"
-                    multiple
-                    value={field.value}
-                    onChange={field.onChange}
-                    onUploadingChange={setUploading}
-                  />
-                </FormItem>
-              )}
-            />
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={cancel}
-                disabled={isSubmitting}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isSubmitting || isUploading}>
-                {isUploading ? "Uploading…" : isSubmitting ? "Saving…" : "Save"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
-        {isAddingClient && (
-          <ClientFormDialog
-            onClose={() => setAddingClient(false)}
-            onSaved={(created) =>
-              form.setValue("client", created, {
+    <FormDialog
+      form={form}
+      onSubmit={submit}
+      onClose={onClose}
+      isUploading={isUploading}
+      title={lead ? "Edit lead" : "New lead"}
+      description={
+        lead
+          ? `${lead.clientName} about ${summaryName(lead.vehicle)}`
+          : "A client asks about one vehicle"
+      }
+    >
+      {!lead && <PartyFields only="unsold" />}
+      <FieldInputs
+        fields={fields.slice(0, 2)}
+        className="sm:grid-cols-1 sm:*:col-span-1"
+      />
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <FieldInputs fields={fields.slice(2)} className="sm:grid-cols-1" />
+          <DateShortcuts
+            shortcuts={followUpShortcuts()}
+            onSelect={(date) =>
+              form.setValue("values.followUpDate", date, {
                 shouldDirty: true,
                 shouldValidate: true,
               })
             }
           />
+        </div>
+        {!lead && can("inquiries:assign") && (
+          <FormField
+            control={form.control}
+            name="assignee"
+            render={({ field }) => (
+              <FormItem className="min-w-0">
+                <FormLabel htmlFor="lead-assignee">Assigned to</FormLabel>
+                <EmployeePicker
+                  id="lead-assignee"
+                  placeholder="Unassigned"
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              </FormItem>
+            )}
+          />
         )}
-      </DialogContent>
-    </Dialog>
+      </div>
+      <FormField
+        control={form.control}
+        name="files"
+        render={({ field }) => (
+          <FormItem>
+            <p className="text-sm font-medium">Attachments</p>
+            <FileUpload
+              label="Add files"
+              kind="documents"
+              multiple
+              value={field.value}
+              onChange={field.onChange}
+              onUploadingChange={setUploading}
+            />
+          </FormItem>
+        )}
+      />
+    </FormDialog>
   );
 }
 
