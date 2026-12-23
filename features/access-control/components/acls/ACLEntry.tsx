@@ -5,19 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Typography } from "@/components/ui/typography";
 import { RoleGuard } from "@/components/common/RoleGuard";
-import {
-  Trash2,
-  Calendar,
-  User as UserIcon,
-  Edit,
-  Eye,
-  Shield,
-  Building2,
-  User,
-  Users,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import type { AccessLevel, ResourceACL, SubjectType } from "../../types";
+import { Trash2, Calendar, User as UserIcon } from "lucide-react";
+import type { ResourceACL } from "../../types";
+import { ACCESS_LEVEL_ICONS, SUBJECT_TYPE_ICONS } from "../../constants";
 import { getAccessColor, getSubjectColor, formatDateTime } from "../../utils";
 
 interface ACLEntryProps {
@@ -26,23 +16,11 @@ interface ACLEntryProps {
   isDeleting?: boolean;
 }
 
-const accessIconMap: Record<AccessLevel, LucideIcon> = {
-  READ: Eye,
-  WRITE: Edit,
-  ADMIN: Shield,
-};
-
-const subjectIconMap: Record<SubjectType, LucideIcon> = {
-  EMPLOYEE: User,
-  ROLE: Users,
-  DEPARTMENT: Building2,
-};
-
 export function ACLEntry({ acl, onDelete, isDeleting }: ACLEntryProps) {
   const accessColor = getAccessColor(acl.access);
   const subjectColor = getSubjectColor(acl.subjectType);
-  const AccessIcon = accessIconMap[acl.access] ?? Eye;
-  const SubjectIcon = subjectIconMap[acl.subjectType] ?? User;
+  const AccessIcon = ACCESS_LEVEL_ICONS[acl.access];
+  const SubjectIcon = SUBJECT_TYPE_ICONS[acl.subjectType];
 
   return (
     <Card className="border-border/50 p-5 transition-all hover:shadow-lg">

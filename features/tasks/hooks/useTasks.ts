@@ -10,7 +10,7 @@ import {
   closeTaskForm,
   setSelectedTask,
 } from "../store/tasksSlice";
-import type { TaskFilters, Task, TaskStatus, CreateTaskInput } from "../types";
+import type { TaskFilters, Task, TaskStatus, SaveTaskInput } from "../types";
 import {
   useTasksQuery,
   useTaskQuery,
@@ -34,12 +34,15 @@ export function useTask(id: string) {
   return useTaskQuery(id);
 }
 
-export function useEmployees(params?: {
-  page?: number;
-  pageSize?: number;
-  search?: string;
-}) {
-  return useEmployeesQuery(params);
+export function useEmployees(
+  params?: {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+  },
+  enabled = true
+) {
+  return useEmployeesQuery(params, enabled);
 }
 
 export function useEmployee(id: string) {
@@ -163,13 +166,17 @@ export function useTasksContainer() {
   }, [dispatch]);
 
   const handleSaveTask = useCallback(
-    async (data: CreateTaskInput & { id?: string }) => {
-      if (data.id) {
-        await updateTaskMutation.mutateAsync({ id: data.id, ...data });
-      } else {
-        await createTaskMutation.mutateAsync(data);
+    async ({ id, unassign, ...data }: SaveTaskInput) => {
+      try {
+        if (id) {
+          await updateTaskMutation.mutateAsync({ id, unassign, ...data });
+        } else {
+          await createTaskMutation.mutateAsync(data);
+        }
+        dispatch(closeTaskForm());
+      } catch {
+        // The mutation has shown the error; keep the form open to retry
       }
-      dispatch(closeTaskForm());
     },
     [updateTaskMutation, createTaskMutation, dispatch]
   );
@@ -186,9 +193,8 @@ export function useTasksContainer() {
         dispatch(closeTaskForm());
         setShowDeleteConfirm(false);
         setTaskToDelete(null);
-      } catch (error) {
-        console.error("Failed to delete task:", error);
-        // Keep dialog open on error so user can retry
+      } catch {
+        // The mutation has shown the error; keep the dialog open to retry
       }
     }
   }, [taskToDelete, deleteTaskMutation, dispatch]);
@@ -199,19 +205,10 @@ export function useTasksContainer() {
   }, []);
 
   const handleTaskMove = useCallback(
-    async (taskId: string, newStatus: TaskStatus, newOrder: number) => {
-      const task = tasks.find((t) => t.id === taskId);
-      if (!task) return;
-      console.log("Moving task", taskId, "to", newStatus, "at order", newOrder);
-
-      if (task.status !== newStatus) {
-        await updateTaskStatusMutation.mutateAsync({
-          taskId,
-          status: newStatus,
-        });
-      }
+    (taskId: string, status: TaskStatus) => {
+      updateTaskStatusMutation.mutate({ taskId, status });
     },
-    [tasks, updateTaskStatusMutation]
+    [updateTaskStatusMutation]
   );
 
   const handleOpenFiltersModal = useCallback(() => {

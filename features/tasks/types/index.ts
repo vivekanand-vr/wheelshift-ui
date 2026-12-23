@@ -1,10 +1,5 @@
-export type TaskStatus =
-  | "TODO"
-  | "IN_PROGRESS"
-  | "IN_REVIEW"
-  | "COMPLETED"
-  | "CANCELLED";
-export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+export type TaskStatus = "TODO" | "IN_PROGRESS" | "REVIEW" | "DONE";
+export type TaskPriority = "LOW" | "MEDIUM" | "HIGH";
 
 export interface Task {
   id: string;
@@ -45,6 +40,12 @@ export interface UpdateTaskInput extends Partial<CreateTaskInput> {
   order?: number;
   completedDate?: string;
   actualHours?: number;
+}
+
+/** What the task form submits: an id when editing */
+export interface SaveTaskInput extends CreateTaskInput {
+  id?: string;
+  unassign?: boolean;
 }
 
 export interface TaskFilters {

@@ -16,6 +16,7 @@ import {
 } from "../api";
 import type { Employee } from "@/types";
 import type { Permission } from "../types";
+import { groupPermissionsByResource } from "../utils";
 
 export function useEmployeeCustomPermissions(employeeId?: number) {
   const [search, setSearch] = useState("");
@@ -61,17 +62,7 @@ export function useEmployeeCustomPermissions(employeeId?: number) {
   );
 
   // Group permissions by resource for better organization
-  const groupedPermissions = filteredPermissions.reduce(
-    (acc, permission) => {
-      const resource = permission.resource;
-      if (!acc[resource]) {
-        acc[resource] = [];
-      }
-      acc[resource].push(permission);
-      return acc;
-    },
-    {} as Record<string, Permission[]>
-  );
+  const groupedPermissions = groupPermissionsByResource(filteredPermissions);
 
   // Handlers
   const handleAssignPermission = async (
@@ -81,13 +72,17 @@ export function useEmployeeCustomPermissions(employeeId?: number) {
   ) => {
     if (!employee) return;
 
-    await assignMutation.mutateAsync({
-      employeeId: employee.id,
-      data: {
-        permissionId,
-        reason: reasonText || undefined,
-      },
-    });
+    try {
+      await assignMutation.mutateAsync({
+        employeeId: employee.id,
+        data: {
+          permissionId,
+          reason: reasonText || undefined,
+        },
+      });
+    } catch {
+      return; // the mutation has shown the error
+    }
 
     // Reset state
     setSelectedPermission(null);
@@ -101,10 +96,14 @@ export function useEmployeeCustomPermissions(employeeId?: number) {
   ) => {
     if (!employee) return;
 
-    await removeMutation.mutateAsync({
-      employeeId: employee.id,
-      permissionId,
-    });
+    try {
+      await removeMutation.mutateAsync({
+        employeeId: employee.id,
+        permissionId,
+      });
+    } catch {
+      return; // the mutation has shown the error
+    }
 
     setPermissionToRemove(null);
   };
@@ -112,7 +111,11 @@ export function useEmployeeCustomPermissions(employeeId?: number) {
   const handleRemoveAllPermissions = async (employee: Employee) => {
     if (!employee) return;
 
-    await removeAllMutation.mutateAsync(employee.id);
+    try {
+      await removeAllMutation.mutateAsync(employee.id);
+    } catch {
+      // the mutation has shown the error
+    }
   };
 
   const reset = () => {

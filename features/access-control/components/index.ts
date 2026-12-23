@@ -7,8 +7,6 @@ export * from "./roles";
 
 // Permissions
 export * from "./permissions";
-export * from "./permissions/PermissionManager";
-export * from "./permissions/PermissionsList";
 
 // Employees
 export * from "./employee/EmployeesTable";

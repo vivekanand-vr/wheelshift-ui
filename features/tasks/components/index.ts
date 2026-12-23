@@ -1,5 +1,6 @@
 export * from "./TasksContainer";
 export * from "./TaskCard";
+export * from "./TaskBadges";
 export * from "./KanbanBoard";
 export * from "./KanbanColumn";
 export * from "./SortableTaskCard";

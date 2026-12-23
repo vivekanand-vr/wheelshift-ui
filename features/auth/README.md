@@ -89,13 +89,14 @@ if (errorCode === "TOKEN_EXPIRED" || errorCode === "INVALID_TOKEN") {
 
 ```typescript
 login: async (credentials: LoginCredentials): Promise<User> => {
-  const response = await api.post<LoginResponse>("/auth/login", credentials);
+  const session = unwrap(
+    await api.post<ApiResponse<LoginResponse>>("/auth/login", credentials)
+  );
 
   // Store JWT access token
-  const { setAccessToken } = await import("@/lib/api/axios");
-  setAccessToken(response.data.accessToken);
+  setAccessToken(session.accessToken);
 
-  return transformUser(response.data);
+  return transformUser(session);
 };
 ```
 
@@ -106,7 +107,6 @@ logout: async (): Promise<void> => {
   await api.post("/auth/logout");
 
   // Remove JWT access token
-  const { removeAccessToken } = await import("@/lib/api/axios");
   removeAccessToken();
 };
 ```
@@ -118,7 +118,7 @@ logout: async (): Promise<void> => {
 ```typescript
 const logoutMutation = useLogoutMutation({
   onSuccess: async () => {
-    dispatch(logoutAsync());
+    dispatch(setUser(null));
 
     // Clear access token and local storage
     if (typeof window !== "undefined") {
@@ -213,13 +213,11 @@ const MyComponent = () => {
 All API calls automatically include the JWT token:
 
 ```typescript
-import { api } from "@/lib/api/axios";
+import { api, unwrap } from "@/lib/api";
 
-// Token is automatically added to Authorization header
-const fetchData = async () => {
-  const response = await api.get("/some-protected-endpoint");
-  return response.data;
-};
+// Token is automatically added to Authorization header.
+// unwrap() returns `data` from the { success, message, data } envelope.
+const fetchData = async () => unwrap(await api.get("/some-protected-endpoint"));
 ```
 
 ## Testing

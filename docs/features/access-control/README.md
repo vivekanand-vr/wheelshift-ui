@@ -1,7 +1,9 @@
 # Access Control Feature - Complete Guide
 
-**Last Updated:** January 26, 2026
+**Last Updated:** December 23, 2026
 **Feature Path:** `features/access-control/`
+
+> **Changed in December 2026:** roles and permissions are defined by the backend and are **read-only** here. The create, edit and delete dialogs, `PermissionManager` and their hooks are gone; `RolePermissionsDialog` shows what a role may do. Employee roles, extra permissions, data scopes and ACLs are still managed here. ACLs cover cars, clients, inquiries, reservations, sales and transactions, for employees and roles only.
 
 ---
 
@@ -11,14 +13,12 @@ The Access Control feature provides a comprehensive Role-Based Access Control (R
 
 ### Key Capabilities
 
-- **Role Management** - Create, edit, and delete system and custom roles
-- **Permission Management** - Define and assign fine-grained permissions
+- **Roles** - View the system roles and what each may do (read-only)
+- **Permissions** - View the permission catalog (read-only)
 - **Employee Role Assignment** - Assign multiple roles to employees
 - **Employee Custom Permissions** - Grant/revoke individual permissions to employees
-- **Permission-Role Mapping** - Associate permissions with roles
 - **Data Scope Management** - Manage location/department-based access restrictions
 - **Resource ACL Management** - Control access to specific resources
-- **System Role Protection** - Prevents accidental deletion of critical roles
 - **Real-time Updates** - Immediate reflection of permission changes
 
 ---
@@ -67,16 +67,10 @@ features/access-control/
 │   │   ├── RoleCard.tsx
 │   │   ├── RolesGridView.tsx
 │   │   ├── RolesListView.tsx
-│   │   ├── CreateRoleDialog.tsx
-│   │   ├── UpdateRoleDialog.tsx
-│   │   └── DeleteRoleDialog.tsx
+│   │   └── RolePermissionsDialog.tsx
 │   ├── permissions/                # Permission components
 │   │   ├── index.ts
-│   │   ├── PermissionsList.tsx
-│   │   ├── PermissionManager.tsx
-│   │   ├── CreatePermissionDialog.tsx
-│   │   ├── UpdatePermissionDialog.tsx
-│   │   └── DeletePermissionDialog.tsx
+│   │   └── PermissionsList.tsx
 │   ├── employee/                   # Employee components
 │   │   ├── index.ts
 │   │   ├── EmployeesTable.tsx
@@ -135,25 +129,16 @@ All endpoints are prefixed with `/api/v1/rbac`
 
 - `GET /roles` - Get all roles
 - `GET /roles/{id}` - Get role by ID
-- `POST /roles` - Create new role (SUPER_ADMIN only)
-- `PUT /roles/{id}` - Update role (SUPER_ADMIN only)
-- `DELETE /roles/{id}` - Delete role (SUPER_ADMIN only)
-- `POST /roles/{roleId}/permissions/{permissionId}` - Add permission to role
-- `DELETE /roles/{roleId}/permissions/{permissionId}` - Remove permission from role
 
 #### Permission Endpoints
 
 - `GET /permissions` - Get all permissions
 - `GET /permissions/{id}` - Get permission by ID
 - `GET /permissions/employee/{employeeId}` - Get all permissions for employee (custom + role-based)
-- `POST /permissions` - Create new permission (SUPER_ADMIN only)
-- `PUT /permissions/{id}` - Update permission (SUPER_ADMIN only)
-- `DELETE /permissions/{id}` - Delete permission (SUPER_ADMIN only)
 
 #### Employee Role Endpoints
 
-- `GET /employees` - Get all employees (paginated)
-- `GET /employees/{id}/permissions` - Get employee's permissions
+- `GET /api/v1/employees` - Get all employees (paginated)
 - `GET /employees/{id}/roles` - Get employee's roles
 - `POST /employees/{id}/roles/{roleId}` - Assign role to employee
 - `DELETE /employees/{id}/roles/{roleId}` - Remove role from employee
@@ -177,9 +162,9 @@ All endpoints are prefixed with `/api/v1/rbac`
 #### Resource ACL Endpoints
 
 - `GET /acl/{resourceType}/{resourceId}` - Get ACLs for a resource
-- `POST /acl` - Grant access to a resource
-- `PUT /acl/{id}` - Update resource access
-- `DELETE /acl/{id}` - Revoke resource access
+- `POST /acl/{resourceType}/{resourceId}` - Grant access to a resource
+- `DELETE /acl/{id}` - Revoke one entry
+- `DELETE /acl/{resourceType}/{resourceId}` - Revoke all entries of a resource
 
 ### Service Layer
 
@@ -215,14 +200,10 @@ const { data: allPermissions } = useEmployeeAllPermissions(employeeId);
 
 // Mutation hooks
 import {
-  useCreateRole,
-  useAddPermissionToRole,
   useAssignPermissionToEmployee,
   useRemovePermissionFromEmployee,
 } from "@/features/access-control";
 
-const createRoleMutation = useCreateRole();
-const addPermissionMutation = useAddPermissionToRole();
 const assignPermissionMutation = useAssignPermissionToEmployee();
 const removePermissionMutation = useRemovePermissionFromEmployee();
 ```
@@ -266,48 +247,20 @@ export default function ACLsPage() {
 Displays role information with actions:
 
 ```tsx
-<RoleCard
-  role={role}
-  onEdit={(role) => console.log("Edit", role)}
-  onDelete={(role) => console.log("Delete", role)}
-  onManagePermissions={(role) => console.log("Manage", role)}
-  isSuperAdmin={true}
-/>
+<RoleCard role={role} onViewPermissions={(role) => setSelectedRole(role)} />
 ```
 
-### Role Dialog
+### Role Permissions Dialog
 
-Create or edit roles:
+Lists and searches the permissions of a role (read-only):
 
 ```tsx
-<RoleDialog
-  open={isOpen}
-  onClose={() => setIsOpen(false)}
-  onSubmit={(data) => createRole(data)}
-  role={selectedRole} // null for create, role object for edit
-  isLoading={isLoading}
-  isSuperAdmin={true}
+<RolePermissionsDialog
+  open={!!selectedRole}
+  onClose={() => setSelectedRole(null)}
+  role={selectedRole}
 />
 ```
-
-### Permission Manager
-
-Assign permissions to roles:
-
-````tsx
-<PermissionManager
-  open={isOpen}
-  onClose={() => setIsOpen(false)}
-  role={selectedRole}
-  availablePermissions={permissions}
-  onAddPermission={(roleId, permissionId) =>
-    addPermission(roleId, permissionId)
-  }
-  onRemovePermission={(roleId, permissionId) =>
-    removePermission(roleId, permissionId)
-  }
-  isLoading={isLoading}
-/> (Continued)
 
 ### Content Components
 
@@ -317,7 +270,7 @@ These components handle the content rendering for each page:
 
 ```typescript
 import { RolesTab } from "@/features/access-control";
-````
+```
 
 Displays roles in grid or list view with search, filtering, and management capabilities.
 
@@ -483,18 +436,6 @@ export interface Permission {
   description?: string;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface RoleRequest {
-  name: string;
-  description?: string;
-  isSystem?: boolean;
-}
-
-export interface PermissionRequest {
-  resource: string;
-  action: string;
-  description?: string;
 }
 
 export interface Employee {
@@ -696,19 +637,11 @@ const handleToggle = (permission: Permission) => {
 
 - ✅ View all roles in grid layout
 - ✅ Search roles by name or description
-- ✅ Create new roles (SUPER_ADMIN only)
-- ✅ Edit existing roles
-- ✅ Delete custom roles (SUPER_ADMIN only)
-- ✅ Manage role permissions
 - ✅ View permission count per role
-- ✅ System role protection
 
 **Actions:**
 
-- Create Role (SUPER_ADMIN)
-- Edit Role (Admins can edit non-system roles)
-- Delete Role (SUPER_ADMIN, non-system only)
-- Manage Permissions (All authorized users)
+- View Permissions
 
 ### 2. Permissions Tab
 
@@ -716,28 +649,13 @@ const handleToggle = (permission: Permission) => {
 
 - ✅ View all permissions grouped by resource
 - ✅ Search permissions by name or description
-- ✅ Create new permissions (SUPER_ADMIN only)
 - ✅ View permission details (resource:action format)
 - ✅ Permission grouping by resource type
 
 **Permission Format:**
 
 - `resource:action` (e.g., `cars:read`, `employees:write`)
-- Wildcard support: `cars:*`, `*:*`
-
-**Available Resources:**
-
-```
-cars, car-models, clients, employees, inquiries, reservations,
-sales, transactions, inspections, locations, tasks, events,
-roles, permissions, acl, notifications
-```
-
-**Available Actions:**
-
-```
-read, write, delete, * (all actions)
-```
+- The catalog comes from the backend (`PermissionCode`); labels and icons are in `utils/mappings.ts`
 
 ### 3. Employees Tab ⭐ NEW in v2.0
 
@@ -850,7 +768,7 @@ When "Edit Permissions" is clicked:
 
 - Select specific resources to manage access
 - View all access control entries for a resource
-- Grant access to users, roles, or departments
+- Grant access to employees or roles
 - Manage access levels (READ, WRITE, ADMIN)
 - Filter by subject type
 - Search access control entries
@@ -905,13 +823,11 @@ const isSuperAdmin = user?.role === "SUPER_ADMIN";
 All mutations include error handling with user-friendly toast messages:
 
 ```typescript
-createRoleMutation.mutate(data, {
-  onSuccess: () => {
-    toast.success("Role created successfully");
-  },
-  onError: (error: any) => {
-    toast.error(error.response?.data?.message || "Failed to create role");
-  },
+import { toastApiError } from "@/lib/api";
+
+useMutation({
+  mutationFn,
+  onError: (error) => toastApiError(error, "Failed to assign permission"),
 });
 ```
 
@@ -980,8 +896,7 @@ Test individual components:
 ````typescript
 describe("RoleCard", () => {
   it("renders role information correctly", () => {});
-  it("calls onEdit when edit is clicked", () => {});
-  it("disables delete for system roles", () => {});
+  it("offers viewing the permissions as the only action", () => {});
 });
 ``` as a dropdown menu:
 
@@ -1015,8 +930,6 @@ Test complete workflows:
 
 ```typescript
 describe("Access Control Feature", () => {
-  it("allows super admin to create a role", () => {});
-  it("prevents admin from deleting system roles", () => {});
   it("allows assigning roles to employees", () => {});
 });
 ```
@@ -1055,9 +968,6 @@ describe("Access Control Feature", () => {
 **Issue:** "Access Denied" message appears
 **Solution:** Ensure user has SUPER_ADMIN or ADMIN role
 
-**Issue:** Cannot delete a role
-**Solution:** System roles cannot be deleted. Only custom roles (isSystem: false) can be deleted, and only by SUPER_ADMIN
-
 **Issue:** Permissions not updating immediately
 **Solution:** React Query cache may be stale. Wait 5 minutes or refresh the page
 
@@ -1093,18 +1003,11 @@ Authorization: Bearer <jwt-token>
 
 ### Example Requests
 
-**Create Role:**
+**Assign a role to an employee:**
 
 ```bash
-POST /api/v1/rbac/roles
-{
-  "name": "INVENTORY_MANAGER",
-  "description": "Manages inventory and stock",
-  "isSystem": false
-}
+POST /api/v1/rbac/employees/{employeeId}/roles/{roleId}
 ```
-
-**Add Permission to Role:**
 
 ## Implementation Summary
 
@@ -1114,8 +1017,7 @@ This feature provides a **complete RBAC (Role-Based Access Control) management i
 
 **Core Functionality:**
 
-- Role management (create, edit, delete, permissions)
-- Permission management (create, view, assign)
+- Roles and permissions (view)
 - Employee role assignment (bulk operations)
 - Custom employee permissions
 - Granular permission management with checkboxes
@@ -1175,8 +1077,7 @@ This feature provides a **complete RBAC (Role-Based Access Control) management i
 
 **Integrated Endpoints:**
 
-- Role CRUD operations
-- Permission CRUD operations
+- Roles and permissions (read)
 - Employee role assignment
 - Employee custom permissions
 - Data scope management
@@ -1186,8 +1087,8 @@ This feature provides a **complete RBAC (Role-Based Access Control) management i
 
 1. **Login** as SUPER_ADMIN or ADMIN
 2. **Navigate** to Access Control via sidebar (Shield icon)
-3. **Manage Roles** in Roles tab (create, edit, delete, permissions)
-4. **View Permissions** in Permissions tab (create, assign)
+3. **View Roles** in Roles tab
+4. **View Permissions** in Permissions tab
 5. **Assign Roles** in Employees tab (bulk assignment)
 6. **Edit Custom Permissions** via "Edit Permissions" dropdown ⭐
 
@@ -1198,8 +1099,8 @@ This feature provides a **complete RBAC (Role-Based Access Control) management i
 - ✅ Action-level permission validation
 - ✅ SUPER_ADMIN override for all operationsdropdown (Shield icon)
 
-3. **Manage Roles** at `/access-control/roles` (create, edit, delete, permissions)
-4. **View Permissions** at `/access-control/permissions` (create, assign)
+3. **View Roles** at `/access-control/roles`
+4. **View Permissions** at `/access-control/permissions`
 5. **Assign Roles** at `/access-control/employees` (bulk assignment)
 6. **Edit Custom Permissions** via "Edit Permissions" dropdown
 7. **Manage Resource ACLs** at `/access-control/acls`

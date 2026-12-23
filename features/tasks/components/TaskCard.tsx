@@ -1,26 +1,19 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Typography } from "@/components/ui/typography";
 import type { Task } from "@/features/tasks/types";
 import { Calendar, Tag, GripVertical } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { TaskPriorityBadge } from "./TaskBadges";
 
 interface TaskCardProps {
   task: Task;
   onClick: () => void;
   isDragging?: boolean;
 }
-
-const priorityColors = {
-  LOW: "bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300",
-  MEDIUM: "bg-blue-200 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
-  HIGH: "bg-orange-200 text-orange-700 dark:bg-orange-900 dark:text-orange-300",
-  URGENT: "bg-red-200 text-red-700 dark:bg-red-900 dark:text-red-300",
-};
 
 export function TaskCard({ task, onClick, isDragging = false }: TaskCardProps) {
   return (
@@ -43,14 +36,7 @@ export function TaskCard({ task, onClick, isDragging = false }: TaskCardProps) {
               {task.title}
             </Typography>
           </div>
-          <Badge
-            className={cn(
-              "shrink-0 rounded-sm text-[10px]",
-              priorityColors[task.priority]
-            )}
-          >
-            {task.priority}
-          </Badge>
+          <TaskPriorityBadge priority={task.priority} />
         </div>
         {/* Tags */}
         {task.tags && task.tags.length > 0 && (

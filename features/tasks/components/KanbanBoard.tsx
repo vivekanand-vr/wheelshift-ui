@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import {
   DndContext,
   DragEndEvent,
-  DragOverEvent,
   DragOverlay,
   DragStartEvent,
   PointerSensor,
@@ -15,23 +14,23 @@ import {
 import { useState } from "react";
 import type { Task, TaskStatus, KanbanColumn } from "@/features/tasks/types";
 import { KanbanColumnComponent } from "./KanbanColumn";
+import { TASK_STATUSES, TASK_STATUS_DISPLAY } from "../constants";
 import { TaskCard } from "./TaskCard";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 interface KanbanBoardProps {
   tasks: Task[];
-  onTaskMove: (taskId: string, newStatus: TaskStatus, newOrder: number) => void;
+  onTaskMove: (taskId: string, newStatus: TaskStatus) => void;
   onTaskClick: (task: Task) => void;
   onCreateTask?: () => void;
 }
 
-const COLUMNS: KanbanColumn[] = [
-  { id: "TODO", title: "To Do", tasks: [], color: "bg-neutral-500" },
-  { id: "IN_PROGRESS", title: "In Progress", tasks: [], color: "bg-blue-500" },
-  { id: "IN_REVIEW", title: "In Review", tasks: [], color: "bg-yellow-500" },
-  { id: "COMPLETED", title: "Completed", tasks: [], color: "bg-green-500" },
-  { id: "CANCELLED", title: "Cancelled", tasks: [], color: "bg-red-500" },
-];
+const COLUMNS: KanbanColumn[] = TASK_STATUSES.map((status) => ({
+  id: status,
+  title: TASK_STATUS_DISPLAY[status].label,
+  tasks: [],
+  color: TASK_STATUS_DISPLAY[status].dot,
+}));
 
 export function KanbanBoard({
   tasks,
@@ -66,15 +65,8 @@ export function KanbanBoard({
     setActiveTask(task || null);
   };
 
-  const handleDragOver = (event: DragOverEvent) => {
-    // This handles the visual feedback during drag
-    console.log("Event Drag Over:", event);
-    // TODO: Implement any visual feedback if needed
-  };
-
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    console.log("Event Drag End:", event);
     if (!over) {
       setActiveTask(null);
       return;
@@ -89,13 +81,10 @@ export function KanbanBoard({
 
     // Check if dropped over a column or another task
     let newStatus: TaskStatus;
-    let newOrder: number;
 
     // If dropped over a column container
     if (over.id.toString().startsWith("column-")) {
       newStatus = over.id.toString().replace("column-", "") as TaskStatus;
-      const columnTasks = taskArray.filter((t) => t.status === newStatus);
-      newOrder = columnTasks.length;
     } else {
       // Dropped over another task
       const overTask = taskArray.find((t) => t.id === over.id);
@@ -104,12 +93,11 @@ export function KanbanBoard({
         return;
       }
       newStatus = overTask.status;
-      newOrder = overTask.order;
     }
 
-    // Only update if status or order changed
-    if (activeTask.status !== newStatus || activeTask.order !== newOrder) {
-      onTaskMove(activeTask.id, newStatus, newOrder);
+    // Only the status is saved: the API has no order within a column
+    if (activeTask.status !== newStatus) {
+      onTaskMove(activeTask.id, newStatus);
     }
 
     setActiveTask(null);
@@ -124,7 +112,6 @@ export function KanbanBoard({
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragStart={handleDragStart}
-      onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
     >

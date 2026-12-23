@@ -6,6 +6,7 @@ import type { Permission } from "../../types";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -82,6 +83,9 @@ export function EmployeePermissionsDialog({
                 <DialogTitle className="text-xl font-semibold">
                   {employee.name}
                 </DialogTitle>
+                <DialogDescription className="sr-only">
+                  Permissions from roles and extra permissions
+                </DialogDescription>
                 <div className="mt-1 flex flex-wrap gap-2 text-sm">
                   {employee.email && (
                     <div className="text-muted-foreground flex items-center gap-1">

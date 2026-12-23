@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastApiError } from "@/lib/api";
 import { tasksApi } from "./services";
-import type { CreateTaskInput, UpdateTaskInput } from "../types";
+import type { CreateTaskInput, TaskStatus, UpdateTaskInput } from "../types";
 
 // Create Task Mutation
 export function useCreateTaskMutation() {
@@ -13,9 +14,7 @@ export function useCreateTaskMutation() {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       toast.success("Task created successfully");
     },
-    onError: (error: any) => {
-      toast.error(error?.message || "Failed to create task");
-    },
+    onError: (error) => toastApiError(error, "Failed to create task"),
   });
 }
 
@@ -24,15 +23,19 @@ export function useUpdateTaskMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: UpdateTaskInput) => tasksApi.updateTask(data),
-    onSuccess: (data) => {
+    mutationFn: async ({
+      unassign,
+      ...data
+    }: UpdateTaskInput & { unassign?: boolean }) => {
+      const task = await tasksApi.updateTask(data);
+      if (unassign) await tasksApi.unassignTask(data.id);
+      return task;
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       toast.success("Task updated successfully");
-      console.log("Updated Task:", data);
     },
-    onError: (error: any) => {
-      toast.error(error?.message || "Failed to update task");
-    },
+    onError: (error) => toastApiError(error, "Failed to update task"),
   });
 }
 
@@ -46,25 +49,7 @@ export function useDeleteTaskMutation() {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       toast.success("Task deleted successfully");
     },
-    onError: (error: any) => {
-      toast.error(error?.message || "Failed to delete task");
-    },
-  });
-}
-
-// Update Task Orders Mutation
-export function useUpdateTaskOrdersMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (updates: { id: string; order: number; status?: string }[]) =>
-      tasksApi.updateTaskOrders(updates),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tasks"] });
-    },
-    onError: (error: any) => {
-      toast.error(error?.message || "Failed to update task order");
-    },
+    onError: (error) => toastApiError(error, "Failed to delete task"),
   });
 }
 
@@ -84,9 +69,7 @@ export function useAssignTaskMutation() {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       toast.success("Task assigned successfully");
     },
-    onError: (error: any) => {
-      toast.error(error?.message || "Failed to assign task");
-    },
+    onError: (error) => toastApiError(error, "Failed to assign task"),
   });
 }
 
@@ -95,14 +78,12 @@ export function useUpdateTaskStatusMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ taskId, status }: { taskId: string; status: string }) =>
+    mutationFn: ({ taskId, status }: { taskId: string; status: TaskStatus }) =>
       tasksApi.updateTaskStatus(taskId, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       toast.success("Task status updated successfully");
     },
-    onError: (error: any) => {
-      toast.error(error?.message || "Failed to update task status");
-    },
+    onError: (error) => toastApiError(error, "Failed to update task status"),
   });
 }

@@ -3,37 +3,23 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Typography } from "@/components/ui/typography";
-import { MoreVertical, Edit, Trash2, Wrench } from "lucide-react";
+import { Eye } from "lucide-react";
 import type { Role } from "../../types";
-import { getRoleDisplay } from "../../utils";
+import { getIconBackground, getRoleDisplay } from "../../utils";
 
 interface RolesListViewProps {
   roles: Role[];
-  onEdit: (role: Role) => void;
-  onDelete: (role: Role) => void;
-  onManagePermissions: (role: Role) => void;
-  isSuperAdmin?: boolean;
+  onViewPermissions: (role: Role) => void;
 }
 
 export function RolesListView({
   roles,
-  onEdit,
-  onDelete,
-  onManagePermissions,
-  isSuperAdmin,
+  onViewPermissions,
 }: RolesListViewProps) {
   return (
     <div className="space-y-3">
       {roles.map((role) => {
-        const canEdit = isSuperAdmin || !role.isSystem;
-        const canDelete = isSuperAdmin && !role.isSystem;
         const roleDisplay = getRoleDisplay(role.name);
         const RoleIcon = roleDisplay.icon;
 
@@ -48,7 +34,7 @@ export function RolesListView({
             <div className="relative flex items-center gap-4 p-4">
               {/* Icon */}
               <div
-                className={`shrink-0 rounded-xl p-3 ${roleDisplay.color.includes("purple") ? "bg-purple-500/10 ring-1 ring-purple-500/20" : roleDisplay.color.includes("blue") ? "bg-blue-500/10 ring-1 ring-blue-500/20" : roleDisplay.color.includes("green") ? "bg-green-500/10 ring-1 ring-green-500/20" : roleDisplay.color.includes("orange") ? "bg-orange-500/10 ring-1 ring-orange-500/20" : roleDisplay.color.includes("teal") ? "bg-teal-500/10 ring-1 ring-teal-500/20" : roleDisplay.color.includes("yellow") ? "bg-yellow-500/10 ring-1 ring-yellow-500/20" : roleDisplay.color.includes("indigo") ? "bg-indigo-500/10 ring-1 ring-indigo-500/20" : roleDisplay.color.includes("red") ? "bg-red-500/10 ring-1 ring-red-500/20" : "bg-gray-500/10 ring-1 ring-gray-500/20"}`}
+                className={`shrink-0 rounded-xl p-3 ${getIconBackground(roleDisplay.color)}`}
               >
                 <RoleIcon className={`h-5 w-5 ${roleDisplay.color}`} />
               </div>
@@ -98,47 +84,13 @@ export function RolesListView({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => onManagePermissions(role)}
+                  onClick={() => onViewPermissions(role)}
                   className="min-w-25"
                 >
-                  <Wrench className="mr-1.5 h-3.5 w-3.5" />
-                  Manage
+                  <Eye className="mr-1.5 h-3.5 w-3.5" />
+                  View Permissions
                 </Button>
               </div>
-
-              {/* Actions Menu */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 shrink-0 p-0"
-                  >
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem onClick={() => onManagePermissions(role)}>
-                    <Wrench className="mr-2 h-4 w-4" />
-                    Manage Permissions
-                  </DropdownMenuItem>
-                  {canEdit && (
-                    <DropdownMenuItem onClick={() => onEdit(role)}>
-                      <Edit className="mr-2 h-4 w-4" />
-                      Edit Role
-                    </DropdownMenuItem>
-                  )}
-                  {canDelete && (
-                    <DropdownMenuItem
-                      onClick={() => onDelete(role)}
-                      className="text-destructive focus:text-destructive"
-                    >
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Delete Role
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
             </div>
           </Card>
         );

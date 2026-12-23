@@ -6,6 +6,7 @@ import type { Role } from "../../types";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { UserCircle, Mail, Phone, Building2, Briefcase } from "lucide-react";
 import { Typography } from "@/components/ui/typography";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { getRoleDisplay, getRoleIconBackground } from "../../utils";
+import { getRoleDisplay, getIconBackground } from "../../utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmployeeRolesSkeleton } from "../shimmer";
 
@@ -100,6 +101,9 @@ function EmployeeRolesDialogContent({
               <DialogTitle className="text-xl font-semibold">
                 {employee.name}
               </DialogTitle>
+              <DialogDescription className="sr-only">
+                Roles assigned to this employee
+              </DialogDescription>
               <div className="mt-1 flex flex-wrap gap-2 text-sm">
                 {employee.email && (
                   <div className="text-muted-foreground flex items-center gap-1">
@@ -169,7 +173,7 @@ function EmployeeRolesDialogContent({
                         className="mt-2"
                       />
                       <div
-                        className={`rounded-lg p-2 ${getRoleIconBackground(roleDisplay.color)}`}
+                        className={`rounded-lg p-2 ${getIconBackground(roleDisplay.color)}`}
                       >
                         <RoleIcon className={`h-4 w-4 ${roleDisplay.color}`} />
                       </div>

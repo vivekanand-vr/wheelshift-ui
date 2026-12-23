@@ -8,15 +8,14 @@ A comprehensive task management feature with Kanban board and tabular views, dra
 
 ### 1. **Dual View Modes**
 
-- **Kanban Board**: Visual board with 5 columns (TODO, IN_PROGRESS, IN_REVIEW, COMPLETED, CANCELLED)
+- **Kanban Board**: Visual board with 4 columns (TODO, IN_PROGRESS, REVIEW, DONE)
 - **Table View**: Sortable table with all task details at a glance
 - Toggle between views with a single click
 
 ### 2. **Drag and Drop**
 
 - ✅ Drag tasks between Kanban columns
-- ✅ Reorder tasks within columns
-- ✅ Drag to reorder tasks in table view
+- The order within a column is not saved (the API has no such field)
 - Uses `@dnd-kit` for smooth, accessible interactions
 
 ### 3. **Task Management**
@@ -29,7 +28,7 @@ A comprehensive task management feature with Kanban board and tabular views, dra
 ### 4. **Employee Assignment**
 
 - ✅ Modal with paginated employee list
-- ✅ Search employees by name, email, or department
+- ✅ Search employees by name or email
 - ✅ Visual employee cards with avatars
 - ✅ Shows current assignment
 - ✅ 10 items per page with navigation
@@ -38,7 +37,7 @@ A comprehensive task management feature with Kanban board and tabular views, dra
 
 - ✅ Real-time search across task titles
 - ✅ Filter by status (TODO, IN_PROGRESS, etc.)
-- ✅ Filter by priority (LOW, MEDIUM, HIGH, URGENT)
+- ✅ Filter by priority (LOW, MEDIUM, HIGH)
 - ✅ Active filter count badge
 - ✅ Clear all filters button
 
@@ -128,8 +127,8 @@ interface Task {
   id: string;
   title: string;
   description: string;
-  status: "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "COMPLETED" | "CANCELLED";
-  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+  status: "TODO" | "IN_PROGRESS" | "REVIEW" | "DONE";
+  priority: "LOW" | "MEDIUM" | "HIGH";
   assignedTo?: Employee;
   assignedToId?: string;
   createdBy?: Employee;
@@ -162,12 +161,13 @@ export default function TasksPage() {
 GET    /tasks                    # Get all tasks with filters
 GET    /tasks/:id                # Get single task
 POST   /tasks                    # Create task
-PATCH  /tasks/:id                # Update task
+PUT    /tasks/:id                # Update task (a missing assigneeId keeps the assignee)
 DELETE /tasks/:id                # Delete task
-PATCH  /tasks/bulk-update        # Update multiple task orders
-PATCH  /tasks/:id/assign         # Assign task to employee
+PUT    /tasks/:id/status         # Change status: { status }
+PUT    /tasks/:id/assign         # Assign task: { employeeId }
+DELETE /tasks/:id/assignee       # Unassign task
 
-GET    /employees                # Get employees (paginated)
+GET    /employees/lookup         # Active employees for the assign dialog (any role)
 GET    /employees/:id            # Get single employee
 ```
 
@@ -175,9 +175,8 @@ GET    /employees/:id            # Get single employee
 
 ### Kanban Board
 
-- 5 status columns with color coding
+- 4 status columns with color coding
 - Drag tasks between columns to change status
-- Drag within columns to reorder
 - Task count badges
 - Empty state for columns with no tasks
 
@@ -213,16 +212,16 @@ GET    /employees/:id            # Get single employee
 
 - **Priority Colors**:
   - LOW: Neutral gray
-  - MEDIUM: Blue
-  - HIGH: Orange
-  - URGENT: Red
+  - MEDIUM: Amber
+  - HIGH: Red
 
 - **Status Colors**:
   - TODO: Neutral gray
   - IN_PROGRESS: Blue
-  - IN_REVIEW: Yellow
-  - COMPLETED: Green
-  - CANCELLED: Red
+  - REVIEW: Amber
+  - DONE: Green
+
+Labels and colours live in `features/tasks/constants`; show them with `TaskStatusBadge` and `TaskPriorityBadge`.
 
 ### Dark Mode
 

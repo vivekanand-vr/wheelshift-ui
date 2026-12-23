@@ -1,17 +1,13 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Typography } from "@/components/ui/typography";
 import { EmptyState } from "@/components/common/EmptyState";
-import { RoleGuard } from "@/components/common/RoleGuard";
-import { Key, MoreVertical, Edit, Trash2 } from "lucide-react";
-import { getResourceDisplay, getActionDisplay } from "../../utils";
+import { Key } from "lucide-react";
+import {
+  getActionDisplay,
+  getResourceDisplay,
+  getIconBackground,
+} from "../../utils";
 import { PermissionsListSkeleton } from "../shimmer";
 import type { Permission } from "../../types";
 
@@ -19,18 +15,12 @@ interface PermissionsListProps {
   permissionsLoading: boolean;
   groupedPermissions: Record<string, Permission[]>;
   search: string;
-  onEdit: (permission: Permission) => void;
-  onDelete: (permission: Permission) => void;
-  isSuperAdmin: boolean;
 }
 
 export function PermissionsList({
   permissionsLoading,
   groupedPermissions,
   search,
-  onEdit,
-  onDelete,
-  isSuperAdmin,
 }: PermissionsListProps) {
   return (
     <div className="space-y-6">
@@ -43,7 +33,7 @@ export function PermissionsList({
           description={
             search
               ? "No permissions match your search criteria"
-              : "Create your first permission to get started"
+              : "There are no permissions to show"
           }
         />
       ) : (
@@ -59,7 +49,7 @@ export function PermissionsList({
                 {/* Resource Header */}
                 <div className="mb-4 flex items-center gap-2">
                   <div
-                    className={`rounded-lg p-2 ${resourceDisplay.color.includes("blue") ? "bg-blue-500/10 ring-1 ring-blue-500/20" : resourceDisplay.color.includes("purple") ? "bg-purple-500/10 ring-1 ring-purple-500/20" : resourceDisplay.color.includes("green") ? "bg-green-500/10 ring-1 ring-green-500/20" : resourceDisplay.color.includes("orange") ? "bg-orange-500/10 ring-1 ring-orange-500/20" : "bg-gray-500/10 ring-1 ring-gray-500/20"}`}
+                    className={`rounded-lg p-2 ${getIconBackground(resourceDisplay.color)}`}
                   >
                     <ResourceIcon
                       className={`h-5 w-5 ${resourceDisplay.color}`}
@@ -73,7 +63,8 @@ export function PermissionsList({
                       {resourceDisplay.label}
                     </Typography>
                     <Badge variant="secondary" className="mt-1 text-xs">
-                      {perms.length} Permissions
+                      {perms.length}{" "}
+                      {perms.length === 1 ? "Permission" : "Permissions"}
                     </Badge>
                   </div>
                 </div>
@@ -86,7 +77,7 @@ export function PermissionsList({
                     return (
                       <div
                         key={permission.id}
-                        className="hover:bg-accent group rounded-lg border p-2.5 transition-all"
+                        className="hover:bg-accent rounded-lg border p-2.5 transition-all"
                       >
                         <div className="mb-1 flex items-center gap-2">
                           <ActionIcon className="h-3.5 w-3.5 shrink-0" />
@@ -96,36 +87,6 @@ export function PermissionsList({
                           >
                             {actionDisplay.label}
                           </Typography>
-                          {isSuperAdmin && (
-                            <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="h-6 w-6 shrink-0 p-0 opacity-0 transition-opacity group-hover:opacity-100"
-                                  >
-                                    <MoreVertical className="h-3 w-3" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuItem
-                                    onClick={() => onEdit(permission)}
-                                  >
-                                    <Edit className="mr-2 h-3.5 w-3.5" />
-                                    Edit
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() => onDelete(permission)}
-                                    className="text-destructive focus:text-destructive"
-                                  >
-                                    <Trash2 className="mr-2 h-3.5 w-3.5" />
-                                    Delete
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </RoleGuard>
-                          )}
                         </div>
                         {permission.description && (
                           <Typography

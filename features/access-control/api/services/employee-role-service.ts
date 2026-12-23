@@ -1,6 +1,6 @@
 import { Employee, ApiResponse } from "@/types";
-import { api } from "@/lib/api/axios";
-import { Permission, Role, AssignRoleRequest } from "../../types";
+import { api, unwrap } from "@/lib/api";
+import { Role } from "../../types";
 
 interface PaginatedResponse<T> {
   content: T[];
@@ -14,19 +14,12 @@ interface PaginatedResponse<T> {
 
 export const employeeRoleService = {
   /**
-   * Get employee's permissions
-   */
-  getEmployeePermissions: async (employeeId: number): Promise<Permission[]> => {
-    const response = await api.get(`/employees/${employeeId}/permissions`);
-    return response.data;
-  },
-
-  /**
    * Get employee's roles
    */
   getEmployeeRoles: async (employeeId: number): Promise<Role[]> => {
-    const response = await api.get(`/rbac/employees/${employeeId}/roles`);
-    return response.data;
+    return unwrap(
+      await api.get<ApiResponse<Role[]>>(`/rbac/employees/${employeeId}/roles`)
+    );
   },
 
   /**
@@ -50,16 +43,6 @@ export const employeeRoleService = {
   },
 
   /**
-   * Assign roles to employee (bulk)
-   */
-  assignRolesToEmployee: async (
-    employeeId: number,
-    data: AssignRoleRequest
-  ): Promise<void> => {
-    await api.post(`/employees/${employeeId}/roles`, data);
-  },
-
-  /**
    * Get all employees (for role assignment)
    */
   getAllEmployees: async (params?: {
@@ -75,11 +58,11 @@ export const employeeRoleService = {
       queryParams.append("size", params.pageSize.toString());
     if (params?.search) queryParams.append("search", params.search);
 
-    const response = await api.get<ApiResponse<PaginatedResponse<Employee>>>(
-      `/employees?${queryParams.toString()}`
-    );
-
     // Return full paginated response
-    return response.data.data;
+    return unwrap(
+      await api.get<ApiResponse<PaginatedResponse<Employee>>>(
+        `/employees?${queryParams.toString()}`
+      )
+    );
   },
 };

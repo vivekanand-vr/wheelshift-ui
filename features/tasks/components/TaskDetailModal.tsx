@@ -6,12 +6,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { format } from "date-fns";
 import { X, User, Save, Trash2 } from "lucide-react";
-import type { Task, CreateTaskInput } from "@/features/tasks/types";
-import type { Employee } from "@/types";
+import type { Task, SaveTaskInput } from "@/features/tasks/types";
+import {
+  TASK_PRIORITIES,
+  TASK_PRIORITY_DISPLAY,
+  TASK_STATUSES,
+  TASK_STATUS_DISPLAY,
+} from "../constants";
+import type { EmployeeLookup } from "@/types";
 
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -38,16 +45,14 @@ import { AssignEmployeeModal } from "./AssignEmployeeModal";
 import { Typography } from "@/components/ui/typography";
 
 const taskFormSchema = z.object({
-  title: z.string().min(1, "Title is required").max(200),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Title is required")
+    .max(128, "Title must be at most 128 characters"),
   description: z.string().max(2000),
-  status: z.enum([
-    "TODO",
-    "IN_PROGRESS",
-    "IN_REVIEW",
-    "COMPLETED",
-    "CANCELLED",
-  ]),
-  priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]),
+  status: z.enum(TASK_STATUSES),
+  priority: z.enum(TASK_PRIORITIES),
   dueDate: z.string().optional(),
   tags: z.string().optional(),
 });
@@ -58,7 +63,7 @@ interface TaskDetailModalProps {
   open: boolean;
   onClose: () => void;
   task?: Task | null;
-  onSave: (data: CreateTaskInput & { id?: string }) => void;
+  onSave: (data: SaveTaskInput) => void;
   onDelete?: (id: string) => void;
   isLoading?: boolean;
 }
@@ -72,10 +77,14 @@ export function TaskDetailModal({
   isLoading = false,
 }: TaskDetailModalProps) {
   const [assignedEmployee, setAssignedEmployee] = useState<
-    Employee | undefined
+    EmployeeLookup | undefined
   >(undefined);
   const [explicitlyUnassigned, setExplicitlyUnassigned] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
+
+  const initialDueDate = task?.dueDate
+    ? format(new Date(task.dueDate), "yyyy-MM-dd")
+    : "";
 
   const form = useForm<TaskFormValues>({
     resolver: zodResolver(taskFormSchema),
@@ -84,9 +93,7 @@ export function TaskDetailModal({
       description: task?.description || "",
       status: task?.status || "TODO",
       priority: task?.priority || "MEDIUM",
-      dueDate: task?.dueDate
-        ? format(new Date(task.dueDate), "yyyy-MM-dd")
-        : "",
+      dueDate: initialDueDate,
       tags: task?.tags?.join(", ") || "",
     },
   });
@@ -99,9 +106,7 @@ export function TaskDetailModal({
         description: task?.description || "",
         status: task?.status || "TODO",
         priority: task?.priority || "MEDIUM",
-        dueDate: task?.dueDate
-          ? format(new Date(task.dueDate), "yyyy-MM-dd")
-          : "",
+        dueDate: initialDueDate,
         tags: task?.tags?.join(", ") || "",
       });
       setAssignedEmployee(undefined);
@@ -118,12 +123,12 @@ export function TaskDetailModal({
           .filter(Boolean)
       : [];
 
-    // Convert date strings to ISO format with time
-    const formatDateToISO = (dateString?: string) => {
-      if (!dateString) return undefined;
-      const date = new Date(dateString);
-      return date.toISOString().slice(0, 19); // Returns format: 2025-12-26T17:30:00
-    };
+    // Due at the end of the chosen day, in UTC as the API expects. Sent only when
+    // changed: the API refuses past dates, and overdue tasks must stay editable.
+    const dueDate =
+      values.dueDate && values.dueDate !== initialDueDate
+        ? new Date(`${values.dueDate}T23:59:59`).toISOString().slice(0, 19)
+        : undefined;
 
     onSave({
       id: task?.id,
@@ -131,7 +136,7 @@ export function TaskDetailModal({
       description: values.description,
       status: values.status,
       priority: values.priority,
-      dueDate: formatDateToISO(values.dueDate),
+      dueDate,
       assigneeId: explicitlyUnassigned
         ? undefined
         : assignedEmployee?.id
@@ -139,11 +144,12 @@ export function TaskDetailModal({
           : task?.assigneeId
             ? String(task.assigneeId)
             : undefined,
+      unassign: explicitlyUnassigned && !!task?.assigneeId,
       tags: tagsArray,
     });
   };
 
-  const handleAssignEmployee = (employee: Employee) => {
+  const handleAssignEmployee = (employee: EmployeeLookup) => {
     setAssignedEmployee(employee);
     setExplicitlyUnassigned(false);
   };
@@ -154,6 +160,11 @@ export function TaskDetailModal({
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{task ? "Edit Task" : "Create New Task"}</DialogTitle>
+            <DialogDescription className="sr-only">
+              {task
+                ? "Change the details of this task"
+                : "Enter the task details"}
+            </DialogDescription>
           </DialogHeader>
 
           <Form {...form}>
@@ -213,13 +224,11 @@ export function TaskDetailModal({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="TODO">To Do</SelectItem>
-                          <SelectItem value="IN_PROGRESS">
-                            In Progress
-                          </SelectItem>
-                          <SelectItem value="IN_REVIEW">In Review</SelectItem>
-                          <SelectItem value="COMPLETED">Completed</SelectItem>
-                          <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                          {TASK_STATUSES.map((option) => (
+                            <SelectItem key={option} value={option}>
+                              {TASK_STATUS_DISPLAY[option].label}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -243,10 +252,11 @@ export function TaskDetailModal({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="LOW">Low</SelectItem>
-                          <SelectItem value="MEDIUM">Medium</SelectItem>
-                          <SelectItem value="HIGH">High</SelectItem>
-                          <SelectItem value="URGENT">Urgent</SelectItem>
+                          {TASK_PRIORITIES.map((option) => (
+                            <SelectItem key={option} value={option}>
+                              {TASK_PRIORITY_DISPLAY[option].label}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -267,26 +277,18 @@ export function TaskDetailModal({
                       <div className="flex items-center justify-between rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800">
                         <div className="flex items-center gap-3">
                           <Avatar className="h-9 w-9">
-                            {assignedEmployee?.avatar ? (
-                              <img
-                                src={assignedEmployee.avatar}
-                                alt={assignedEmployee.name}
-                                className="object-cover"
-                              />
-                            ) : (
-                              <div className="bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 flex h-full w-full items-center justify-center text-sm font-medium">
-                                {(
-                                  assignedEmployee?.name ||
-                                  task?.assigneeName ||
-                                  ""
-                                )
-                                  .split(" ")
-                                  .map((n) => n[0])
-                                  .join("")
-                                  .toUpperCase()
-                                  .slice(0, 2)}
-                              </div>
-                            )}
+                            <div className="bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 flex h-full w-full items-center justify-center text-sm font-medium">
+                              {(
+                                assignedEmployee?.name ||
+                                task?.assigneeName ||
+                                ""
+                              )
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                                .toUpperCase()
+                                .slice(0, 2)}
+                            </div>
                           </Avatar>
                           <div>
                             <Typography className="font-medium text-neutral-900 dark:text-neutral-100">

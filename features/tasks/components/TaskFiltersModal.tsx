@@ -7,7 +7,13 @@ import type {
   TaskStatus,
   TaskPriority,
 } from "@/features/tasks/types";
-import type { Employee } from "@/types";
+import {
+  TASK_PRIORITIES,
+  TASK_PRIORITY_DISPLAY,
+  TASK_STATUSES,
+  TASK_STATUS_DISPLAY,
+} from "../constants";
+import type { EmployeeLookup } from "@/types";
 import {
   Dialog,
   DialogContent,
@@ -50,9 +56,8 @@ export function TaskFiltersModal({
     currentFilters ||
       (showMyTasksOnly && currentUserId ? { assignedToId: currentUserId } : {})
   );
-  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(
-    null
-  );
+  const [selectedEmployee, setSelectedEmployee] =
+    useState<EmployeeLookup | null>(null);
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
 
   // Sync local state with external currentFilters when modal opens
@@ -87,7 +92,7 @@ export function TaskFiltersModal({
     setSelectedEmployee(null);
   };
 
-  const handleEmployeeSelect = (employee: Employee) => {
+  const handleEmployeeSelect = (employee: EmployeeLookup) => {
     setSelectedEmployee(employee);
     setFilters({ ...filters, assignedToId: String(employee.id) });
   };
@@ -130,24 +135,16 @@ export function TaskFiltersModal({
                   <div className="flex items-center justify-between rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-800">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-9 w-9">
-                        {selectedEmployee?.avatar ? (
-                          <img
-                            src={selectedEmployee.avatar}
-                            alt={selectedEmployee.name}
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 flex h-full w-full items-center justify-center text-sm font-medium">
-                            {showMyTasksOnly && !selectedEmployee
-                              ? "ME"
-                              : selectedEmployee?.name
-                                  .split(" ")
-                                  .map((n) => n[0])
-                                  .join("")
-                                  .toUpperCase()
-                                  .slice(0, 2)}
-                          </div>
-                        )}
+                        <div className="bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 flex h-full w-full items-center justify-center text-sm font-medium">
+                          {showMyTasksOnly && !selectedEmployee
+                            ? "ME"
+                            : selectedEmployee?.name
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                                .toUpperCase()
+                                .slice(0, 2)}
+                        </div>
                       </Avatar>
                       <div>
                         <p className="font-medium text-neutral-900 dark:text-neutral-100">
@@ -155,9 +152,9 @@ export function TaskFiltersModal({
                             ? "My Tasks"
                             : selectedEmployee?.name}
                         </p>
-                        {selectedEmployee && (
+                        {selectedEmployee?.position && (
                           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                            {selectedEmployee.email}
+                            {selectedEmployee.position}
                           </p>
                         )}
                       </div>
@@ -207,11 +204,11 @@ export function TaskFiltersModal({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Statuses</SelectItem>
-                    <SelectItem value="TODO">To Do</SelectItem>
-                    <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                    <SelectItem value="IN_REVIEW">In Review</SelectItem>
-                    <SelectItem value="COMPLETED">Completed</SelectItem>
-                    <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                    {TASK_STATUSES.map((option) => (
+                      <SelectItem key={option} value={option}>
+                        {TASK_STATUS_DISPLAY[option].label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -234,10 +231,11 @@ export function TaskFiltersModal({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Priorities</SelectItem>
-                    <SelectItem value="LOW">Low</SelectItem>
-                    <SelectItem value="MEDIUM">Medium</SelectItem>
-                    <SelectItem value="HIGH">High</SelectItem>
-                    <SelectItem value="URGENT">Urgent</SelectItem>
+                    {TASK_PRIORITIES.map((option) => (
+                      <SelectItem key={option} value={option}>
+                        {TASK_PRIORITY_DISPLAY[option].label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

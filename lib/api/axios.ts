@@ -1,5 +1,6 @@
 import axios from "axios";
 import { toast } from "sonner";
+import { getApiErrorMessage, markErrorNotified } from "./errors";
 
 /**
  * Get access token from localStorage
@@ -50,11 +51,6 @@ api.interceptors.request.use(
     // Log request in development
     if (process.env.NODE_ENV === "development") {
       console.log("API Request:", config.method?.toUpperCase(), config.url);
-      if (token) {
-        console.log("Token present:", token.substring(0, 20) + "...");
-      } else {
-        console.log("No token found");
-      }
     }
 
     return config;
@@ -78,10 +74,7 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     const errorCode = error.response?.data?.code;
-    const errorMessage =
-      error.response?.data?.detail ||
-      error.response?.data?.message ||
-      error.message;
+    const errorMessage = getApiErrorMessage(error, "Something went wrong.");
 
     // Handle 401 Unauthorized (Token Expired or Invalid)
     if (error.response?.status === 401) {
@@ -94,6 +87,7 @@ api.interceptors.response.use(
 
         // Show toast notification
         if (typeof window !== "undefined") {
+          markErrorNotified(error);
           toast.error("Your session has expired. Please login again.", {
             duration: 4000,
           });
@@ -116,9 +110,8 @@ api.interceptors.response.use(
         typeof window !== "undefined" &&
         !window.location.pathname.includes("/login")
       ) {
-        toast.error(
-          errorMessage || "Authentication failed. Please login again."
-        );
+        markErrorNotified(error);
+        toast.error(errorMessage);
 
         // Clear token
         removeAccessToken();
@@ -134,12 +127,13 @@ api.interceptors.response.use(
 
     // Handle 403 Forbidden (Insufficient Permissions or Access Denied)
     if (error.response?.status === 403) {
+      markErrorNotified(error);
       if (errorCode === "INSUFFICIENT_PERMISSIONS") {
         toast.error("You do not have permission to perform this action.");
       } else if (errorCode === "ACCESS_DENIED") {
         toast.error("Access denied. Please check your permissions.");
       } else {
-        toast.error(errorMessage || "Access denied.");
+        toast.error(errorMessage);
       }
 
       return Promise.reject(error);
@@ -150,10 +144,9 @@ api.interceptors.response.use(
       console.error("Server Error (500):", {
         url: error.config?.url,
         method: error.config?.method,
-        data: error.config?.data,
         response: error.response?.data,
-        headers: error.config?.headers,
       });
+      markErrorNotified(error);
       toast.error("Server error. Please try again later.");
       return Promise.reject(error);
     }

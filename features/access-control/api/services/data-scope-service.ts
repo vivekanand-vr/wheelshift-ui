@@ -1,4 +1,5 @@
-import { api } from "@/lib/api/axios";
+import { api, unwrap } from "@/lib/api";
+import type { ApiResponse } from "@/types";
 import { EmployeeDataScope, DataScopeRequest } from "../../types";
 
 export const dataScopeService = {
@@ -9,8 +10,11 @@ export const dataScopeService = {
   getDataScopesByEmployee: async (
     employeeId: string
   ): Promise<EmployeeDataScope[]> => {
-    const response = await api.get(`/rbac/employees/${employeeId}/scopes`);
-    return response.data;
+    return unwrap(
+      await api.get<ApiResponse<EmployeeDataScope[]>>(
+        `/rbac/employees/${employeeId}/scopes`
+      )
+    );
   },
 
   /**
@@ -21,11 +25,12 @@ export const dataScopeService = {
     employeeId: string,
     data: DataScopeRequest
   ): Promise<EmployeeDataScope> => {
-    const response = await api.post(
-      `/rbac/employees/${employeeId}/scopes`,
-      data
+    return unwrap(
+      await api.post<ApiResponse<EmployeeDataScope>>(
+        `/rbac/employees/${employeeId}/scopes`,
+        data
+      )
     );
-    return response.data;
   },
 
   /**
@@ -36,8 +41,12 @@ export const dataScopeService = {
     scopeId: string,
     data: Partial<DataScopeRequest>
   ): Promise<EmployeeDataScope> => {
-    const response = await api.put(`/rbac/employees/scopes/${scopeId}`, data);
-    return response.data;
+    return unwrap(
+      await api.put<ApiResponse<EmployeeDataScope>>(
+        `/rbac/employees/scopes/${scopeId}`,
+        data
+      )
+    );
   },
 
   /**
@@ -53,7 +62,10 @@ export const dataScopeService = {
    * GET /api/v1/rbac/employees/scopes/{scopeId}
    */
   getDataScopeById: async (scopeId: string): Promise<EmployeeDataScope> => {
-    const response = await api.get(`/rbac/employees/scopes/${scopeId}`);
-    return response.data;
+    return unwrap(
+      await api.get<ApiResponse<EmployeeDataScope>>(
+        `/rbac/employees/scopes/${scopeId}`
+      )
+    );
   },
 };

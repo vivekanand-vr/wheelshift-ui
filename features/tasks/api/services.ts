@@ -1,12 +1,13 @@
-import api from "@/lib/api/axios";
+import { api, unwrap } from "@/lib/api";
 import type {
   Task,
   CreateTaskInput,
   UpdateTaskInput,
   TaskFilters,
+  TaskStatus,
   PaginatedResponse,
 } from "../types";
-import type { ApiResponse, Employee } from "@/types";
+import type { ApiResponse, Employee, EmployeeLookup } from "@/types";
 
 // Tasks API Services
 export const tasksApi = {
@@ -26,7 +27,7 @@ export const tasksApi = {
     );
 
     // Extract content array from paginated response and add order field if missing
-    const tasks = response.data.data.content || [];
+    const tasks = unwrap(response).content || [];
     return tasks.map((task, index) => ({
       ...task,
       order: task.order ?? index,
@@ -58,7 +59,7 @@ export const tasksApi = {
     );
 
     // Extract content array from paginated response and add order field if missing
-    const tasks = response.data.data.content || [];
+    const tasks = unwrap(response).content || [];
     return tasks.map((task, index) => ({
       ...task,
       order: task.order ?? index,
@@ -82,7 +83,7 @@ export const tasksApi = {
     );
 
     // Extract content array from paginated response and add order field if missing
-    const tasks = response.data.data.content || [];
+    const tasks = unwrap(response).content || [];
     return tasks.map((task, index) => ({
       ...task,
       order: task.order ?? index,
@@ -92,13 +93,13 @@ export const tasksApi = {
   // Get single task by ID
   getTask: async (id: string): Promise<Task> => {
     const response = await api.get<ApiResponse<Task>>(`/tasks/${id}`);
-    return response.data.data;
+    return unwrap(response);
   },
 
   // Create new task
   createTask: async (data: CreateTaskInput): Promise<Task> => {
     const response = await api.post<ApiResponse<Task>>("/tasks", data);
-    return response.data.data;
+    return unwrap(response);
   },
 
   // Update existing task
@@ -108,7 +109,7 @@ export const tasksApi = {
       `/tasks/${id}`,
       updateData
     );
-    return response.data.data;
+    return unwrap(response);
   },
 
   // Delete task
@@ -116,50 +117,53 @@ export const tasksApi = {
     await api.delete(`/tasks/${id}`);
   },
 
-  // Bulk update task orders (for drag and drop)
-  updateTaskOrders: async (
-    updates: { id: string; order: number; status?: string }[]
-  ): Promise<void> => {
-    await api.patch("/tasks/bulk-update", { updates });
-  },
-
   // Assign task to employee
   assignTask: async (taskId: string, employeeId: string): Promise<void> => {
-    await api.put(`/tasks/${taskId}/assign?employeeId=${employeeId}`);
+    await api.put(`/tasks/${taskId}/assign`, {
+      employeeId: Number(employeeId),
+    });
+  },
+
+  // Unassign task (leaving assigneeId out of an update keeps the assignee)
+  unassignTask: async (taskId: string): Promise<void> => {
+    await api.delete(`/tasks/${taskId}/assignee`);
   },
 
   // Update task status
-  updateTaskStatus: async (taskId: string, status: string): Promise<void> => {
-    await api.put(`/tasks/${taskId}/status?status=${status}`);
+  updateTaskStatus: async (
+    taskId: string,
+    status: TaskStatus
+  ): Promise<void> => {
+    await api.put(`/tasks/${taskId}/status`, { status });
   },
 };
 
 // Employees API Services
 export const employeesApi = {
-  // Get employees with pagination
-  getEmployees: async (params?: {
+  // Active employees for the assign dialog. GET /employees is admin only.
+  lookupEmployees: async (params?: {
     page?: number;
     pageSize?: number;
     search?: string;
-  }): Promise<PaginatedResponse<Employee>> => {
-    const queryParams = new URLSearchParams();
+  }): Promise<PaginatedResponse<EmployeeLookup>> => {
+    const queryParams = new URLSearchParams({ status: "ACTIVE" });
     // API uses 0-indexed pages, so subtract 1 from the UI page number
     if (params?.page) queryParams.append("page", (params.page - 1).toString());
     // API uses 'size' parameter instead of 'pageSize'
     if (params?.pageSize)
       queryParams.append("size", params.pageSize.toString());
-    if (params?.search) queryParams.append("search", params.search);
+    if (params?.search) queryParams.append("q", params.search);
 
-    const response = await api.get<ApiResponse<PaginatedResponse<Employee>>>(
-      `/employees?${queryParams.toString()}`
-    );
-    return response.data.data;
+    const response = await api.get<
+      ApiResponse<PaginatedResponse<EmployeeLookup>>
+    >(`/employees/lookup?${queryParams.toString()}`);
+    return unwrap(response);
   },
 
   // Get single employee
   getEmployee: async (id: string): Promise<Employee> => {
     const response = await api.get<ApiResponse<Employee>>(`/employees/${id}`);
-    return response.data.data;
+    return unwrap(response);
   },
 };
 

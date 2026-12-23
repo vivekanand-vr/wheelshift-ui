@@ -15,27 +15,18 @@ export type RoleType =
   | "STORE_MANAGER"
   | string; // Allow custom roles
 
+/** Resources that support access control entries */
 export type ResourceType =
   | "CAR"
-  | "CAR_MODEL"
   | "CLIENT"
-  | "EMPLOYEE"
   | "INQUIRY"
   | "RESERVATION"
   | "SALE"
-  | "TRANSACTION"
-  | "INSPECTION"
-  | "LOCATION"
-  | "TASK"
-  | "EVENT"
-  | "ROLE"
-  | "PERMISSION"
-  | "ACL"
-  | "NOTIFICATION";
+  | "TRANSACTION";
 
 export type AccessLevel = "READ" | "WRITE" | "ADMIN";
 
-export type SubjectType = "EMPLOYEE" | "ROLE" | "DEPARTMENT";
+export type SubjectType = "EMPLOYEE" | "ROLE";
 
 export type ScopeType = "LOCATION" | "DEPARTMENT" | "ASSIGNMENT";
 
@@ -91,19 +82,7 @@ export interface EmployeeRole {
 }
 
 // Request/Response DTOs
-export interface RoleRequest {
-  name: string;
-  description?: string;
-  isSystem?: boolean;
-}
-
 export type RoleResponse = Role;
-
-export interface PermissionRequest {
-  resource: string;
-  action: string;
-  description?: string;
-}
 
 export type PermissionResponse = Permission;
 
@@ -145,10 +124,6 @@ export interface ResourceACLRequest {
 }
 
 export type ResourceACLResponse = ResourceACL;
-
-export interface AssignRoleRequest {
-  roleIds: number[];
-}
 
 export interface EmployeePermission {
   id: number;

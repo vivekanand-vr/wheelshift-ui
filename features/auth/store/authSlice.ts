@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { REHYDRATE } from "redux-persist";
+import { getApiErrorMessage } from "@/lib/api";
 import { authApi } from "../api";
 import type { AuthState, LoginCredentials, User } from "../types";
 import type { UserRole } from "@/types";
@@ -50,8 +51,8 @@ export const loginAsync = createAsyncThunk(
     try {
       const response = await authApi.login(credentials);
       return transformUser(response);
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || "Login failed");
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessage(error, "Login failed"));
     }
   }
 );
@@ -82,9 +83,9 @@ export const checkAuthAsync = createAsyncThunk(
     try {
       const response = await authApi.getCurrentUser();
       return transformUser(response);
-    } catch (error: any) {
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Authentication failed"
+        getApiErrorMessage(error, "Authentication failed")
       );
     }
   }

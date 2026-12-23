@@ -17,7 +17,6 @@ export function RoleCardSkeleton() {
               </div>
             </div>
           </div>
-          <Skeleton className="h-8 w-8 shrink-0 rounded" />
         </div>
 
         {/* Description */}
@@ -37,7 +36,7 @@ export function RoleCardSkeleton() {
             <Skeleton className="h-8 w-12" />
           </div>
 
-          {/* Manage Button */}
+          {/* View Button */}
           <Skeleton className="h-9 w-full rounded" />
         </div>
       </div>

@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -100,6 +101,9 @@ export function AddPermissionDialog({
             <Shield className="h-5 w-5" />
             Manage Permissions - {employee.name}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Add or remove extra permissions for this employee
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">

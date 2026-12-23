@@ -1,4 +1,5 @@
-import { api } from "@/lib/api/axios";
+import { api, unwrap } from "@/lib/api";
+import type { ApiResponse } from "@/types";
 import { EmployeePermission, EmployeePermissionRequest } from "../../types";
 
 export const employeePermissionService = {
@@ -9,10 +10,11 @@ export const employeePermissionService = {
   getEmployeeCustomPermissions: async (
     employeeId: number
   ): Promise<EmployeePermission[]> => {
-    const response = await api.get(
-      `/rbac/employee-permissions/employees/${employeeId}`
+    return unwrap(
+      await api.get<ApiResponse<EmployeePermission[]>>(
+        `/rbac/employee-permissions/employees/${employeeId}`
+      )
     );
-    return response.data;
   },
 
   /**
@@ -23,11 +25,12 @@ export const employeePermissionService = {
     employeeId: number,
     data: EmployeePermissionRequest
   ): Promise<EmployeePermission> => {
-    const response = await api.post(
-      `/rbac/employee-permissions/employees/${employeeId}`,
-      data
+    return unwrap(
+      await api.post<ApiResponse<EmployeePermission>>(
+        `/rbac/employee-permissions/employees/${employeeId}`,
+        data
+      )
     );
-    return response.data;
   },
 
   /**
@@ -58,7 +61,10 @@ export const employeePermissionService = {
   getEmployeePermissionById: async (
     id: number
   ): Promise<EmployeePermission> => {
-    const response = await api.get(`/rbac/employee-permissions/${id}`);
-    return response.data;
+    return unwrap(
+      await api.get<ApiResponse<EmployeePermission>>(
+        `/rbac/employee-permissions/${id}`
+      )
+    );
   },
 };

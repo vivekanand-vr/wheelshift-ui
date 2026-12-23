@@ -81,22 +81,13 @@ export function EmployeeDataScopesSection({
             Location
           </Badge>
         );
-      case "PROJECT":
+      case "ASSIGNMENT":
         return (
           <Badge
             variant="outline"
             className="border-purple-500/20 bg-purple-500/10 text-purple-600"
           >
-            Project
-          </Badge>
-        );
-      case "CUSTOM":
-        return (
-          <Badge
-            variant="outline"
-            className="border-orange-500/20 bg-orange-500/10 text-orange-600"
-          >
-            Custom
+            Assignment
           </Badge>
         );
       default:
@@ -105,19 +96,19 @@ export function EmployeeDataScopesSection({
   };
 
   const getEffectBadge = (effect: string) => {
-    return effect === "ALLOW" ? (
+    return effect === "INCLUDE" ? (
       <Badge
         variant="outline"
         className="border-green-500/20 bg-green-500/10 text-green-600"
       >
-        Allow
+        Include
       </Badge>
     ) : (
       <Badge
         variant="outline"
         className="border-red-500/20 bg-red-500/10 text-red-600"
       >
-        Deny
+        Exclude
       </Badge>
     );
   };

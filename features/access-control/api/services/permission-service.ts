@@ -1,21 +1,29 @@
-import { api } from "@/lib/api/axios";
-import { Permission, PermissionRequest } from "../../types";
+import { api, unwrap } from "@/lib/api";
+import type { ApiResponse } from "@/types";
+import { Permission } from "../../types";
 
+/**
+ * Permissions are defined by the backend; the API is read-only.
+ */
 export const permissionService = {
   /**
    * Get all permissions
    */
   getAllPermissions: async (): Promise<Permission[]> => {
-    const response = await api.get(`/rbac/permissions`);
-    return response.data;
+    return unwrap(
+      await api.get<ApiResponse<Permission[]>>(`/rbac/permissions`)
+    );
   },
 
   /**
    * Get permission by ID
    */
   getPermissionById: async (permissionId: number): Promise<Permission> => {
-    const response = await api.get(`/rbac/permissions/${permissionId}`);
-    return response.data;
+    return unwrap(
+      await api.get<ApiResponse<Permission>>(
+        `/rbac/permissions/${permissionId}`
+      )
+    );
   },
 
   /**
@@ -25,33 +33,10 @@ export const permissionService = {
   getEmployeeAllPermissions: async (
     employeeId: number
   ): Promise<Permission[]> => {
-    const response = await api.get(`/rbac/permissions/employee/${employeeId}`);
-    return response.data;
-  },
-
-  /**
-   * Create a new permission (SUPER_ADMIN only)
-   */
-  createPermission: async (data: PermissionRequest): Promise<Permission> => {
-    const response = await api.post(`/rbac/permissions`, data);
-    return response.data;
-  },
-
-  /**
-   * Update a permission (SUPER_ADMIN only)
-   */
-  updatePermission: async (
-    permissionId: number,
-    data: PermissionRequest
-  ): Promise<Permission> => {
-    const response = await api.put(`/rbac/permissions/${permissionId}`, data);
-    return response.data;
-  },
-
-  /**
-   * Delete a permission (SUPER_ADMIN only)
-   */
-  deletePermission: async (permissionId: number): Promise<void> => {
-    await api.delete(`/rbac/permissions/${permissionId}`);
+    return unwrap(
+      await api.get<ApiResponse<Permission[]>>(
+        `/rbac/permissions/employee/${employeeId}`
+      )
+    );
   },
 };

@@ -1,4 +1,5 @@
-import { api } from "@/lib/api/axios";
+import { api, unwrap } from "@/lib/api";
+import type { ApiResponse } from "@/types";
 import { ResourceType, ResourceACL, ResourceACLRequest } from "../../types";
 
 export const resourceACLService = {
@@ -10,8 +11,11 @@ export const resourceACLService = {
     resourceType: ResourceType,
     resourceId: number
   ): Promise<ResourceACL[]> => {
-    const response = await api.get(`/rbac/acl/${resourceType}/${resourceId}`);
-    return response.data;
+    return unwrap(
+      await api.get<ApiResponse<ResourceACL[]>>(
+        `/rbac/acl/${resourceType}/${resourceId}`
+      )
+    );
   },
 
   /**
@@ -23,11 +27,12 @@ export const resourceACLService = {
     resourceId: number,
     data: ResourceACLRequest
   ): Promise<ResourceACL> => {
-    const response = await api.post(
-      `/rbac/acl/${resourceType}/${resourceId}`,
-      data
+    return unwrap(
+      await api.post<ApiResponse<ResourceACL>>(
+        `/rbac/acl/${resourceType}/${resourceId}`,
+        data
+      )
     );
-    return response.data;
   },
 
   /**

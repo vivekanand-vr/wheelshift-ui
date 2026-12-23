@@ -1,8 +1,6 @@
 /**
  * Permissions Components Barrel Export
+ * Permissions are read-only
  */
 
-export * from "./CreatePermissionDialog";
-export * from "./UpdatePermissionDialog";
-export * from "./DeletePermissionDialog";
-export * from "./PermissionManager";
+export * from "./PermissionsList";

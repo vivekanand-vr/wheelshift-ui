@@ -1,4 +1,4 @@
-import { api } from "@/lib/api/axios";
+import { api, removeAccessToken, setAccessToken, unwrap } from "@/lib/api";
 import type { LoginCredentials, LoginResponse, User } from "../types";
 import type { UserRole } from "@/types";
 import type { ApiResponse } from "@/types";
@@ -38,15 +38,14 @@ export const authApi = {
    * @returns Authenticated user data with access token
    */
   login: async (credentials: LoginCredentials): Promise<User> => {
-    const response = await api.post<LoginResponse>("/auth/login", credentials);
+    const session = unwrap(
+      await api.post<ApiResponse<LoginResponse>>("/auth/login", credentials)
+    );
 
     // Store JWT access token
-    if (response.data.accessToken) {
-      const { setAccessToken } = await import("@/lib/api/axios");
-      setAccessToken(response.data.accessToken);
-    }
+    setAccessToken(session.accessToken);
 
-    return transformUser(response.data);
+    return transformUser(session);
   },
 
   /**
@@ -57,7 +56,6 @@ export const authApi = {
     await api.post("/auth/logout");
 
     // Remove JWT access token
-    const { removeAccessToken } = await import("@/lib/api/axios");
     removeAccessToken();
   },
 
@@ -66,16 +64,8 @@ export const authApi = {
    * @returns Current user data
    */
   getCurrentUser: async (): Promise<User> => {
-    try {
-      const response = await api.get<ApiResponse<LoginResponse>>("/auth/me");
-      console.log("getCurrentUser response:", response.data);
-      return transformUser(response.data.data);
-    } catch (error: any) {
-      console.error(
-        "getCurrentUser error:",
-        error.response?.data || error.message
-      );
-      throw error;
-    }
+    return transformUser(
+      unwrap(await api.get<ApiResponse<LoginResponse>>("/auth/me"))
+    );
   },
 };

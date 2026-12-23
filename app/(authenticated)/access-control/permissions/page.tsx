@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Permissions | Access Control",
-  description: "Manage system permissions",
+  description: "View system permissions",
 };
 
 export default function PermissionsPage() {

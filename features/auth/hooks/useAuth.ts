@@ -2,7 +2,8 @@
 
 import { useAppDispatch, useAppSelector } from "@/lib/redux/store";
 import type { RootState } from "@/lib/redux/store";
-import { logoutAsync, checkAuthAsync, clearError, setUser } from "../store";
+import { checkAuthAsync, clearError, setUser } from "../store";
+import { getApiErrorMessage } from "@/lib/api";
 import type { LoginCredentials } from "../types";
 import { useRouter } from "next/navigation";
 import { useLoginMutation, useLogoutMutation } from "../api/mutations";
@@ -42,7 +43,10 @@ export const useAuth = () => {
       router.push("/dashboard");
     },
     onError: (error: Error) => {
-      const errorMessage = error.message || "Login failed. Please try again.";
+      const errorMessage = getApiErrorMessage(
+        error,
+        "Login failed. Please try again."
+      );
 
       // Show error notification
       toast.error(errorMessage);
@@ -57,8 +61,8 @@ export const useAuth = () => {
    */
   const logoutMutation = useLogoutMutation({
     onSuccess: async () => {
-      // Clear Redux state
-      dispatch(logoutAsync());
+      // Clear Redux state (the mutation has already called the API)
+      dispatch(setUser(null));
 
       // Clear access token and local storage
       if (typeof window !== "undefined") {

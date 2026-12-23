@@ -8,7 +8,9 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { toastApiError } from "@/lib/api";
 import type { Employee } from "@/types";
+import { accessControlKeys } from "../api/queries";
 import { employeeRoleService } from "../api/services";
 import type { Role } from "../types";
 
@@ -109,16 +111,17 @@ export function useEmployeeManagement(): UseEmployeeManagementReturn {
       employeeId: number;
       roleId: number;
     }) => employeeRoleService.assignRoleToEmployee(employeeId, roleId),
-    onSuccess: () => {
+    onSuccess: (_, { employeeId }) => {
       queryClient.invalidateQueries({
-        queryKey: ["employeeRoles", selectedEmployee?.id],
+        queryKey: ["employeeRoles", employeeId],
       });
       queryClient.invalidateQueries({ queryKey: ["employees"] });
+      queryClient.invalidateQueries({
+        queryKey: accessControlKeys.employeeAllPermissions(employeeId),
+      });
       toast.success("Role assigned successfully");
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Failed to assign role");
-    },
+    onError: (error) => toastApiError(error, "Failed to assign role"),
   });
 
   // Remove role mutation
@@ -130,16 +133,17 @@ export function useEmployeeManagement(): UseEmployeeManagementReturn {
       employeeId: number;
       roleId: number;
     }) => employeeRoleService.removeRoleFromEmployee(employeeId, roleId),
-    onSuccess: () => {
+    onSuccess: (_, { employeeId }) => {
       queryClient.invalidateQueries({
-        queryKey: ["employeeRoles", selectedEmployee?.id],
+        queryKey: ["employeeRoles", employeeId],
       });
       queryClient.invalidateQueries({ queryKey: ["employees"] });
+      queryClient.invalidateQueries({
+        queryKey: accessControlKeys.employeeAllPermissions(employeeId),
+      });
       toast.success("Role removed successfully");
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Failed to remove role");
-    },
+    onError: (error) => toastApiError(error, "Failed to remove role"),
   });
 
   // Handle role assignment

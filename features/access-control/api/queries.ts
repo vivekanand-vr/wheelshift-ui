@@ -21,8 +21,6 @@ export const accessControlKeys = {
   permissions: () => [...accessControlKeys.all, "permissions"] as const,
   permission: (id: number) => [...accessControlKeys.permissions(), id] as const,
   employees: () => [...accessControlKeys.all, "employees"] as const,
-  employeePermissions: (employeeId: number) =>
-    [...accessControlKeys.employees(), employeeId, "permissions"] as const,
   employeeCustomPermissions: (employeeId: number) =>
     [
       ...accessControlKeys.employees(),
@@ -87,14 +85,6 @@ export const useEmployees = () => {
     queryKey: accessControlKeys.employees(),
     queryFn: () => employeeRoleService.getAllEmployees(),
     staleTime: 5 * 60 * 1000, // 5 minutes
-  });
-};
-
-export const useEmployeePermissions = (employeeId: number) => {
-  return useQuery({
-    queryKey: accessControlKeys.employeePermissions(employeeId),
-    queryFn: () => employeeRoleService.getEmployeePermissions(employeeId),
-    enabled: !!employeeId,
   });
 };
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toApiErrorResponse } from "@/lib/api";
 import type { ApiErrorResponse } from "@/types";
 import type {
   EmployeeDataScope,
@@ -38,8 +39,8 @@ export function useEmployeeDataScopes(employeeId: number) {
         queryKey: ["data-scopes", "employee", employeeId],
       });
     },
-    onError: (error: ApiErrorResponse) => {
-      setApiError(error);
+    onError: (error) => {
+      setApiError(toApiErrorResponse(error, "Failed to create data scope"));
       setErrorDialogOpen(true);
     },
   });
@@ -59,8 +60,8 @@ export function useEmployeeDataScopes(employeeId: number) {
       });
       setSelectedScope(null);
     },
-    onError: (error: ApiErrorResponse) => {
-      setApiError(error);
+    onError: (error) => {
+      setApiError(toApiErrorResponse(error, "Failed to update data scope"));
       setErrorDialogOpen(true);
     },
   });
@@ -74,8 +75,8 @@ export function useEmployeeDataScopes(employeeId: number) {
       });
       setSelectedScope(null);
     },
-    onError: (error: ApiErrorResponse) => {
-      setApiError(error);
+    onError: (error) => {
+      setApiError(toApiErrorResponse(error, "Failed to delete data scope"));
       setErrorDialogOpen(true);
     },
   });
@@ -88,9 +89,8 @@ export function useEmployeeDataScopes(employeeId: number) {
     try {
       await createMutation.mutateAsync(data);
       onSuccess?.();
-    } catch (error) {
+    } catch {
       // Error is handled by onError
-      console.error(error);
     }
   };
 
@@ -102,9 +102,8 @@ export function useEmployeeDataScopes(employeeId: number) {
     try {
       await updateMutation.mutateAsync({ scopeId: String(scopeId), data });
       onSuccess?.();
-    } catch (error) {
+    } catch {
       // Error is handled by onError
-      console.error(error);
     }
   };
 
@@ -115,9 +114,8 @@ export function useEmployeeDataScopes(employeeId: number) {
     try {
       await deleteMutation.mutateAsync(String(scopeId));
       onSuccess?.();
-    } catch (error) {
+    } catch {
       // Error is handled by onError
-      console.error(error);
     }
   };
 

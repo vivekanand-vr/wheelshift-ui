@@ -11,17 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { RoleGuard } from "@/components/common/RoleGuard";
-import {
-  Eye,
-  Edit,
-  Shield,
-  User,
-  Users,
-  Building2,
-  AlertTriangle,
-  type LucideIcon,
-} from "lucide-react";
-import type { ResourceACL, AccessLevel, SubjectType } from "../../types";
+import { AlertTriangle } from "lucide-react";
+import type { ResourceACL } from "../../types";
+import { ACCESS_LEVEL_ICONS, SUBJECT_TYPE_ICONS } from "../../constants";
 import { Typography } from "@/components/ui/typography";
 
 interface DeleteACLDialogProps {
@@ -31,18 +23,6 @@ interface DeleteACLDialogProps {
   acl: ResourceACL | null;
   isLoading?: boolean;
 }
-
-const ACCESS_LEVEL_ICONS: Record<AccessLevel, LucideIcon> = {
-  READ: Eye,
-  WRITE: Edit,
-  ADMIN: Shield,
-};
-
-const SUBJECT_TYPE_ICONS: Record<SubjectType, LucideIcon> = {
-  EMPLOYEE: User,
-  ROLE: Users,
-  DEPARTMENT: Building2,
-};
 
 /**
  * Delete ACL Dialog - SUPER_ADMIN only

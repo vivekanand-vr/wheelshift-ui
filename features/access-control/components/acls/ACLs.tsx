@@ -22,71 +22,19 @@ import {
 } from "@/components/ui/accordion";
 import { RoleGuard } from "@/components/common/RoleGuard";
 import { ErrorDialog } from "@/components/common/ErrorDialog";
-import {
-  Shield,
-  Plus,
-  Search,
-  Lock,
-  ShieldAlert,
-  Car,
-  Users,
-  MessageSquare,
-  Calendar,
-  ShoppingCart,
-  Receipt,
-  Settings,
-  Briefcase,
-  ClipboardCheck,
-  MapPin,
-  ListTodo,
-  CalendarDays,
-  UserCog,
-  Key,
-  ShieldCheck,
-  Bell,
-} from "lucide-react";
+import { Shield, Plus, Search, Lock, ShieldAlert } from "lucide-react";
 import { CreateACLDialog } from "./CreateACLDialog";
 import { DeleteACLDialog } from "./DeleteACLDialog";
 import { RevokeAllACLDialog } from "./RevokeAllACLDialog";
 import { ACLEntry } from "./ACLEntry";
 import { ACLEntrySkeleton } from "../shimmer";
+import { RESOURCE_TYPES, RESOURCE_TYPE_ICONS } from "../../constants";
 import { useACLManagement } from "../../hooks/useACLManagement";
 import type {
   SubjectType,
   ResourceType,
   ResourceACLRequest,
 } from "../../types";
-
-const RESOURCE_TYPES: ResourceType[] = [
-  "CAR",
-  "CLIENT",
-  "INQUIRY",
-  "RESERVATION",
-  "SALE",
-  "TRANSACTION",
-];
-
-function getResourceIcon(type: ResourceType) {
-  const iconMap: Record<ResourceType, React.ElementType> = {
-    CAR: Car,
-    CLIENT: Users,
-    INQUIRY: MessageSquare,
-    RESERVATION: Calendar,
-    SALE: ShoppingCart,
-    TRANSACTION: Receipt,
-    CAR_MODEL: Settings,
-    EMPLOYEE: Briefcase,
-    INSPECTION: ClipboardCheck,
-    LOCATION: MapPin,
-    TASK: ListTodo,
-    EVENT: CalendarDays,
-    ROLE: UserCog,
-    PERMISSION: Key,
-    ACL: ShieldCheck,
-    NOTIFICATION: Bell,
-  };
-  return iconMap[type] || Shield;
-}
 
 export function ACLs() {
   const {
@@ -181,7 +129,7 @@ export function ACLs() {
               <Input
                 id="resourceId"
                 type="text"
-                placeholder="e.g., CAR-123 or 123"
+                placeholder="e.g., 123"
                 value={resourceId}
                 onChange={(e) => setResourceId(e.target.value)}
                 onKeyDown={(e) => {
@@ -234,7 +182,6 @@ export function ACLs() {
                   <SelectItem value="all">All Subjects</SelectItem>
                   <SelectItem value="EMPLOYEE">Employees</SelectItem>
                   <SelectItem value="ROLE">Roles</SelectItem>
-                  <SelectItem value="DEPARTMENT">Departments</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -299,9 +246,8 @@ export function ACLs() {
                   <div className="flex w-full items-center gap-3">
                     <div className="bg-primary/10 ring-primary/20 rounded-lg p-2 ring-1">
                       {(() => {
-                        const ResourceIcon = getResourceIcon(
-                          selectedResource.resourceType
-                        );
+                        const ResourceIcon =
+                          RESOURCE_TYPE_ICONS[selectedResource.resourceType];
                         return (
                           <ResourceIcon className="text-primary h-5 w-5" />
                         );

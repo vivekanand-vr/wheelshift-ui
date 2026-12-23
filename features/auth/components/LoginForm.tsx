@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Typography } from "@/components/ui/typography";
+import { getApiErrorMessage } from "@/lib/api";
 import { useAuth } from "../hooks";
 import type { LoginFormData } from "../types";
 import { Loader2, Lock, Mail } from "lucide-react";
@@ -58,8 +59,10 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     if (!result.success) {
       form.setError("root", {
         type: "manual",
-        message:
-          (result.error as Error)?.message || "Login failed. Please try again.",
+        message: getApiErrorMessage(
+          result.error,
+          "Login failed. Please try again."
+        ),
       });
     }
   };

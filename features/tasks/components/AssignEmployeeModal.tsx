@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Search, User, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEmployees } from "@/features/tasks/hooks";
-import type { Employee } from "@/types";
+import type { EmployeeLookup } from "@/types";
 import {
   Dialog,
   DialogContent,
@@ -21,7 +21,7 @@ import { Typography } from "@/components/ui/typography";
 interface AssignEmployeeModalProps {
   open: boolean;
   onClose: () => void;
-  onSelect: (employee: Employee) => void;
+  onSelect: (employee: EmployeeLookup) => void;
   currentAssigneeId?: string;
 }
 
@@ -35,16 +35,9 @@ export function AssignEmployeeModal({
   const [search, setSearch] = useState("");
   const pageSize = 10;
 
-  const { data, isLoading, refetch } = useEmployees({ page, pageSize, search });
+  const { data, isLoading } = useEmployees({ page, pageSize, search }, open);
 
-  // Fetch employees when modal opens or search/page changes
-  useEffect(() => {
-    if (open) {
-      refetch();
-    }
-  }, [open, page, search, refetch]);
-
-  const handleSelect = (employee: Employee) => {
+  const handleSelect = (employee: EmployeeLookup) => {
     onSelect(employee);
     onClose();
     setSearch("");
@@ -70,7 +63,7 @@ export function AssignEmployeeModal({
         <div className="relative">
           <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-500" />
           <Input
-            placeholder="Search by name, email, or department..."
+            placeholder="Search by name or email..."
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-10"
@@ -104,22 +97,14 @@ export function AssignEmployeeModal({
                   }`}
                 >
                   <Avatar className="h-10 w-10">
-                    {employee.avatar ? (
-                      <img
-                        src={employee.avatar}
-                        alt={employee.name}
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 flex h-full w-full items-center justify-center font-medium">
-                        {employee.name
-                          .split(" ")
-                          .map((n) => n[0])
-                          .join("")
-                          .toUpperCase()
-                          .slice(0, 2)}
-                      </div>
-                    )}
+                    <div className="bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 flex h-full w-full items-center justify-center font-medium">
+                      {employee.name
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")
+                        .toUpperCase()
+                        .slice(0, 2)}
+                    </div>
                   </Avatar>
 
                   <div className="flex-1 text-left">
@@ -136,19 +121,12 @@ export function AssignEmployeeModal({
                         </Badge>
                       )}
                     </div>
-                    <Typography
-                      variant="small"
-                      className="text-neutral-600 dark:text-neutral-400"
-                    >
-                      {employee.email}
-                    </Typography>
-                    {employee.department && (
+                    {employee.position && (
                       <Typography
-                        variant="muted"
-                        className="mt-1 text-xs text-neutral-500 dark:text-neutral-500"
+                        variant="small"
+                        className="text-neutral-600 dark:text-neutral-400"
                       >
-                        {employee.department}
-                        {employee.position && ` • ${employee.position}`}
+                        {employee.position}
                       </Typography>
                     )}
                   </div>

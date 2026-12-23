@@ -5,18 +5,12 @@ import type { Role } from "../../types";
 
 interface RolesGridViewProps {
   roles: Role[];
-  onEdit: (role: Role) => void;
-  onDelete: (role: Role) => void;
-  onManagePermissions: (role: Role) => void;
-  isSuperAdmin?: boolean;
+  onViewPermissions: (role: Role) => void;
 }
 
 export function RolesGridView({
   roles,
-  onEdit,
-  onDelete,
-  onManagePermissions,
-  isSuperAdmin,
+  onViewPermissions,
 }: RolesGridViewProps) {
   return (
     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -24,10 +18,7 @@ export function RolesGridView({
         <RoleCard
           key={role.id}
           role={role}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onManagePermissions={onManagePermissions}
-          isSuperAdmin={isSuperAdmin}
+          onViewPermissions={onViewPermissions}
         />
       ))}
     </div>

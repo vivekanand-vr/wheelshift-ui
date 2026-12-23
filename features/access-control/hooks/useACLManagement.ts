@@ -5,6 +5,7 @@
  * Handles resource access control list operations with React Query
  */
 
+import { toApiErrorResponse } from "@/lib/api";
 import { useState, useEffect } from "react";
 import {
   useCreateResourceACL,
@@ -75,20 +76,9 @@ export function useACLManagement() {
   const revokeAllMutation = useRevokeAllResourceACLs();
 
   // Error handler
-  const handleApiError = (error: any) => {
-    if (error?.response?.data) {
-      const errorData = error.response.data;
-      setApiError({
-        type: errorData.type || "about:blank",
-        title: errorData.title || "An Error Occurred",
-        status: errorData.status || 500,
-        detail: errorData.detail || "An unexpected error occurred",
-        instance: errorData.instance || "",
-        code: errorData.code || "UNKNOWN_ERROR",
-        timestamp: errorData.timestamp || new Date().toISOString(),
-      });
-      setErrorDialogOpen(true);
-    }
+  const handleApiError = (error: unknown) => {
+    setApiError(toApiErrorResponse(error, "Failed to update access control"));
+    setErrorDialogOpen(true);
   };
 
   // Handler functions

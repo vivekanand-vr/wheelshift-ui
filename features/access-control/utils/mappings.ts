@@ -24,8 +24,20 @@ import {
   History,
   FileCheck,
   UserCog,
+  LayoutDashboard,
+  FolderOpen,
+  Boxes,
+  Target,
+  Bike,
+  Mail,
+  Bell,
+  Search,
+  BarChart3,
+  Upload,
+  Archive,
   type LucideIcon,
 } from "lucide-react";
+import { formatResourceName } from "./helpers";
 
 // Role display mappings
 export const roleDisplayMap: Record<
@@ -94,7 +106,7 @@ export const roleDisplayMap: Record<
   },
 };
 
-// Resource display mappings - Based on database schema
+// Resource display mappings - Based on the backend permission catalog
 export const resourceDisplayMap: Record<
   string,
   { label: string; icon: LucideIcon; color: string }
@@ -179,9 +191,79 @@ export const resourceDisplayMap: Record<
     icon: History,
     color: "text-rose-600 dark:text-rose-400",
   },
+  "audit-logs": {
+    label: "Audit Logs",
+    icon: History,
+    color: "text-rose-600 dark:text-rose-400",
+  },
+  dashboards: {
+    label: "Dashboards",
+    icon: LayoutDashboard,
+    color: "text-blue-600 dark:text-blue-400",
+  },
+  files: {
+    label: "Files",
+    icon: FolderOpen,
+    color: "text-slate-600 dark:text-slate-400",
+  },
+  inventory: {
+    label: "Inventory",
+    icon: Boxes,
+    color: "text-amber-600 dark:text-amber-400",
+  },
+  "lead-scoring": {
+    label: "Lead Scoring",
+    icon: Target,
+    color: "text-purple-600 dark:text-purple-400",
+  },
+  motorcycles: {
+    label: "Motorcycles",
+    icon: Bike,
+    color: "text-orange-600 dark:text-orange-400",
+  },
+  "notification-templates": {
+    label: "Notification Templates",
+    icon: Mail,
+    color: "text-indigo-600 dark:text-indigo-400",
+  },
+  notifications: {
+    label: "Notifications",
+    icon: Bell,
+    color: "text-indigo-600 dark:text-indigo-400",
+  },
+  rbac: {
+    label: "Roles & Permissions",
+    icon: ShieldCheck,
+    color: "text-red-600 dark:text-red-400",
+  },
+  "rbac:roles": {
+    label: "Employee Roles",
+    icon: UserCog,
+    color: "text-red-600 dark:text-red-400",
+  },
+  "rbac:permissions": {
+    label: "Employee Permissions",
+    icon: ShieldCheck,
+    color: "text-red-600 dark:text-red-400",
+  },
+  "rbac:scopes": {
+    label: "Data Scopes",
+    icon: Database,
+    color: "text-red-600 dark:text-red-400",
+  },
+  "rbac:acl": {
+    label: "Access Control Lists",
+    icon: Lock,
+    color: "text-red-600 dark:text-red-400",
+  },
+  "vehicle-models": {
+    label: "Vehicle Models",
+    icon: Car,
+    color: "text-cyan-600 dark:text-cyan-400",
+  },
 };
 
-// Action display mappings - Based on database schema
+// Action display mappings - Based on the backend permission catalog
 export const actionDisplayMap: Record<
   string,
   {
@@ -230,6 +312,86 @@ export const actionDisplayMap: Record<
     icon: Download,
     variant: "default",
   },
+  create: {
+    label: "Create",
+    icon: Plus,
+    variant: "success",
+  },
+  update: {
+    label: "Update",
+    icon: Edit,
+    variant: "warning",
+  },
+  lookup: {
+    label: "Look Up",
+    icon: Search,
+    variant: "default",
+  },
+  statistics: {
+    label: "Statistics",
+    icon: BarChart3,
+    variant: "default",
+  },
+  grant: {
+    label: "Grant",
+    icon: UserCheck,
+    variant: "success",
+  },
+  purge: {
+    label: "Delete Permanently",
+    icon: Trash2,
+    variant: "destructive",
+  },
+  finance: {
+    label: "Finance",
+    icon: DollarSign,
+    variant: "default",
+  },
+  inspector: {
+    label: "Inspector",
+    icon: FileCheck,
+    variant: "default",
+  },
+  sales: {
+    label: "Sales",
+    icon: ShoppingCart,
+    variant: "default",
+  },
+  "store-manager": {
+    label: "Store Manager",
+    icon: Warehouse,
+    variant: "default",
+  },
+  upload: {
+    label: "Upload",
+    icon: Upload,
+    variant: "success",
+  },
+  archive: {
+    label: "Archive",
+    icon: Archive,
+    variant: "warning",
+  },
+  totals: {
+    label: "Totals",
+    icon: BarChart3,
+    variant: "default",
+  },
+  value: {
+    label: "Value",
+    icon: DollarSign,
+    variant: "default",
+  },
+  deposit: {
+    label: "Deposit",
+    icon: DollarSign,
+    variant: "default",
+  },
+  admin: {
+    label: "Admin",
+    icon: Shield,
+    variant: "destructive",
+  },
 };
 
 // Helper function to get role display info
@@ -251,7 +413,7 @@ export function getRoleDisplay(roleName: string) {
 export function getResourceDisplay(resource: string) {
   return (
     resourceDisplayMap[resource.toLowerCase()] || {
-      label: resource.charAt(0).toUpperCase() + resource.slice(1),
+      label: formatResourceName(resource),
       icon: Database,
       color: "text-gray-600 dark:text-gray-400",
     }
@@ -262,7 +424,7 @@ export function getResourceDisplay(resource: string) {
 export function getActionDisplay(action: string) {
   return (
     actionDisplayMap[action.toLowerCase()] || {
-      label: action.charAt(0).toUpperCase() + action.slice(1),
+      label: formatResourceName(action),
       icon: Wrench,
       variant: "default" as const,
     }

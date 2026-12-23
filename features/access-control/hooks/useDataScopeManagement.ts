@@ -5,6 +5,7 @@
  * Handles data scope operations with React Query and error handling
  */
 
+import { toApiErrorResponse } from "@/lib/api";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -43,20 +44,9 @@ export function useDataScopeManagement() {
   const deleteMutation = useDeleteDataScope();
 
   // Error handler
-  const handleApiError = (error: any) => {
-    if (error?.response?.data) {
-      const errorData = error.response.data;
-      setApiError({
-        type: errorData.type || "about:blank",
-        title: errorData.title || "An Error Occurred",
-        status: errorData.status || 500,
-        detail: errorData.detail || "An unexpected error occurred",
-        instance: errorData.instance || "",
-        code: errorData.code || "UNKNOWN_ERROR",
-        timestamp: errorData.timestamp || new Date().toISOString(),
-      });
-      setErrorDialogOpen(true);
-    }
+  const handleApiError = (error: unknown) => {
+    setApiError(toApiErrorResponse(error, "Failed to update data scopes"));
+    setErrorDialogOpen(true);
   };
 
   // Handler functions

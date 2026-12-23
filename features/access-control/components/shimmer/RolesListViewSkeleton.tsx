@@ -31,7 +31,6 @@ export function RolesListViewSkeleton({
             {/* Right section */}
             <div className="flex shrink-0 items-center gap-2">
               <Skeleton className="hidden h-9 w-32 rounded sm:block" />
-              <Skeleton className="h-8 w-8 rounded" />
             </div>
           </div>
         </Card>

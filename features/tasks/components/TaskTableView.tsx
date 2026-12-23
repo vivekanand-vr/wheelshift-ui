@@ -15,31 +15,14 @@ import { Typography } from "@/components/ui/typography";
 import { ArrowUpDown } from "lucide-react";
 import type { Task } from "@/features/tasks/types";
 import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { TASK_PRIORITIES } from "../constants";
+import { TaskPriorityBadge, TaskStatusBadge } from "./TaskBadges";
 
 interface TaskTableViewProps {
   tasks: Task[];
   onTaskClick: (task: Task) => void;
 }
-
-const priorityColors = {
-  LOW: "bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300",
-  MEDIUM: "bg-blue-200 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
-  HIGH: "bg-orange-200 text-orange-700 dark:bg-orange-900 dark:text-orange-300",
-  URGENT: "bg-red-200 text-red-700 dark:bg-red-900 dark:text-red-300",
-};
-
-const statusColors = {
-  TODO: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
-  IN_PROGRESS: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
-  IN_REVIEW:
-    "bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300",
-  COMPLETED:
-    "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-  CANCELLED: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-};
 
 export function TaskTableView({ tasks, onTaskClick }: TaskTableViewProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -83,19 +66,13 @@ export function TaskTableView({ tasks, onTaskClick }: TaskTableViewProps) {
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) => (
-          <Badge
-            className={cn(
-              "shrink-0 rounded-sm text-[10px]",
-              statusColors[row.original.status]
-            )}
-          >
-            {row.original.status.replace("_", " ")}
-          </Badge>
-        ),
+        cell: ({ row }) => <TaskStatusBadge status={row.original.status} />,
       },
       {
         accessorKey: "priority",
+        sortingFn: (a, b) =>
+          TASK_PRIORITIES.indexOf(a.original.priority) -
+          TASK_PRIORITIES.indexOf(b.original.priority),
         header: ({ column }) => (
           <Button
             variant="ghost"
@@ -107,14 +84,7 @@ export function TaskTableView({ tasks, onTaskClick }: TaskTableViewProps) {
           </Button>
         ),
         cell: ({ row }) => (
-          <Badge
-            className={cn(
-              "shrink-0 rounded-sm text-[10px]",
-              priorityColors[row.original.priority]
-            )}
-          >
-            {row.original.priority}
-          </Badge>
+          <TaskPriorityBadge priority={row.original.priority} />
         ),
       },
       {

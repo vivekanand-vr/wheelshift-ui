@@ -103,8 +103,7 @@ export function CreateACLDialog({
           <DialogHeader>
             <DialogTitle>Create ACL Entry</DialogTitle>
             <DialogDescription>
-              Grant specific access to a resource for an employee, role, or
-              department
+              Grant specific access to a resource for an employee or role
             </DialogDescription>
           </DialogHeader>
 

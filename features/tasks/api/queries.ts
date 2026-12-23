@@ -13,7 +13,7 @@ export const taskKeys = {
 
 export const employeeKeys = {
   all: ["employees"] as const,
-  lists: () => [...employeeKeys.all, "list"] as const,
+  lists: () => [...employeeKeys.all, "lookup"] as const,
   list: (params?: { page?: number; pageSize?: number; search?: string }) =>
     [...employeeKeys.lists(), params] as const,
   details: () => [...employeeKeys.all, "detail"] as const,
@@ -38,14 +38,18 @@ export function useTaskQuery(id: string) {
 }
 
 // Employee Queries
-export function useEmployeesQuery(params?: {
-  page?: number;
-  pageSize?: number;
-  search?: string;
-}) {
+export function useEmployeesQuery(
+  params?: {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+  },
+  enabled = true
+) {
   return useQuery({
     queryKey: employeeKeys.list(params),
-    queryFn: () => employeesApi.getEmployees(params),
+    queryFn: () => employeesApi.lookupEmployees(params),
+    enabled,
     staleTime: 60000, // 1 minute
   });
 }
