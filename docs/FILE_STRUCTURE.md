@@ -12,9 +12,10 @@ wheelshift-ui/
 │   │   ├── 📂 access-control/     # Roles, permissions, employee access, ACLs
 │   │   ├── 📂 tasks/              # Tasks management page
 │   │   ├── 📂 cars/, motorcycles/ # List, new, [id], [id]/edit
+│   │   ├── 📂 inspections/        # History, queue, new, [id], [id]/edit
 │   │   ├── 📂 locations/          # List and [id]
 │   │   ├── 📂 vehicle-models/     # Models of both kinds
-│   │   └── …                      # Placeholders: inspections, leads, clients, reservations, sales,
+│   │   └── …                      # Placeholders: leads, clients, reservations, sales,
 │   │                              # transactions, calendar, employees, audit-log,
 │   │                              # settings/templates, notifications, profile
 │   │
@@ -41,6 +42,7 @@ wheelshift-ui/
 │   │
 │   ├── 📂 access-control/          # Roles, permissions, data scopes, ACLs
 │   ├── 📂 dashboard/               # Five live dashboards and their widgets
+│   ├── 📂 inspections/             # Car and motorcycle inspections
 │   ├── 📂 locations/               # Storage locations and their capacity
 │   ├── 📂 notifications/           # Unread count
 │   ├── 📂 vehicle-models/          # Makes, models and variants, ModelPicker

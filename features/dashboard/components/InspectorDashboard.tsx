@@ -4,8 +4,8 @@ import {
   ClipboardList,
   Wrench,
 } from "lucide-react";
-import { TONES } from "@/lib/constants";
-import { Badge } from "@/components/ui/badge";
+import { ResultBadge } from "@/features/inspections/components/ResultBadge";
+import { inspectionPath } from "@/lib/constants/vehicles";
 import {
   formatDate,
   formatMoney,
@@ -13,7 +13,7 @@ import {
   formatPercent,
 } from "@/lib/format";
 import type { InspectorDashboardData } from "../types";
-import { plural, vehicleHref, vehicleName } from "../utils";
+import { plural, vehicleName } from "../utils";
 import {
   KpiCard,
   KpiGrid,
@@ -22,17 +22,6 @@ import {
   WidgetGrid,
   WidgetList,
 } from "./widgets";
-
-function ResultBadge({ passed }: { passed: boolean | undefined }) {
-  if (passed === undefined) {
-    return <Badge className={TONES.neutral.badge}>No result</Badge>;
-  }
-  return passed ? (
-    <Badge className={TONES.success.badge}>Passed</Badge>
-  ) : (
-    <Badge className={TONES.danger.badge}>Failed</Badge>
-  );
-}
 
 export function InspectorDashboard({ data }: { data: InspectorDashboardData }) {
   const {
@@ -50,7 +39,7 @@ export function InspectorDashboard({ data }: { data: InspectorDashboardData }) {
           value={formatNumber(queue?.pendingInspections)}
           icon={ClipboardList}
           detail={`${formatNumber(queue?.overdue)} overdue`}
-          href="/inspections"
+          href="/inspections/queue"
         />
         <KpiCard
           label="Completed this month"
@@ -127,7 +116,9 @@ export function InspectorDashboard({ data }: { data: InspectorDashboardData }) {
               title: vehicleName(inspection),
               detail: formatDate(inspection.inspectionDate),
               aside: <ResultBadge passed={inspection.inspectionPass} />,
-              href: vehicleHref(inspection),
+              href: inspection.inspectionId
+                ? inspectionPath("car", inspection.inspectionId)
+                : undefined,
             }))}
           />
         </Widget>

@@ -26,6 +26,8 @@ interface FileUploadProps {
   /** The first photo is the main one; the others can take its place */
   firstIsMain?: boolean;
   disabled?: boolean;
+  /** Lets the form wait: saving during an upload would lose the file */
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
 const KIND_TYPES = {
@@ -74,6 +76,7 @@ export function FileUpload({
   multiple = false,
   firstIsMain = false,
   disabled = false,
+  onUploadingChange,
 }: FileUploadProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -93,6 +96,7 @@ export function FileUpload({
     const problems: string[] = [];
     const uploaded: UploadedFile[] = [];
     setUploading(true);
+    onUploadingChange?.(true);
 
     for (const file of files) {
       const problem = types && checkFile(file, types);
@@ -113,6 +117,7 @@ export function FileUpload({
     if (uploaded.length > 0) {
       onChange(multiple ? [...value, ...uploaded] : uploaded.slice(-1));
     }
+    onUploadingChange?.(false);
   };
 
   return (

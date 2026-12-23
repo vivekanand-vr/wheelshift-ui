@@ -92,8 +92,8 @@ function TypedFilter({
         onChange={(event) => setText(event.target.value)}
         className={cn(type === "search" && "pl-9")}
       />
-      {type !== "search" && text && (
-        // The placeholder is gone once there is a value
+      {(type === "date" || (type === "number" && text)) && (
+        // Dates have no placeholder, and a number hides it
         <span
           aria-hidden
           className="bg-background text-muted-foreground absolute -top-2 left-2 px-1 text-xs"

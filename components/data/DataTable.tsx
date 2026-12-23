@@ -41,7 +41,12 @@ interface DataTableProps<T> {
   /** Plural name of the rows, for example "cars" */
   noun: string;
   /** Shown when there is nothing at all, for example a create button */
-  empty?: { icon?: ReactNode; description?: string; action?: ReactNode };
+  empty?: {
+    icon?: ReactNode;
+    title?: string;
+    description?: string;
+    action?: ReactNode;
+  };
   onRowClick?: (row: T) => void;
 }
 
@@ -96,7 +101,7 @@ export function DataTable<T>({
     ) : (
       <EmptyState
         icon={empty?.icon}
-        title={`No ${noun} yet`}
+        title={empty?.title ?? `No ${noun} yet`}
         description={empty?.description}
         action={empty?.action}
       />

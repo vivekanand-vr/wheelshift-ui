@@ -47,6 +47,7 @@ This is a modern web application built with Next.js 16, React 19, and TypeScript
 - [Tasks Guide](./docs/features/tasks/README.md) - Task management documentation
 - [Permissions](./docs/features/permissions/README.md) - What each user sees and may do
 - [Inventory](./docs/features/vehicles/README.md) - Vehicles, locations, models and field lists
+- [Inspections](./docs/features/inspections/README.md) - Queue, history and the inspection forms
 
 **General Documentation**
 

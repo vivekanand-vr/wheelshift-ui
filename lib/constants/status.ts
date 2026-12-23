@@ -48,6 +48,11 @@ const STATUS_TONES: Record<string, Tone> = {
   CANCELLED: "danger",
   REVIEW: "warning",
   DONE: "success",
+  // Ratings of an inspection
+  EXCELLENT: "success",
+  GOOD: "success",
+  FAIR: "warning",
+  POOR: "danger",
   // Priorities and severities
   MEDIUM: "warning",
   HIGH: "danger",

@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import {
   set,
   type FieldErrors,
@@ -41,12 +42,21 @@ export interface FieldDef {
   options?: readonly string[];
   unit?: string;
   uppercase?: boolean;
+  /** Large buttons instead of a drop-down, for a few short answers */
+  buttons?: boolean;
+  /** What yes and no are called, for example Pass and Fail */
+  answers?: readonly [yes: string, no: string];
+  /** A date that has already come */
+  notFuture?: boolean;
   /** Text that the API cannot empty again, for example because it is unique */
   permanent?: boolean;
 }
 
 /** Inputs hold text; an empty string means "no value". */
 export type FieldTexts = Record<string, string>;
+
+/** Today as the API writes dates, in the time zone of the user */
+export const today = () => format(new Date(), "yyyy-MM-dd");
 
 const isNumeric = ({ type }: FieldDef) =>
   ["integer", "year", "decimal", "money"].includes(type);
@@ -80,6 +90,8 @@ export function checkField(
       return `${label} can be changed but not removed`;
     return undefined;
   }
+  if (field.notFuture && value > today())
+    return `${label} cannot be in the future`;
   if (field.length && value.length !== field.length)
     return `${label} must have exactly ${field.length} characters`;
   if (field.maxLength && value.length > field.maxLength)
@@ -155,7 +167,7 @@ export function formatField(field: FieldDef, value: unknown): string {
     case "date":
       return formatDate(value as string);
     case "boolean":
-      return value ? "Yes" : "No";
+      return (field.answers ?? ["Yes", "No"])[value ? 0 : 1];
     case "choice":
       return enumLabel(String(value));
     default:

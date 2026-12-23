@@ -28,5 +28,5 @@ A `FieldDef` list (`lib/fields.ts`) describes the simple fields of a record. It 
 - **Clearing a value.** The API ignores empty values on update. Text can be emptied, but numbers, dates, choices and the number plate cannot, so the form says so instead of silently keeping the old value.
 - **Only changes are sent** when a vehicle is edited. Locations and models are always sent in full, because the API checks the whole record.
 - **Moving** is the only way to change the location of a saved vehicle, so every change is in its history.
-- **Buttons** on the detail page follow `allowedActions`. Reserving, new leads and inspections join them in later stages.
+- **Buttons** on the detail page follow `allowedActions`. Reserving and new leads join them in later stages.
 - **Similar vehicles** show only while the AI service is available.

@@ -32,7 +32,7 @@ function AlertStrip({ alerts }: { alerts: AdminDashboardData["alerts"] }) {
       count: alerts?.inspectionsDue,
       text: plural(alerts?.inspectionsDue, "vehicle"),
       suffix: "due for inspection",
-      href: "/inspections",
+      href: "/inspections/queue",
     },
     {
       count: alerts?.locationCapacityWarnings,

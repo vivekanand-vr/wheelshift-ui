@@ -8,13 +8,15 @@ import {
   ConfirmationDialog,
   Container,
   ErrorState,
+  MaybeLink,
   StatusBadge,
 } from "@/components/common";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MaybeLink } from "@/components/common";
+import { InspectionsTab } from "@/features/inspections/components/InspectionsTab";
 import {
+  newInspectionPath,
   VEHICLE_KINDS,
   vehiclePath,
   type VehicleKind,
@@ -194,6 +196,8 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
               allowedActions={vehicle.allowedActions}
               disabled={setStatus.isPending}
               handlers={{
+                CREATE_INSPECTION: () =>
+                  router.push(newInspectionPath(kind, id)),
                 EDIT: () => router.push(`${vehiclePath(kind, id)}/edit`),
                 MOVE: () => setDialog("move"),
                 DELETE: () => setDialog("delete"),
@@ -229,25 +233,35 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
       </div>
 
       <Tabs defaultValue="overview" className="gap-4">
-        <TabsList>
-          <TabsTrigger value="overview" className="px-4">
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="movements" className="px-4">
-            Movements
-          </TabsTrigger>
-          <TabsTrigger value="documents" className="px-4">
-            Documents
-            {vehicle.documents.length > 0 && ` (${vehicle.documents.length})`}
-          </TabsTrigger>
-          {similar.length > 0 && (
-            <TabsTrigger value="similar" className="px-4">
-              Similar
+        <div className="overflow-x-auto">
+          <TabsList>
+            <TabsTrigger value="overview" className="px-4">
+              Overview
             </TabsTrigger>
-          )}
-        </TabsList>
+            {can("inspections:read") && (
+              <TabsTrigger value="inspections" className="px-4">
+                Inspections
+              </TabsTrigger>
+            )}
+            <TabsTrigger value="movements" className="px-4">
+              Movements
+            </TabsTrigger>
+            <TabsTrigger value="documents" className="px-4">
+              Documents
+              {vehicle.documents.length > 0 && ` (${vehicle.documents.length})`}
+            </TabsTrigger>
+            {similar.length > 0 && (
+              <TabsTrigger value="similar" className="px-4">
+                Similar
+              </TabsTrigger>
+            )}
+          </TabsList>
+        </div>
         <TabsContent value="overview">
           <OverviewTab vehicle={vehicle} />
+        </TabsContent>
+        <TabsContent value="inspections">
+          <InspectionsTab vehicle={vehicle} />
         </TabsContent>
         <TabsContent value="movements">
           <MovementsTab vehicle={vehicle} />

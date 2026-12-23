@@ -41,7 +41,7 @@ export const useVehicles = (kind: VehicleKind, query: object) =>
     placeholderData: keepPreviousData,
   });
 
-export const useVehicle = (kind: VehicleKind, id: number) =>
+export const useVehicle = (kind: VehicleKind, id: number, enabled = true) =>
   useQuery({
     queryKey: vehicleKeys.detail(kind, id),
     queryFn: async () =>
@@ -49,6 +49,7 @@ export const useVehicle = (kind: VehicleKind, id: number) =>
         kind,
         await get<Car | Motorcycle>(`${VEHICLE_KINDS[kind].path}/${id}`)
       ),
+    enabled,
   });
 
 export const useMovements = (kind: VehicleKind, id: number) =>

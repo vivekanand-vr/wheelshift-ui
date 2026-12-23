@@ -4,7 +4,7 @@ Web app only; the mobile app is a separate product. Screen IDs (V1, L2, …) ref
 
 ## 1. Where we are
 
-Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after Stage 2.
+Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after Stage 3.
 
 | UI area        | State     | Notes                                                                                                                                                      |
 | -------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,6 +14,7 @@ Checked on 23 December 2026 in a browser against the running backend, with all s
 | Dashboards     | Works     | All five show live data; admins can switch between them                                                                                                    |
 | Menu           | Works     | Follows the permissions of the user                                                                                                                        |
 | Inventory      | Works     | Cars, motorcycles, locations and vehicle models                                                                                                            |
+| Inspections    | Works     | Cars to inspect, history, form, detail, and the tab on the vehicle page                                                                                    |
 | Placeholders   | Not built | Every other page in the menu, plus Notifications and Profile                                                                                               |
 
 ### Backend bugs fixed in Stage 0
@@ -66,7 +67,7 @@ Each stage ends with something usable. Build them in order; later screens reuse 
 
 ### Stage 3: Inspections
 
-- [ ] To inspect, history, form, detail (I1–I4), and the tab on the vehicle page
+- [x] To inspect, history, form, detail (I1–I4), and the tab on the vehicle page
 
 **Done when:** an inspector files an inspection with photos and it appears on the vehicle.
 

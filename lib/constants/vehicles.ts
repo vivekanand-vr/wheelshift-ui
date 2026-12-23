@@ -63,5 +63,14 @@ export const MOTORCYCLE_TYPES = [
   "MOPED",
 ] as const;
 
+/** Ratings of a motorcycle inspection, from best to worst */
+export const RATINGS = ["EXCELLENT", "GOOD", "FAIR", "POOR"] as const;
+
 export const vehiclePath = (kind: VehicleKind, id: number) =>
   `${VEHICLE_KINDS[kind].path}/${id}`;
+
+export const inspectionPath = (kind: VehicleKind, id: number) =>
+  `/inspections${vehiclePath(kind, id)}`;
+
+export const newInspectionPath = (kind: VehicleKind, id: number) =>
+  `/inspections/new?${kind}=${id}`;

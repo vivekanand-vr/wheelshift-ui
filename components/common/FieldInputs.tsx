@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, type Ref } from "react";
 import { useFormContext } from "react-hook-form";
 import {
   FormControl,
@@ -17,15 +18,76 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { FieldDef, FieldTexts } from "@/lib/fields";
+import { today, type FieldDef, type FieldTexts } from "@/lib/fields";
 import { enumLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const NOT_SET = "__not_set__";
-const BOOLEAN_OPTIONS = [
-  { value: "true", label: "Yes" },
-  { value: "false", label: "No" },
-];
+const optionsOf = ({ type, options = [], answers }: FieldDef) =>
+  type === "boolean"
+    ? [
+        { value: "true", label: answers?.[0] ?? "Yes" },
+        { value: "false", label: answers?.[1] ?? "No" },
+      ]
+    : options.map((value) => ({ value, label: enumLabel(value) }));
+
+interface ChoiceButtonsProps {
+  field: FieldDef;
+  value: string;
+  onChange: (value: string) => void;
+  /** Whether a second click takes the answer back */
+  clearable: boolean;
+  inputRef: Ref<HTMLInputElement>;
+}
+
+/** One tap per answer, with targets large enough for a phone in the yard. */
+function ChoiceButtons({
+  field,
+  value,
+  onChange,
+  clearable,
+  inputRef,
+  ...aria
+}: ChoiceButtonsProps) {
+  const name = useId();
+  const options = optionsOf(field);
+  return (
+    <div
+      {...aria}
+      role="radiogroup"
+      aria-label={field.label}
+      className="@container"
+    >
+      <div
+        className={cn(
+          "grid grid-cols-2 gap-2",
+          options.length > 2 && "@xs:grid-cols-4"
+        )}
+      >
+        {options.map((option, index) => (
+          <label
+            key={option.value}
+            className="hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-ring/50 dark:bg-input/30 relative flex min-h-11 cursor-pointer items-center justify-center rounded-md border px-1 text-sm font-medium shadow-xs transition-colors has-focus-visible:ring-[3px]"
+          >
+            <input
+              ref={index === 0 ? inputRef : undefined}
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              onClick={() => {
+                if (clearable && value === option.value) onChange("");
+              }}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /** The inputs of a field list. The form must keep them under `values`. */
 export function FieldInputs({
@@ -65,7 +127,17 @@ export function FieldInputs({
                   </span>
                 )}
               </FormLabel>
-              {field.type === "boolean" || field.type === "choice" ? (
+              {field.buttons ? (
+                <FormControl>
+                  <ChoiceButtons
+                    field={field}
+                    value={value}
+                    onChange={onChange}
+                    clearable={!initial?.[field.name]}
+                    inputRef={input.ref}
+                  />
+                </FormControl>
+              ) : field.type === "boolean" || field.type === "choice" ? (
                 <Select
                   value={value || NOT_SET}
                   onValueChange={(next) =>
@@ -88,17 +160,11 @@ export function FieldInputs({
                         {field.required ? "Select…" : "Not set"}
                       </SelectItem>
                     )}
-                    {field.type === "boolean"
-                      ? BOOLEAN_OPTIONS.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))
-                      : field.options?.map((option) => (
-                          <SelectItem key={option} value={option}>
-                            {enumLabel(option)}
-                          </SelectItem>
-                        ))}
+                    {optionsOf(field).map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               ) : (
@@ -122,6 +188,7 @@ export function FieldInputs({
                             : undefined
                       }
                       maxLength={field.length}
+                      max={field.notFuture ? today() : undefined}
                       autoComplete="off"
                       className={cn(field.uppercase && "font-mono")}
                       value={value}

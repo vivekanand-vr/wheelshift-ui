@@ -6,8 +6,10 @@ import type { Car, Motorcycle, Vehicle } from "./types";
 const joinName = (...parts: (string | number | undefined)[]) =>
   parts.filter(Boolean).join(" ");
 
-const toFiles = (ids: string[] = [], urls: string[] = []): UploadedFile[] =>
-  ids.map((fileId, index) => ({ fileId, url: urls[index] }));
+export const toFiles = (
+  ids: string[] = [],
+  urls: string[] = []
+): UploadedFile[] => ids.map((fileId, index) => ({ fileId, url: urls[index] }));
 
 const photosOf = (data: Car | Motorcycle): UploadedFile[] => {
   const gallery = toFiles(data.galleryImageIds, data.galleryImageUrls);

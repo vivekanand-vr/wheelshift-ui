@@ -404,7 +404,7 @@ function VehicleFormBody({
           }}
         >
           {editing ? (
-            <div className="grid items-start gap-6 lg:grid-cols-[12rem_1fr]">
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[12rem_minmax(0,1fr)]">
               <nav
                 aria-label="Sections"
                 className="sticky top-6 hidden flex-col gap-1 lg:flex"

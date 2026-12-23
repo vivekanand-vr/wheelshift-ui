@@ -1,12 +1,8 @@
-import { ClipboardCheck } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { InspectionHistory } from "@/features/inspections";
+
+export const metadata: Metadata = { title: "Inspections" };
 
 export default function InspectionsPage() {
-  return (
-    <ModulePlaceholder
-      title="Inspections"
-      description="Vehicles to inspect and past inspections"
-      icon={ClipboardCheck}
-    />
-  );
+  return <InspectionHistory kind="car" />;
 }
