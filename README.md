@@ -32,7 +32,7 @@ This is a modern web application built with Next.js 16, React 19, and TypeScript
 
 **Feature Modules**
 
-- **Access Control** - Comprehensive RBAC management interface for roles, permissions, employees, and ACLs
+- **Administration** - Employees and their access, sharing of records, audit log, notification templates
 - **Authentication** - Login system with form validation and session management
 - **Dashboard** - Overview page with stats and widgets
 - **Tasks** - Board and list, with live notifications for whoever is assigned
@@ -43,7 +43,7 @@ This is a modern web application built with Next.js 16, React 19, and TypeScript
 
 **Feature Documentation**
 
-- [Access Control Guide](./docs/features/access-control/README.md) - Complete guide to RBAC management
+- [Administration](./docs/features/access-control/README.md) - Employees, access, audit log and templates
 - [Authentication Guide](./docs/features/auth/README.md) - Authentication system documentation
 - [Dashboard Guide](./docs/features/dashboard/README.md) - Dashboard feature documentation
 - [Tasks Guide](./docs/features/tasks/README.md) - The board, the list and who may move what
@@ -59,6 +59,7 @@ This is a modern web application built with Next.js 16, React 19, and TypeScript
 **General Documentation**
 
 - [File Structure](./docs/FILE_STRUCTURE.md) - Project organization and file locations
+- [End-to-end tests](./docs/E2E_TESTS.md) - The journey of each role, in a real browser
 - [Features Overview](./docs/features/README.md) - Overview of all feature modules
 - [Error Handling](./docs/error/README.md) - Error handling patterns and components
 

@@ -18,8 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WheelShift UI - Next.js Starter",
-  description: "A comprehensive Next.js starter with all modern tools",
+  title: { default: "WheelShift Pro", template: "%s | WheelShift Pro" },
+  description: "Vehicles, clients, sales and finance of a dealership",
 };
 
 export default function RootLayout({

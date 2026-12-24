@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ShareAccess } from "@/features/access-control/components/ShareAccess";
 import { ClientCard } from "@/features/clients/components/ClientCard";
 import { WidgetList } from "@/features/dashboard/components/widgets/Widget";
 import { VehicleCard } from "@/features/vehicles/components/VehicleCard";
@@ -98,13 +99,13 @@ export function SaleDetail({ id }: { id: number }) {
               Sold to {sale.clientName} on {formatDate(sale.saleDate)}
             </p>
           </div>
-          {/* The API sends no allowed actions for sales */}
           <div className="flex flex-wrap items-center gap-2">
-            {can("sales:update") && (
+            {sale.allowedActions?.includes("EDIT") && (
               <Button variant="outline" onClick={() => setDialog("edit")}>
                 Edit
               </Button>
             )}
+            <ShareAccess type="SALE" id={id} />
             {can("sales:delete") && (
               <Button variant="destructive" onClick={() => setDialog("delete")}>
                 Delete

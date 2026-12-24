@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from "@/lib/redux/store";
 import type { RootState } from "@/lib/redux/store";
 import { checkAuthAsync, clearError, setUser } from "../store";
 import { getApiErrorMessage } from "@/lib/api";
+import { pageAfterLogin } from "@/lib/returnTo";
 import type { LoginCredentials } from "../types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -46,8 +47,7 @@ export const useAuth = () => {
       // Show success message
       toast.success("Login successful!");
 
-      // Navigate to dashboard
-      router.push("/dashboard");
+      router.push(pageAfterLogin(window.location.search));
     },
     onError: (error: Error) => {
       const errorMessage = getApiErrorMessage(

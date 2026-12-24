@@ -47,23 +47,3 @@ export function getApiErrorInfo(error: unknown) {
     requestId: response?.headers?.["x-request-id"] as string | undefined,
   };
 }
-
-/** Normalises any failure to the shape ErrorDialog shows. */
-export function toApiErrorResponse(
-  error: unknown,
-  fallback: string
-): ApiErrorResponse {
-  const data = axios.isAxiosError<Partial<ApiErrorResponse>>(error)
-    ? error.response?.data
-    : undefined;
-
-  return {
-    type: data?.type || "about:blank",
-    title: data?.title || "Something went wrong",
-    status: data?.status || 0,
-    detail: getApiErrorMessage(error, fallback),
-    instance: data?.instance || "",
-    code: data?.code || "",
-    timestamp: data?.timestamp || new Date().toISOString(),
-  };
-}

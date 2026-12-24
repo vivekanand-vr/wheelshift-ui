@@ -2,8 +2,8 @@ import { AxiosError, type AxiosAdapter, type AxiosResponse } from "axios";
 import { toast } from "sonner";
 import {
   api,
+  getApiErrorInfo,
   getApiErrorMessage,
-  toApiErrorResponse,
   toastApiError,
   unwrap,
 } from "@/lib/api";
@@ -49,8 +49,8 @@ describe("API helpers", () => {
       code: "CAR_RESERVED",
     });
     expect(getApiErrorMessage(error, "Failed")).toBe("Car is reserved");
-    expect(toApiErrorResponse(error, "Failed")).toMatchObject({
-      detail: "Car is reserved",
+    expect(getApiErrorInfo(error)).toMatchObject({
+      status: 409,
       code: "CAR_RESERVED",
     });
   });

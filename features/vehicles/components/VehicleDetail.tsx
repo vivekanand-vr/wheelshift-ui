@@ -15,6 +15,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ShareAccess } from "@/features/access-control/components/ShareAccess";
 import { LeadFormDialog } from "@/features/leads/components/LeadFormDialog";
 import { useHoldingReservation } from "@/features/reservations/api";
 import { ReservationFormDialog } from "@/features/reservations/components/ReservationFormDialog";
@@ -216,7 +217,10 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
                 DELETE: () => setDialog("delete"),
               }}
               onChangeStatus={(status) => setStatus.mutate(status)}
-            />
+            >
+              {/* The API cannot share motorcycles */}
+              {kind === "car" && <ShareAccess type="CAR" id={id} />}
+            </ActionBar>
             {note && (
               <p className="text-muted-foreground text-sm">
                 {note}{" "}

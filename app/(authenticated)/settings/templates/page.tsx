@@ -1,12 +1,8 @@
-import { MailOpen } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { TemplatesFeature } from "@/features/templates";
 
-export default function NotificationTemplatesPage() {
-  return (
-    <ModulePlaceholder
-      title="Notification templates"
-      description="Texts of the notifications the system sends"
-      icon={MailOpen}
-    />
-  );
+export const metadata: Metadata = { title: "Notification templates" };
+
+export default function TemplatesPage() {
+  return <TemplatesFeature />;
 }

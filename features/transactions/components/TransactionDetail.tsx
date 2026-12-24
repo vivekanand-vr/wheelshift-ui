@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ShareAccess } from "@/features/access-control/components/ShareAccess";
 import { VehicleCard } from "@/features/vehicles/components/VehicleCard";
 import { Facts } from "@/features/vehicles/components/VehicleTabs";
 import { toFiles } from "@/features/vehicles/utils";
@@ -71,24 +72,20 @@ export function TransactionDetail({ id }: { id: number }) {
               {formatDate(transaction.transactionDate)}
             </p>
           </div>
-          {/* The API sends no allowed actions, and would delete a locked row */}
-          {!locked && (
-            <div className="flex flex-wrap items-center gap-2">
-              {can("transactions:update") && (
-                <Button variant="outline" onClick={() => setDialog("edit")}>
-                  Edit
-                </Button>
-              )}
-              {can("transactions:delete") && (
-                <Button
-                  variant="destructive"
-                  onClick={() => setDialog("delete")}
-                >
-                  Delete
-                </Button>
-              )}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {transaction.allowedActions?.includes("EDIT") && (
+              <Button variant="outline" onClick={() => setDialog("edit")}>
+                Edit
+              </Button>
+            )}
+            <ShareAccess type="TRANSACTION" id={id} />
+            {/* The API would delete a locked row as well */}
+            {!locked && can("transactions:delete") && (
+              <Button variant="destructive" onClick={() => setDialog("delete")}>
+                Delete
+              </Button>
+            )}
+          </div>
         </div>
         {locked && (
           <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-2 text-sm">

@@ -128,7 +128,7 @@ export function FilterBar<F extends string>({
               value={value}
               onChange={set(filter.key)}
               className={cn(
-                filter.type === "search" ? "w-full sm:w-72" : "w-36",
+                filter.type === "search" ? "w-full sm:w-72" : "w-40",
                 filter.className
               )}
             />

@@ -107,6 +107,12 @@ export function quickPeriods(
   ];
 }
 
+/** "This month" for one of the periods above */
+export const nameOfPeriod = ({ startDate, endDate }: Period) =>
+  quickPeriods().find(
+    ({ period }) => period.startDate === startDate && period.endDate === endDate
+  )?.label;
+
 /** The API sums the last year when a date is missing, unlike its list. */
 export const summaryPeriod = ({ startDate, endDate }: Period) => ({
   startDate: startDate ?? "2000-01-01",

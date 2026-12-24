@@ -209,23 +209,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 </Card>;
 ```
 
-### Error & Info Modals
+### Errors
 
-**Use `ErrorDialog` for errors, warnings, and info:**
+- A list or page that did not load shows `ErrorState`. It says "No access" and "Not found" as well, and offers a retry for anything else.
+- A form passes the error to `applyServerErrors`, which puts it under its field.
+- Everything else calls `toastApiError`.
 
-```tsx
-import { ErrorDialog } from "@/components/common/ErrorDialog";
-
-<ErrorDialog
-  open={showError}
-  onClose={() => setShowError(false)}
-  type="error" // or "warning" | "info"
-  title="Operation Failed"
-  detail="Could not complete the operation"
-  code="ERROR_CODE"
-  timestamp={new Date().toISOString()}
-/>;
-```
+See [Error handling](../error/README.md).
 
 ### Empty States
 

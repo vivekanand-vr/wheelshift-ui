@@ -1,5 +1,6 @@
 import axios from "axios";
 import { toast } from "sonner";
+import { loginPath } from "../returnTo";
 import { getApiErrorMessage, markErrorNotified } from "./errors";
 
 /** Every request on the page fails when a session ends; one message is enough. */
@@ -102,7 +103,7 @@ api.interceptors.response.use(
 
           // Redirect to login
           setTimeout(() => {
-            window.location.href = "/login";
+            window.location.href = loginPath();
           }, 500);
         }
 
@@ -122,7 +123,7 @@ api.interceptors.response.use(
         localStorage.removeItem("persist:root");
 
         setTimeout(() => {
-          window.location.href = "/login";
+          window.location.href = loginPath();
         }, 500);
       }
 

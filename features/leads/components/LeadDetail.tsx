@@ -17,6 +17,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ShareAccess } from "@/features/access-control/components/ShareAccess";
 import { ClientCard } from "@/features/clients/components/ClientCard";
 import { useHoldingReservation } from "@/features/reservations/api";
 import { ConvertLeadDialog } from "@/features/reservations/components/ReservationFormDialog";
@@ -215,7 +216,9 @@ export function LeadDetail({ id }: { id: number }) {
               DELETE: () => setDialog("delete"),
             }}
             onChangeStatus={changeStatus}
-          />
+          >
+            <ShareAccess type="INQUIRY" id={id} />
+          </ActionBar>
         </div>
         {note && <p className="text-muted-foreground mt-3 text-sm">{note}</p>}
         <BlockedConversion lead={lead} />

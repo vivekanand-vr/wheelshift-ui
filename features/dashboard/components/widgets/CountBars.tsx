@@ -18,19 +18,20 @@ export function CountBars({ counts, labels = "enum", empty }: CountBarsProps) {
   return (
     <dl className="space-y-3">
       {rows.map(([name, count]) => (
-        <div key={name}>
-          <div className="mb-1 flex justify-between gap-4 text-sm">
-            <dt className="truncate">
-              {labels === "enum" ? enumLabel(name) : name}
-            </dt>
-            <dd className="font-medium tabular-nums">{formatNumber(count)}</dd>
-          </div>
-          <div className="bg-muted h-2 rounded-full" aria-hidden>
+        <div
+          key={name}
+          className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm"
+        >
+          <dt className="truncate">
+            {labels === "enum" ? enumLabel(name) : name}
+          </dt>
+          <dd className="font-medium tabular-nums">{formatNumber(count)}</dd>
+          <dd className="bg-muted col-span-2 h-2 rounded-full" aria-hidden>
             <div
               className="bg-primary-600 dark:bg-primary-500 h-2 rounded-full"
               style={{ width: `${(count / max) * 100}%` }}
             />
-          </div>
+          </dd>
         </div>
       ))}
     </dl>

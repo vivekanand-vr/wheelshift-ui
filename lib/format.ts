@@ -74,6 +74,10 @@ const LABELS: Record<string, string> = {
   AMT: "AMT",
   CVT: "CVT",
   DCT: "DCT",
+  // What an employee may see
+  ASSIGNMENT: "Own records",
+  INCLUDE: "Only this",
+  EXCLUDE: "All except this",
 };
 
 /** Enum value → label: "STORE_MANAGER" → "Store manager" */

@@ -12,10 +12,11 @@ import { PAYMENT_METHODS } from "@/lib/constants";
 import { EMPTY, enumLabel, formatDate } from "@/lib/format";
 import { Can } from "@/lib/rbac";
 import { useTransactions, type Transaction } from "../api";
-import { quickPeriods, TRANSACTION_TYPES } from "../utils";
+import { TRANSACTION_TYPES } from "../utils";
 import { Amount } from "./Amount";
 import { TransactionFormDialog } from "./TransactionFormDialog";
-import { nameOfPeriod, TransactionSummary } from "./TransactionSummary";
+import { PeriodButtons } from "./PeriodButtons";
+import { TransactionSummary } from "./TransactionSummary";
 
 const COLUMNS: Column<Transaction>[] = [
   {
@@ -97,7 +98,6 @@ export function TransactionsFeature() {
   const query = useTransactions(params.query);
   const { startDate, endDate } = params.filters;
   const period = { startDate, endDate };
-  const chosen = nameOfPeriod(period);
 
   const addButton = (
     <Can permission="transactions:create">
@@ -115,24 +115,12 @@ export function TransactionsFeature() {
         description="Money in and out"
         actions={addButton}
       />
-      <div role="group" aria-label="Period" className="flex flex-wrap gap-2">
-        {quickPeriods().map(({ label, period }) => (
-          <Button
-            key={label}
-            size="sm"
-            variant={label === chosen ? "secondary" : "outline"}
-            aria-pressed={label === chosen}
-            onClick={() =>
-              params.setFilters({
-                startDate: period.startDate,
-                endDate: period.endDate,
-              })
-            }
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <PeriodButtons
+        value={period}
+        onChange={({ startDate, endDate }) =>
+          params.setFilters({ startDate, endDate })
+        }
+      />
       <TransactionSummary period={period} />
       <FilterBar
         params={params}

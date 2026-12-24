@@ -4,34 +4,40 @@ Web app only; the mobile app is a separate product. Screen IDs (V1, L2, …) ref
 
 ## 1. Where we are
 
-Checked on 24 December 2026 in a browser against the running backend, with all six demo users, after Stage 7.
+Checked on 24 December 2026 in a browser against the running backend, with all six demo users, after Stage 9.
 
-| UI area             | State     | Notes                                                                                                                                                      |
-| ------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Login, session      | Works     | All six demo users sign in and out                                                                                                                         |
-| Passwords, profile  | Works     | Forgot, reset and set password; name, phone, photo; change password; sign out everywhere; theme; phones                                                    |
-| Access control      | Works     | Roles and permissions are read-only, because the API no longer allows editing them. Employee roles, extra permissions, data scopes and ACLs can be changed |
-| Tasks               | Works     | Board and list. Only permitted moves are offered, by dragging or from the menu of a card                                                                   |
-| Calendar            | Works     | Month, week and day; on a phone a week strip. Filters by type and attendee                                                                                 |
-| Notifications       | Works     | Bell, inbox, live messages and settings per event and channel                                                                                              |
-| Dashboards          | Works     | All five show live data; admins can switch between them                                                                                                    |
-| Menu                | Works     | Follows the permissions of the user                                                                                                                        |
-| Inventory           | Works     | Cars, motorcycles, locations and vehicle models                                                                                                            |
-| Inspections         | Works     | Cars to inspect, history, form, detail, and the tab on the vehicle page                                                                                    |
-| Clients, leads      | Works     | Lists, forms, details, assign and respond. The AI score is hidden while the AI service is off                                                              |
-| Reservations, sales | Works     | Convert a lead, deposit, cancel, complete the sale, direct sale, edit and delete, for cars and motorcycles                                                 |
-| Transactions        | Works     | Totals by period, filters, receipts, add, edit and delete. Rows of a sale are locked                                                                       |
-| Placeholders        | Not built | Employees, audit log and notification templates                                                                                                            |
+| UI area              | State | Notes                                                                                                      |
+| -------------------- | ----- | ---------------------------------------------------------------------------------------------------------- |
+| Login, session       | Works | All six demo users sign in and out                                                                         |
+| Passwords, profile   | Works | Forgot, reset and set password; name, phone, photo; change password; sign out everywhere; theme; phones    |
+| Employees            | Works | Accounts, performance, roles, extra permissions and limits to locations or departments                     |
+| Roles, sharing       | Works | What each role may do, read-only. "Share access" on records opens one record to a person or a role         |
+| Audit log, templates | Works | Who changed what, with filters. The texts of notifications, with their versions                            |
+| Tasks                | Works | Board and list. Only permitted moves are offered, by dragging or from the menu of a card                   |
+| Calendar             | Works | Month, week and day; on a phone a week strip. Filters by type and attendee                                 |
+| Notifications        | Works | Bell, inbox, live messages and settings per event and channel                                              |
+| Dashboards           | Works | All five show live data; admins can switch between them                                                    |
+| Menu                 | Works | Follows the permissions of the user                                                                        |
+| Inventory            | Works | Cars, motorcycles, locations and vehicle models                                                            |
+| Inspections          | Works | Cars to inspect, history, form, detail, and the tab on the vehicle page                                    |
+| Clients, leads       | Works | Lists, forms, details, assign and respond. The AI score is hidden while the AI service is off              |
+| Reservations, sales  | Works | Convert a lead, deposit, cancel, complete the sale, direct sale, edit and delete, for cars and motorcycles |
+| Transactions         | Works | Totals by period, filters, receipts, add, edit and delete. Rows of a sale are locked                       |
 
 ### Backend bugs fixed
 
-| #   | Bug                                                                 | Fix                                                                                                   |
-| --- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| B1  | Login and change password returned 400 unless `rememberMe` was sent | The field is optional; missing means false                                                            |
-| B2  | Motorcycles could not be reserved                                   | Migration V48 makes `reservations.car_id` nullable                                                    |
-| B3  | A deleted car sale stayed, and the car could not be sold again      | The car lets go of the sale before the delete                                                         |
-| B4  | A car that was ever moved could not be deleted                      | Migration V49: its movement history is deleted with it, as for motorcycles                            |
-| B5  | Notifications never arrived live, and were cancelled in the end     | The job loads its event eagerly, because the senders read it outside a transaction (found in Stage 7) |
+| #   | Bug                                                                                                  | Fix                                                                                                               |
+| --- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| B1  | Login and change password returned 400 unless `rememberMe` was sent                                  | The field is optional; missing means false                                                                        |
+| B2  | Motorcycles could not be reserved                                                                    | Migration V48 makes `reservations.car_id` nullable                                                                |
+| B3  | A deleted car sale stayed, and the car could not be sold again                                       | The car lets go of the sale before the delete                                                                     |
+| B4  | A car that was ever moved could not be deleted                                                       | Migration V49: its movement history is deleted with it, as for motorcycles                                        |
+| B5  | Notifications never arrived live, and were cancelled in the end                                      | The job loads its event eagerly, because the senders read it outside a transaction (found in Stage 7)             |
+| B6  | The last sign-in of an employee was never saved                                                      | Saved at every sign-in (found in Stage 8)                                                                         |
+| B7  | A changed data limit was logged under its own number, so it was missing from the log of the employee | Logged under the number of the employee (found in Stage 8)                                                        |
+| B8  | A record shared for writing could be changed, but nothing told the UI so                             | `allowedActions` contains `EDIT` for such records, now also on clients, sales and transactions (found in Stage 8) |
+
+B1–B4 are on the backend branch `fix/frontend-blockers`, which was not merged into `master` on 24 December. Without it nobody can sign in.
 
 ### Postman result
 
@@ -109,16 +115,16 @@ Each stage ends with something usable. Build them in order; later screens reuse 
 
 ### Stage 8: Administration
 
-- [ ] Employees: detail with performance, roles, extra permissions, data access (E1, E2)
-- [ ] Permission matrix, read-only (P1), and "Share access" on records
-- [ ] Audit log and notification templates (G1, G2)
+- [x] Employees: detail with performance, roles, extra permissions, data access (E1, E2)
+- [x] Permission matrix, read-only (P1), and "Share access" on records
+- [x] Audit log and notification templates (G1, G2)
 
 **Done when:** an admin creates an employee, assigns a role and a location limit, and sees both in the audit log.
 
 ### Stage 9: Release
 
-- [ ] End-to-end tests for the main journey of each role
-- [ ] Accessibility, tablet layout, and empty, error and no-access states on every screen
+- [x] End-to-end tests for the main journey of each role (`npm run test:e2e`)
+- [x] Accessibility, tablet layout, and empty, error and no-access states on every screen
 
 ## 3. Done, for every module
 

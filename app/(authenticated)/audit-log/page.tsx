@@ -1,12 +1,8 @@
-import { ScrollText } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { AuditLogFeature } from "@/features/audit-log";
+
+export const metadata: Metadata = { title: "Audit log" };
 
 export default function AuditLogPage() {
-  return (
-    <ModulePlaceholder
-      title="Audit log"
-      description="Who changed what, and when"
-      icon={ScrollText}
-    />
-  );
+  return <AuditLogFeature />;
 }

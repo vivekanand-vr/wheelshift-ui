@@ -7,18 +7,19 @@ import {
   ConfirmationDialog,
   Container,
   ErrorState,
+  PersonAvatar,
   StatusBadge,
 } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ShareAccess } from "@/features/access-control/components/ShareAccess";
 import { LeadFormDialog } from "@/features/leads/components/LeadFormDialog";
 import { Facts } from "@/features/vehicles/components/VehicleTabs";
 import { EMPTY, formatDate, formatNumber } from "@/lib/format";
 import { useCan } from "@/lib/rbac";
 import { useClient, useDeleteClient, useSetClientStatus } from "../api";
-import { ClientAvatar } from "./ClientAvatar";
 import { ClientFormDialog } from "./ClientFormDialog";
 import {
   AppointmentsTab,
@@ -56,7 +57,6 @@ export function ClientDetail({ id }: { id: number }) {
   }
 
   const isActive = client.status === "ACTIVE";
-  const mayWrite = can("clients:write");
   const hasBought = !!client.totalPurchases;
 
   const tabs = [
@@ -93,7 +93,7 @@ export function ClientDetail({ id }: { id: number }) {
         <BackLink href="/clients" label="Clients" />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <ClientAvatar client={client} className="size-14" />
+            <PersonAvatar person={client} className="size-14" />
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">
                 {client.name}
@@ -108,22 +108,23 @@ export function ClientDetail({ id }: { id: number }) {
               <Button onClick={() => setDialog("lead")}>New lead</Button>
             )}
             <ContactButtons phone={client.phone} email={client.email} />
-            {mayWrite && (
-              <>
-                <Button variant="outline" onClick={() => setDialog("edit")}>
-                  Edit
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={setStatus.isPending}
-                  onClick={() =>
-                    setStatus.mutate(isActive ? "INACTIVE" : "ACTIVE")
-                  }
-                >
-                  {isActive ? "Set inactive" : "Set active"}
-                </Button>
-              </>
+            {client.allowedActions?.includes("EDIT") && (
+              <Button variant="outline" onClick={() => setDialog("edit")}>
+                Edit
+              </Button>
             )}
+            {can("clients:write") && (
+              <Button
+                variant="outline"
+                disabled={setStatus.isPending}
+                onClick={() =>
+                  setStatus.mutate(isActive ? "INACTIVE" : "ACTIVE")
+                }
+              >
+                {isActive ? "Set inactive" : "Set active"}
+              </Button>
+            )}
+            <ShareAccess type="CLIENT" id={id} />
             {/* The API would delete the sales of the client as well */}
             {can("clients:delete") && !hasBought && (
               <Button variant="destructive" onClick={() => setDialog("delete")}>

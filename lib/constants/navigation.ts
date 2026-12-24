@@ -8,16 +8,12 @@ import {
   ClipboardCheck,
   Contact,
   FileText,
-  FolderLock,
   Handshake,
   LayoutDashboard,
   MailOpen,
   MessageSquare,
-  ScanFace,
   ScrollText,
   ShieldUser,
-  SquareUser,
-  UserCheck,
   Users,
   Warehouse,
   type LucideIcon,
@@ -30,7 +26,6 @@ export interface NavigationItem {
   icon: LucideIcon;
   /** Needed to see the item and to open its page. None: every signed-in user. */
   permission?: PermissionCode;
-  children?: NavigationItem[];
 }
 
 export interface NavigationGroup {
@@ -144,36 +139,10 @@ export const navigationGroups: NavigationGroup[] = [
         permission: "employees:read",
       },
       {
-        title: "Access control",
+        title: "Roles and permissions",
         href: "/access-control",
         icon: ShieldUser,
         permission: "rbac:read",
-        children: [
-          {
-            title: "Roles",
-            href: "/access-control/roles",
-            icon: UserCheck,
-            permission: "rbac:read",
-          },
-          {
-            title: "Permissions",
-            href: "/access-control/permissions",
-            icon: ScanFace,
-            permission: "rbac:read",
-          },
-          {
-            title: "Employee access",
-            href: "/access-control/employees",
-            icon: SquareUser,
-            permission: "employees:read",
-          },
-          {
-            title: "ACLs",
-            href: "/access-control/acls",
-            icon: FolderLock,
-            permission: "rbac:read",
-          },
-        ],
       },
       {
         title: "Audit log",
@@ -199,12 +168,7 @@ export function getNavigation(held?: readonly string[]): NavigationGroup[] {
   return navigationGroups
     .map((group) => ({
       ...group,
-      items: group.items
-        .filter((item) => allowed(item, held))
-        .map((item) => ({
-          ...item,
-          children: item.children?.filter((child) => allowed(child, held)),
-        })),
+      items: group.items.filter((item) => allowed(item, held)),
     }))
     .filter((group) => group.items.length > 0);
 }
@@ -212,14 +176,22 @@ export function getNavigation(held?: readonly string[]): NavigationGroup[] {
 export const isWithin = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
-/** Whether the user may open a page. Every menu item on its path must allow it. */
+/** Whether the user may open a page: that of a menu item, or one below it */
 export function canOpen(
   pathname: string,
   held: readonly string[] | undefined
 ): boolean {
   return navigationGroups
     .flatMap((group) => group.items)
-    .flatMap((item) => [item, ...(item.children ?? [])])
     .filter((item) => isWithin(pathname, item.href))
     .every((item) => allowed(item, held));
 }
+
+/**
+ * Pages of records that can be shared with somebody whose role does not open
+ * them. Only the API knows the shares, so it decides.
+ */
+export const isShareable = (pathname: string) =>
+  /^\/(cars|clients|leads|reservations|sales|transactions)\/\d+(\/edit)?$/.test(
+    pathname
+  );

@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ShareAccess } from "@/features/access-control/components/ShareAccess";
 import { useClient } from "@/features/clients/api";
 import { ClientCard } from "@/features/clients/components/ClientCard";
 import { useSaleOf } from "@/features/sales/api";
@@ -164,7 +165,9 @@ export function ReservationDetail({ id }: { id: number }) {
               EDIT: () => setDialog("edit"),
               CANCEL: () => setDialog("cancel"),
             }}
-          />
+          >
+            <ShareAccess type="RESERVATION" id={id} />
+          </ActionBar>
           {mayReserveAgain && (
             <Button onClick={() => setDialog("again")}>Reserve again</Button>
           )}

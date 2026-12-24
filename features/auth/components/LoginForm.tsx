@@ -114,9 +114,9 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
                   <FormLabel className="text-sm font-semibold">
                     Email Address
                   </FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Mail className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+                  <div className="relative">
+                    <Mail className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+                    <FormControl>
                       <Input
                         type="email"
                         placeholder="name@example.com"
@@ -124,8 +124,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
                         className="h-12 border-2 pl-10 text-base transition-colors focus:border-blue-500"
                         {...field}
                       />
-                    </div>
-                  </FormControl>
+                    </FormControl>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -150,9 +150,9 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
                       Forgot password?
                     </Link>
                   </div>
-                  <FormControl>
-                    <div className="relative">
-                      <Lock className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+                  <div className="relative">
+                    <Lock className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+                    <FormControl>
                       <Input
                         type="password"
                         placeholder="Enter your password"
@@ -160,8 +160,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
                         className="h-12 border-2 pl-10 text-base transition-colors focus:border-blue-500"
                         {...field}
                       />
-                    </div>
-                  </FormControl>
+                    </FormControl>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}

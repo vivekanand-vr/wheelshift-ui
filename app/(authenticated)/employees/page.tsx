@@ -1,12 +1,8 @@
-import { Users } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { EmployeesFeature } from "@/features/employees";
+
+export const metadata: Metadata = { title: "Employees" };
 
 export default function EmployeesPage() {
-  return (
-    <ModulePlaceholder
-      title="Employees"
-      description="Employee records"
-      icon={Users}
-    />
-  );
+  return <EmployeesFeature />;
 }

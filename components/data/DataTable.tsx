@@ -48,6 +48,7 @@ interface DataTableProps<T> {
     action?: ReactNode;
   };
   onRowClick?: (row: T) => void;
+  rowClassName?: (row: T) => string | undefined;
 }
 
 const SKELETON_ROWS = 8;
@@ -67,6 +68,7 @@ export function DataTable<T>({
   noun,
   empty,
   onRowClick,
+  rowClassName,
 }: DataTableProps<T>) {
   const { data, error, isPending, isPlaceholderData, refetch } = query;
 
@@ -171,7 +173,8 @@ export function DataTable<T>({
                     className={cn(
                       "hover:bg-accent transition-colors",
                       onRowClick &&
-                        "focus-visible:bg-accent cursor-pointer outline-none"
+                        "focus-visible:bg-accent cursor-pointer outline-none",
+                      rowClassName?.(row)
                     )}
                     {...(onRowClick && {
                       tabIndex: 0,

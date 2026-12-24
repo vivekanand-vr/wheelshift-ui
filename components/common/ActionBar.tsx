@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +26,7 @@ const ACTION_LABELS = {
   ASSIGN: "Assign",
   MOVE: "Move",
   EDIT: "Edit",
+  RESET_PASSWORD: "Reset password",
   CANCEL: "Cancel",
   DELETE: "Delete",
 } as const;
@@ -41,6 +43,8 @@ interface ActionBarProps {
   /** Labels that differ for this record, for example "Cancel reservation" */
   labels?: Partial<Record<RecordAction, string>>;
   disabled?: boolean;
+  /** Further buttons, for example "Share access" */
+  children?: ReactNode;
 }
 
 /** The buttons of a detail page: exactly the actions the API allows. */
@@ -50,6 +54,7 @@ export function ActionBar({
   onChangeStatus,
   labels,
   disabled,
+  children,
 }: ActionBarProps) {
   const actions = (Object.keys(ACTION_LABELS) as RecordAction[]).filter(
     (action) => allowedActions.includes(action) && handlers[action]
@@ -100,6 +105,7 @@ export function ActionBar({
           </DropdownMenuContent>
         </DropdownMenu>
       )}
+      {children}
       {actions.filter((a) => DESTRUCTIVE.includes(a)).map(button)}
     </div>
   );

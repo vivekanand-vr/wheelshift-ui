@@ -24,7 +24,7 @@ export function PageHeader({
       )}
     >
       <div>
-        <Typography variant="h2" className="text-3xl tracking-tight">
+        <Typography variant="h2" as="h1" className="text-3xl tracking-tight">
           {title}
         </Typography>
         {description && (

@@ -5,15 +5,15 @@ import { useRouter } from "next/navigation";
 import { LoginFeature } from "@/features/auth";
 import { useAuth } from "@/features/auth";
 import Loader from "@/components/common/Loader";
+import { pageAfterLogin } from "@/lib/returnTo";
 
 export default function LoginPage() {
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    // If user is already authenticated, redirect to dashboard
     if (!isLoading && isAuthenticated) {
-      router.push("/dashboard");
+      router.push(pageAfterLogin(window.location.search));
     }
   }, [isAuthenticated, isLoading, router]);
 

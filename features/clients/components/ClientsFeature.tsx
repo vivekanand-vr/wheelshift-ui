@@ -3,14 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Users } from "lucide-react";
-import { Container, PageHeader, StatusBadge } from "@/components/common";
+import {
+  Container,
+  PageHeader,
+  PersonAvatar,
+  StatusBadge,
+} from "@/components/common";
 import { DataTable, FilterBar, type Column } from "@/components/data";
 import { Button } from "@/components/ui/button";
 import { useListParams } from "@/hooks/useListParams";
 import { EMPTY, formatDate, formatNumber } from "@/lib/format";
 import { Can } from "@/lib/rbac";
 import { useClients, type Client } from "../api";
-import { ClientAvatar } from "./ClientAvatar";
 import { ClientFormDialog } from "./ClientFormDialog";
 
 const COLUMNS: Column<Client>[] = [
@@ -20,7 +24,7 @@ const COLUMNS: Column<Client>[] = [
     sortField: "name",
     cell: (client) => (
       <div className="flex items-center gap-3">
-        <ClientAvatar client={client} />
+        <PersonAvatar person={client} />
         <span className="font-medium">{client.name}</span>
       </div>
     ),

@@ -9,14 +9,8 @@ import {
 import { PAYMENT_METHODS } from "@/lib/constants";
 import { enumLabel, formatMoney, formatNumber } from "@/lib/format";
 import { useTransactionSummary } from "../api";
-import { quickPeriods, TRANSACTION_TYPES, type Period } from "../utils";
+import { nameOfPeriod, TRANSACTION_TYPES, type Period } from "../utils";
 import { Amount } from "./Amount";
-
-const isSame = (a: Period, b: Period) =>
-  a.startDate === b.startDate && a.endDate === b.endDate;
-
-export const nameOfPeriod = (period: Period) =>
-  quickPeriods().find((quick) => isSame(quick.period, period))?.label;
 
 /** Totals of the chosen period, whatever type or method the list shows */
 export function TransactionSummary({ period }: { period: Period }) {

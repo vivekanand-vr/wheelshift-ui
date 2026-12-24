@@ -9,7 +9,9 @@ wheelshift-ui/
 │   ├── 📂 (authenticated)/         # ⭐ Protected routes group
 │   │   ├── layout.tsx             # Auth layout (Sidebar + Header)
 │   │   ├── 📂 dashboard/          # Live dashboard per role
-│   │   ├── 📂 access-control/     # Roles, permissions, employee access, ACLs
+│   │   ├── 📂 access-control/     # What each role may do
+│   │   ├── 📂 employees/          # List and [id]
+│   │   ├── 📂 audit-log/, settings/templates/
 │   │   ├── 📂 tasks/, calendar/   # Records open in a panel (?task=, ?event=)
 │   │   ├── 📂 notifications/, profile/, settings/notifications/
 │   │   ├── 📂 cars/, motorcycles/ # List, new, [id], [id]/edit
@@ -18,9 +20,7 @@ wheelshift-ui/
 │   │   ├── 📂 locations/          # List and [id]
 │   │   ├── 📂 reservations/, sales/ # List and [id]
 │   │   ├── 📂 vehicle-models/     # Models of both kinds
-│   │   ├── 📂 transactions/       # List and [id]
-│   │   └── …                      # Placeholders: employees, audit-log,
-│   │                              # settings/templates
+│   │   └── 📂 transactions/       # List and [id]
 │   │
 │   ├── 📂 api/                     # API routes
 │   │   ├── 📂 analytics/          # Analytics API endpoints
@@ -44,10 +44,12 @@ wheelshift-ui/
 │   │   ├── 📂 validations/        # Zod schemas, rules for new passwords
 │   │   └── index.ts               # Feature barrel export
 │   │
-│   ├── 📂 access-control/          # Roles, permissions, data scopes, ACLs
+│   ├── 📂 access-control/          # Role matrix, "Share access", rules for access
+│   ├── 📂 audit-log/               # Who changed what
 │   ├── 📂 calendar/                # Appointments by month, week and day
 │   ├── 📂 clients/                 # Clients and their records
 │   ├── 📂 dashboard/               # Five live dashboards and their widgets
+│   ├── 📂 employees/               # Accounts, roles, permissions, limits
 │   ├── 📂 inspections/             # Car and motorcycle inspections
 │   ├── 📂 leads/                   # Client inquiries: assign, respond, score
 │   ├── 📂 locations/               # Storage locations and their capacity
@@ -55,6 +57,7 @@ wheelshift-ui/
 │   ├── 📂 profile/                 # Own details, password, theme, phones
 │   ├── 📂 reservations/            # Vehicles held for a client, lead conversion
 │   ├── 📂 sales/                   # Completed and direct sales, totals
+│   ├── 📂 templates/               # Texts of the notifications
 │   ├── 📂 transactions/            # Ledger with totals and receipts
 │   ├── 📂 vehicle-models/          # Makes, models and variants, ModelPicker
 │   ├── 📂 vehicles/                # Cars and motorcycles

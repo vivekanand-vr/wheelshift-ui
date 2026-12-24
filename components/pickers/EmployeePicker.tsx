@@ -14,14 +14,16 @@ export type EmployeeOption = Pick<EmployeeLookup, "id" | "name"> &
 
 interface EmployeePickerProps extends PickerProps<EmployeeOption> {
   role?: UserRole;
-  /** What choosing oneself is called */
-  meLabel?: string;
+  /** What choosing oneself is called; null leaves the shortcut out */
+  meLabel?: string | null;
+  isUnavailable?: (employee: EmployeeOption) => boolean;
 }
 
 /** Active employees. Any signed-in user may load them. */
 export function EmployeePicker({
   role,
   meLabel = "Assign to me",
+  isUnavailable,
   ...props
 }: EmployeePickerProps) {
   const user = useAppSelector((state) => state.auth.user);
@@ -42,6 +44,7 @@ export function EmployeePicker({
       }
       getKey={(employee) => employee.id}
       getLabel={(employee) => employee.name}
+      isItemDisabled={isUnavailable}
       renderItem={(employee) => (
         <PickerRow
           title={employee.name}
@@ -50,7 +53,7 @@ export function EmployeePicker({
         />
       )}
       footer={
-        user && (!role || user.roles.includes(role))
+        user && meLabel && (!role || user.roles.includes(role))
           ? (close) => (
               <Button
                 type="button"

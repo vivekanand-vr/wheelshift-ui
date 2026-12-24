@@ -34,6 +34,8 @@ The codes are typed in `lib/rbac/permissions.ts`, so a misspelt one does not com
 
 So a new page needs one menu entry and no guard of its own.
 
+One record can be shared with somebody whose role does not open its kind. `isShareable(pathname)` lets the pages of such records through, and the API decides: the page shows "No access" when nothing is shared.
+
 ## Actions on one record
 
 A permission says what a user may do in general. Whether a certain car can be sold right now is in the record's `allowedActions`. Pass it to `ActionBar`, which shows only the actions that are allowed and that the page handles:

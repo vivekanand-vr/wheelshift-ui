@@ -4910,6 +4910,7 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+            allowedActions?: string[];
         };
         VehicleSummaryResponse: {
             /** @enum {string} */
@@ -5555,6 +5556,7 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+            allowedActions?: string[];
         };
         EventRequest: {
             type: string;
@@ -5704,6 +5706,7 @@ export interface components {
             createdAt?: string;
             /** Format: date-time */
             updatedAt?: string;
+            allowedActions?: string[];
         };
         StatusUpdateRequestClientStatus: {
             /** @enum {string} */
@@ -7068,10 +7071,10 @@ export interface components {
             /** Format: int32 */
             number?: number;
             sort?: components["schemas"]["SortObject"];
-            /** Format: int32 */
-            numberOfElements?: number;
             first?: boolean;
             last?: boolean;
+            /** Format: int32 */
+            numberOfElements?: number;
             empty?: boolean;
         };
         PageableObject: {

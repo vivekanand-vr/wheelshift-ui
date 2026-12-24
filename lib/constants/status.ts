@@ -18,7 +18,7 @@ export const TONES = {
     dot: "bg-amber-500",
   },
   danger: {
-    badge: "bg-red-200 text-red-700 dark:bg-red-900 dark:text-red-300",
+    badge: "bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200",
     dot: "bg-red-500",
   },
 } as const;
