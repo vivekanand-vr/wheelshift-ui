@@ -41,6 +41,28 @@ export const authApi = {
     removeAccessToken();
   },
 
+  /** Signs out every device of the user, this one included. */
+  logoutAll: () => api.post("/auth/logout-all"),
+
+  /** Answers the same whether or not the address is known. */
+  forgotPassword: (email: string) =>
+    api.post("/auth/forgot-password", { email }),
+
+  /** Sets the password with the token of a reset or an invitation. */
+  resetPassword: (token: string, newPassword: string) =>
+    api.post("/auth/reset-password", { token, newPassword }),
+
+  /** Signs out the other devices; this one goes on with a new token. */
+  changePassword: async (currentPassword: string, newPassword: string) => {
+    const { accessToken } = unwrap(
+      await api.put<ApiResponse<LoginResponse>>("/auth/me/password", {
+        currentPassword,
+        newPassword,
+      })
+    );
+    setAccessToken(accessToken);
+  },
+
   /**
    * Get current authenticated user
    * @returns Current user data

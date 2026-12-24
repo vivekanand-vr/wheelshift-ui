@@ -181,9 +181,11 @@ export function FieldInputs({
                     <Input
                       {...input}
                       type={
-                        field.type === "date" || field.type === "email"
-                          ? field.type
-                          : "text"
+                        field.type === "datetime"
+                          ? "datetime-local"
+                          : field.type === "date" || field.type === "email"
+                            ? field.type
+                            : "text"
                       }
                       inputMode={
                         field.type === "integer" || field.type === "year"

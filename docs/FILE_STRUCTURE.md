@@ -10,7 +10,8 @@ wheelshift-ui/
 │   │   ├── layout.tsx             # Auth layout (Sidebar + Header)
 │   │   ├── 📂 dashboard/          # Live dashboard per role
 │   │   ├── 📂 access-control/     # Roles, permissions, employee access, ACLs
-│   │   ├── 📂 tasks/              # Tasks management page
+│   │   ├── 📂 tasks/, calendar/   # Records open in a panel (?task=, ?event=)
+│   │   ├── 📂 notifications/, profile/, settings/notifications/
 │   │   ├── 📂 cars/, motorcycles/ # List, new, [id], [id]/edit
 │   │   ├── 📂 clients/, leads/    # List and [id]
 │   │   ├── 📂 inspections/        # History, queue, new, [id], [id]/edit
@@ -18,8 +19,8 @@ wheelshift-ui/
 │   │   ├── 📂 reservations/, sales/ # List and [id]
 │   │   ├── 📂 vehicle-models/     # Models of both kinds
 │   │   ├── 📂 transactions/       # List and [id]
-│   │   └── …                      # Placeholders: calendar, employees, audit-log,
-│   │                              # settings/templates, notifications, profile
+│   │   └── …                      # Placeholders: employees, audit-log,
+│   │                              # settings/templates
 │   │
 │   ├── 📂 api/                     # API routes
 │   │   ├── 📂 analytics/          # Analytics API endpoints
@@ -27,6 +28,7 @@ wheelshift-ui/
 │   │       └── 📂 web-vitals/     # Web vitals logging
 │   │
 │   ├── 📂 login/                   # Login page (public)
+│   ├── 📂 forgot-password/, reset-password/, set-password/ # Public as well
 │   ├── layout.tsx                  # Root layout with providers
 │   ├── page.tsx                    # Home page (redirects)
 │   └── globals.css                 # Global styles + CSS variables
@@ -35,33 +37,29 @@ wheelshift-ui/
 │   │
 │   ├── 📂 auth/                    # Authentication feature
 │   │   ├── 📂 api/                # Auth API services, mutations, queries
-│   │   ├── 📂 components/         # Login form and auth UI
+│   │   ├── 📂 components/         # Login and password forms
 │   │   ├── 📂 hooks/              # useAuth hook with business logic
 │   │   ├── 📂 store/              # Redux slice for auth state
 │   │   ├── 📂 types/              # Auth-specific TypeScript types
-│   │   ├── 📂 validations/        # Auth-specific Zod schemas
+│   │   ├── 📂 validations/        # Zod schemas, rules for new passwords
 │   │   └── index.ts               # Feature barrel export
 │   │
 │   ├── 📂 access-control/          # Roles, permissions, data scopes, ACLs
+│   ├── 📂 calendar/                # Appointments by month, week and day
 │   ├── 📂 clients/                 # Clients and their records
 │   ├── 📂 dashboard/               # Five live dashboards and their widgets
 │   ├── 📂 inspections/             # Car and motorcycle inspections
 │   ├── 📂 leads/                   # Client inquiries: assign, respond, score
 │   ├── 📂 locations/               # Storage locations and their capacity
-│   ├── 📂 notifications/           # Unread count
+│   ├── 📂 notifications/           # Bell, inbox, live messages, settings
+│   ├── 📂 profile/                 # Own details, password, theme, phones
 │   ├── 📂 reservations/            # Vehicles held for a client, lead conversion
 │   ├── 📂 sales/                   # Completed and direct sales, totals
 │   ├── 📂 transactions/            # Ledger with totals and receipts
 │   ├── 📂 vehicle-models/          # Makes, models and variants, ModelPicker
 │   ├── 📂 vehicles/                # Cars and motorcycles
 │   │
-│   └── 📂 tasks/                   # Tasks management feature
-│       ├── 📂 api/                # Tasks API services, mutations, queries
-│       ├── 📂 components/         # Task cards, kanban board, modals
-│       ├── 📂 hooks/              # useTasks hook with business logic
-│       ├── 📂 store/              # Redux slice for tasks state
-│       ├── 📂 types/              # Task-specific types
-│       └── index.ts               # Feature exports
+│   └── 📂 tasks/                   # Board, list and panel of tasks
 │
 ├── 📂 components/                  # Shared components across features
 │   │
@@ -205,7 +203,7 @@ Each feature contains:
 
 - **auth/** - Authentication (login, logout, session)
 - **dashboard/** - Role-based dashboards with widgets
-- **tasks/** - Task management with kanban board
+- **tasks/** - Board, list and panel of tasks
 
 ### 📂 components/
 
@@ -253,7 +251,7 @@ Each feature contains:
 // Import main feature component
 import { LoginFeature } from "@/features/auth";
 import { DashboardFeature } from "@/features/dashboard";
-import { TasksContainer } from "@/features/tasks";
+import { TasksFeature } from "@/features/tasks";
 ```
 
 ### Component Imports
@@ -275,7 +273,7 @@ import { Sidebar, Header } from "@/components/layout";
 ```tsx
 // Feature hooks
 import { useAuth } from "@/features/auth";
-import { useTasks } from "@/features/tasks";
+import { useMyProfile } from "@/features/profile";
 
 // Library hooks
 import { useTheme } from "@/lib/theme";
@@ -295,7 +293,7 @@ import { colors, getNavigation } from "@/lib/constants";
 import type { User, UserRole } from "@/types";
 
 // Feature types
-import type { Task, TaskStatus } from "@/features/tasks";
+import type { Task, TaskStatus } from "@/features/tasks/api";
 ```
 
 ## Architecture Principles
@@ -350,8 +348,8 @@ If authenticated route → Check auth state
 
 ## File Naming Conventions
 
-- **Components**: PascalCase (e.g., `LoginForm.tsx`, `TaskCard.tsx`)
-- **Hooks**: camelCase with 'use' prefix (e.g., `useAuth.ts`, `useTasks.ts`)
+- **Components**: PascalCase (e.g., `LoginForm.tsx`, `TaskBoard.tsx`)
+- **Hooks**: camelCase with 'use' prefix (e.g., `useAuth.ts`, `useListParams.ts`)
 - **Types**: PascalCase (e.g., `User`, `Task`, `LoginCredentials`)
 - **Constants**: camelCase or UPPER_CASE (e.g., `colors`, `API_URL`)
 - **Pages**: lowercase `page.tsx`

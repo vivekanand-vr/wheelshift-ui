@@ -35,7 +35,9 @@ This is a modern web application built with Next.js 16, React 19, and TypeScript
 - **Access Control** - Comprehensive RBAC management interface for roles, permissions, employees, and ACLs
 - **Authentication** - Login system with form validation and session management
 - **Dashboard** - Overview page with stats and widgets
-- **Tasks** - Task management with kanban board and table views
+- **Tasks** - Board and list, with live notifications for whoever is assigned
+- **Calendar** - Test drives, viewings, deliveries and other appointments
+- **Notifications** - Bell, inbox, live messages and settings
 
 ## Documentation
 
@@ -44,7 +46,9 @@ This is a modern web application built with Next.js 16, React 19, and TypeScript
 - [Access Control Guide](./docs/features/access-control/README.md) - Complete guide to RBAC management
 - [Authentication Guide](./docs/features/auth/README.md) - Authentication system documentation
 - [Dashboard Guide](./docs/features/dashboard/README.md) - Dashboard feature documentation
-- [Tasks Guide](./docs/features/tasks/README.md) - Task management documentation
+- [Tasks Guide](./docs/features/tasks/README.md) - The board, the list and who may move what
+- [Calendar](./docs/features/calendar/README.md) - Appointments by month, week and day
+- [Notifications](./docs/features/notifications/README.md) - Live messages and their settings
 - [Permissions](./docs/features/permissions/README.md) - What each user sees and may do
 - [Inventory](./docs/features/vehicles/README.md) - Vehicles, locations, models and field lists
 - [Inspections](./docs/features/inspections/README.md) - Queue, history and the inspection forms

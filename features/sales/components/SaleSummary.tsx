@@ -1,22 +1,9 @@
-import { AlertTriangle } from "lucide-react";
-import type { ReactNode } from "react";
+import { Warning } from "@/components/common";
 import { EMPTY, formatMoney, formatPercent } from "@/lib/format";
 import { sumsOf } from "../utils";
 
 const signed = (amount: number) =>
   `${amount > 0 ? "+" : amount < 0 ? "−" : ""}${formatMoney(Math.abs(amount))}`;
-
-export function Warning({ children }: { children: ReactNode }) {
-  return (
-    <p className="border-warning/30 bg-warning/10 flex items-start gap-2 rounded-md border p-3 text-sm">
-      <AlertTriangle
-        className="text-warning mt-0.5 h-4 w-4 shrink-0"
-        aria-hidden
-      />
-      {children}
-    </p>
-  );
-}
 
 interface SaleSummaryProps {
   price?: number;

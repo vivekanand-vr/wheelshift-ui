@@ -70,14 +70,14 @@ export function InspectorDashboard({ data }: { data: InspectorDashboardData }) {
                 title: "Inspections scheduled today",
                 detail: `${formatNumber(queue?.scheduledThisWeek)} this week`,
                 aside: formatNumber(queue?.scheduledToday),
-                href: "/calendar",
+                href: "/calendar?view=day&type=INSPECTION",
               },
               {
                 key: "tasks",
                 title: "My tasks",
                 detail: `${formatNumber(tasks?.highPriority)} high priority, ${formatNumber(tasks?.dueToday)} due today`,
                 aside: formatNumber(tasks?.total),
-                href: "/tasks",
+                href: "/tasks?assignee=me",
               },
               {
                 key: "failed",

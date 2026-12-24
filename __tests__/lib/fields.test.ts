@@ -30,6 +30,15 @@ const abs: FieldDef = { name: "abs", label: "ABS", type: "boolean" };
 const fields = [vin, plate, color, price, abs];
 
 describe("fields", () => {
+  it("holds points in time in the zone of the user", () => {
+    const start: FieldDef = { name: "start", label: "Start", type: "datetime" };
+    const saved = new Date("2026-12-24T10:30:00").toISOString();
+    const texts = toTexts([start], { start: saved });
+    expect(texts).toEqual({ start: "2026-12-24T10:30" });
+    expect(toRequest([start], texts, texts)).toEqual({});
+    expect(toRequest([start], texts)).toEqual({ start: saved });
+  });
+
   it("checks required, length and numbers", () => {
     expect(checkField(vin, " ")).toBe("VIN is required");
     expect(checkField(vin, "ABC")).toMatch(/exactly 17/);

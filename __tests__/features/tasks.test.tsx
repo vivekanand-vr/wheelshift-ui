@@ -1,105 +1,127 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { KanbanBoard } from "@/features/tasks/components/KanbanBoard";
-import { TaskDetailModal } from "@/features/tasks/components/TaskDetailModal";
-import type { PickerProps } from "@/components/pickers/EntityPicker";
-import type { Task } from "@/features/tasks/types";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { Task, TaskBoard as Board } from "@/features/tasks/api";
+import { TaskBoard } from "@/features/tasks/components/TaskBoard";
+import {
+  isOverdue,
+  moveOnBoard,
+  movesOf,
+  TASK_FIELDS,
+  toTags,
+} from "@/features/tasks/utils";
 
-jest.mock("@/components/pickers", () => ({
-  EmployeePicker: ({ value, onChange }: PickerProps<{ name: string }>) => (
-    <button type="button" onClick={() => onChange(null)}>
-      {value?.name ?? "Unassigned"}
-    </button>
-  ),
-}));
-
-const task: Task = {
-  id: 1,
-  title: "Wash the car",
-  description: "",
-  status: "REVIEW",
-  priority: "HIGH",
-  assigneeId: 7,
-  assigneeName: "Test Person",
-  dueDate: "2020-01-01T10:00:00",
-  createdAt: "",
-  updatedAt: "",
-};
-
-beforeAll(() => {
-  global.ResizeObserver = class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  };
+const task = (id: number, changes: Partial<Task> = {}): Task => ({
+  id,
+  title: `Task ${id}`,
+  status: "TODO",
+  priority: "MEDIUM",
+  createdAt: "2026-12-01T10:00:00Z",
+  updatedAt: "2026-12-01T10:00:00Z",
+  ...changes,
 });
 
-describe("tasks", () => {
-  it("shows the four API statuses as columns", () => {
+const board: Board = {
+  columns: {
+    TODO: [task(1, { assigneeId: 7, assigneeName: "Asha Rao" }), task(2)],
+    IN_PROGRESS: [],
+    REVIEW: [],
+    DONE: [task(3, { status: "DONE" })],
+  },
+  totals: { TODO: 2, IN_PROGRESS: 0, REVIEW: 0, DONE: 25 },
+};
+
+describe("moves of a task", () => {
+  const manager = { userId: 1, isManager: true };
+  const assignee = { userId: 7, isManager: false };
+
+  it("managers may move to any other status", () => {
+    expect(movesOf({ status: "REVIEW" }, manager)).toEqual([
+      "TODO",
+      "IN_PROGRESS",
+      "DONE",
+    ]);
+  });
+
+  it("assignees go one step ahead, up to the review", () => {
+    const own = { assigneeId: 7 };
+    expect(movesOf({ ...own, status: "TODO" }, assignee)).toEqual([
+      "IN_PROGRESS",
+    ]);
+    expect(movesOf({ ...own, status: "IN_PROGRESS" }, assignee)).toEqual([
+      "REVIEW",
+    ]);
+    expect(movesOf({ ...own, status: "REVIEW" }, assignee)).toEqual([]);
+    expect(movesOf({ ...own, status: "DONE" }, assignee)).toEqual([]);
+  });
+
+  it("others do not move it, nor anybody a task without an assignee", () => {
+    expect(movesOf({ status: "TODO", assigneeId: 8 }, assignee)).toEqual([]);
+    expect(movesOf({ status: "TODO" }, assignee)).toEqual([]);
+    expect(movesOf({ status: "TODO" }, { isManager: false })).toEqual([]);
+  });
+});
+
+describe("board", () => {
+  it("shows a move at once, with the counts", () => {
+    const moved = moveOnBoard(board, 1, "IN_PROGRESS");
+    expect(moved.columns.TODO.map(({ id }) => id)).toEqual([2]);
+    expect(moved.columns.IN_PROGRESS).toMatchObject([
+      { id: 1, status: "IN_PROGRESS" },
+    ]);
+    expect(moved.totals).toMatchObject({ TODO: 1, IN_PROGRESS: 1, DONE: 25 });
+    expect(moveOnBoard(board, 99, "DONE")).toBe(board);
+  });
+
+  it("offers only permitted moves and says what is cut off", async () => {
+    const onMove = jest.fn();
+    const onOpen = jest.fn();
     render(
-      <KanbanBoard
-        tasks={[task]}
-        onTaskMove={jest.fn()}
-        onTaskClick={jest.fn()}
+      <TaskBoard
+        board={board}
+        movesOf={(item) => movesOf(item, { userId: 7, isManager: false })}
+        onMove={onMove}
+        onOpen={onOpen}
       />
     );
-    for (const title of ["To do", "In progress", "In review", "Done"]) {
-      expect(screen.getByText(title)).toBeInTheDocument();
-    }
-    expect(screen.queryByText("Cancelled")).not.toBeInTheDocument();
-    expect(screen.getByText("Wash the car")).toBeInTheDocument();
-    expect(screen.getByText("High")).toBeInTheDocument();
-  });
-
-  it("does not resend an unchanged due date", async () => {
-    const onSave = jest.fn();
-    render(
-      <TaskDetailModal open task={task} onClose={jest.fn()} onSave={onSave} />
-    );
-    fireEvent.click(screen.getByRole("button", { name: /update task/i }));
-    await waitFor(() => expect(onSave).toHaveBeenCalled());
-    expect(onSave.mock.calls[0][0]).toMatchObject({
-      id: 1,
-      status: "REVIEW",
-      dueDate: undefined,
-      unassign: false,
-    });
-  });
-
-  it("is read-only without the right to save", () => {
-    render(<TaskDetailModal open task={task} onClose={jest.fn()} />);
-    expect(screen.getByText("Task Details")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("Wash the car")).toBeDisabled();
+    const user = userEvent.setup();
     expect(
-      screen.queryByRole("button", { name: /update task|delete/i })
+      screen.queryByRole("button", { name: "Move Task 2" })
     ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Move Task 1" }));
+    const items = screen.getAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Move to in progress",
+    ]);
+    await user.click(items[0]);
+    expect(onMove).toHaveBeenCalledWith(board.columns.TODO[0], "IN_PROGRESS");
+
+    await user.click(screen.getByRole("button", { name: "Task 2" }));
+    expect(onOpen).toHaveBeenCalledWith(2);
+    expect(
+      within(screen.getByRole("region", { name: "Done" })).getByText(
+        "+24 more, see the list"
+      )
+    ).toBeInTheDocument();
+  });
+});
+
+describe("task values", () => {
+  it("only open tasks become overdue", () => {
+    const now = new Date("2026-12-24T12:00:00Z");
+    const dueDate = "2026-12-24T11:00:00Z";
+    expect(isOverdue({ dueDate, status: "TODO" }, now)).toBe(true);
+    expect(isOverdue({ dueDate, status: "DONE" }, now)).toBe(false);
+    expect(isOverdue({ status: "TODO" }, now)).toBe(false);
   });
 
-  it("unassigns when the assignee is cleared", async () => {
-    const onSave = jest.fn();
-    render(
-      <TaskDetailModal open task={task} onClose={jest.fn()} onSave={onSave} />
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Test Person" }));
-    fireEvent.click(screen.getByRole("button", { name: /update task/i }));
-    await waitFor(() => expect(onSave).toHaveBeenCalled());
-    expect(onSave.mock.calls[0][0]).toMatchObject({
-      assigneeId: undefined,
-      unassign: true,
-    });
+  it("reads tags from text", () => {
+    expect(toTags(" paint, tyres ,, paint")).toEqual(["paint", "tyres"]);
+    expect(toTags(" ")).toEqual([]);
   });
 
-  it("sends a new due date as the end of that day", async () => {
-    const onSave = jest.fn();
-    render(
-      <TaskDetailModal open task={task} onClose={jest.fn()} onSave={onSave} />
-    );
-    fireEvent.change(screen.getByLabelText("Due Date"), {
-      target: { value: "2030-05-06" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /update task/i }));
-    await waitFor(() => expect(onSave).toHaveBeenCalled());
-    // The API stores and returns UTC; read back, it is the same local day
-    const sent = new Date(`${onSave.mock.calls[0][0].dueDate}Z`);
-    expect(sent).toEqual(new Date(2030, 4, 6, 23, 59, 59));
+  it("asks for a title only", () => {
+    expect(
+      TASK_FIELDS.filter(({ required }) => required).map(({ name }) => name)
+    ).toEqual(["title"]);
   });
 });

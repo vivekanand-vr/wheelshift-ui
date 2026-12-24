@@ -4,13 +4,16 @@ Web app only; the mobile app is a separate product. Screen IDs (V1, L2, …) ref
 
 ## 1. Where we are
 
-Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after Stage 6.
+Checked on 24 December 2026 in a browser against the running backend, with all six demo users, after Stage 7.
 
 | UI area             | State     | Notes                                                                                                                                                      |
 | ------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Login, session      | Works     | All six demo users sign in and out                                                                                                                         |
+| Passwords, profile  | Works     | Forgot, reset and set password; name, phone, photo; change password; sign out everywhere; theme; phones                                                    |
 | Access control      | Works     | Roles and permissions are read-only, because the API no longer allows editing them. Employee roles, extra permissions, data scopes and ACLs can be changed |
-| Tasks               | Works     | List, create, edit, assign, unassign, move, delete. The list shows the first 20 tasks only; Stage 7 moves it to the board endpoint                         |
+| Tasks               | Works     | Board and list. Only permitted moves are offered, by dragging or from the menu of a card                                                                   |
+| Calendar            | Works     | Month, week and day; on a phone a week strip. Filters by type and attendee                                                                                 |
+| Notifications       | Works     | Bell, inbox, live messages and settings per event and channel                                                                                              |
 | Dashboards          | Works     | All five show live data; admins can switch between them                                                                                                    |
 | Menu                | Works     | Follows the permissions of the user                                                                                                                        |
 | Inventory           | Works     | Cars, motorcycles, locations and vehicle models                                                                                                            |
@@ -18,16 +21,17 @@ Checked on 23 December 2026 in a browser against the running backend, with all s
 | Clients, leads      | Works     | Lists, forms, details, assign and respond. The AI score is hidden while the AI service is off                                                              |
 | Reservations, sales | Works     | Convert a lead, deposit, cancel, complete the sale, direct sale, edit and delete, for cars and motorcycles                                                 |
 | Transactions        | Works     | Totals by period, filters, receipts, add, edit and delete. Rows of a sale are locked                                                                       |
-| Placeholders        | Not built | Every other page in the menu, plus Notifications and Profile                                                                                               |
+| Placeholders        | Not built | Employees, audit log and notification templates                                                                                                            |
 
-### Backend bugs fixed in Stage 0
+### Backend bugs fixed
 
-| #   | Bug                                                                 | Fix                                                                        |
-| --- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| B1  | Login and change password returned 400 unless `rememberMe` was sent | The field is optional; missing means false                                 |
-| B2  | Motorcycles could not be reserved                                   | Migration V48 makes `reservations.car_id` nullable                         |
-| B3  | A deleted car sale stayed, and the car could not be sold again      | The car lets go of the sale before the delete                              |
-| B4  | A car that was ever moved could not be deleted                      | Migration V49: its movement history is deleted with it, as for motorcycles |
+| #   | Bug                                                                 | Fix                                                                                                   |
+| --- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| B1  | Login and change password returned 400 unless `rememberMe` was sent | The field is optional; missing means false                                                            |
+| B2  | Motorcycles could not be reserved                                   | Migration V48 makes `reservations.car_id` nullable                                                    |
+| B3  | A deleted car sale stayed, and the car could not be sold again      | The car lets go of the sale before the delete                                                         |
+| B4  | A car that was ever moved could not be deleted                      | Migration V49: its movement history is deleted with it, as for motorcycles                            |
+| B5  | Notifications never arrived live, and were cancelled in the end     | The job loads its event eagerly, because the senders read it outside a transaction (found in Stage 7) |
 
 ### Postman result
 
@@ -96,10 +100,10 @@ Each stage ends with something usable. Build them in order; later screens reuse 
 
 ### Stage 7: Daily work
 
-- [ ] Tasks: use the board endpoint and allow only permitted moves (T1, T2)
-- [ ] Calendar (K1)
-- [ ] Notifications: bell, inbox, live updates, preferences (N1, N2)
-- [ ] Profile, forgot, reset and set password (A2–A4)
+- [x] Tasks: use the board endpoint and allow only permitted moves (T1, T2)
+- [x] Calendar (K1)
+- [x] Notifications: bell, inbox, live updates, preferences (N1, N2)
+- [x] Profile, forgot, reset and set password (A2–A4)
 
 **Done when:** assigning a task shows a live notification that opens the task.
 

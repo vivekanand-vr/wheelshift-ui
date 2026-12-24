@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, LogOut, Moon, Sun, User } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { LogOut, Moon, Sun, User } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,14 +14,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Typography } from "@/components/ui/typography";
 import { useAuth } from "@/features/auth";
-import { useUnreadCount } from "@/features/notifications";
+import { NotificationBell } from "@/features/notifications";
+import { useMyProfile } from "@/features/profile";
 import { enumLabel, getInitials } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 
 export function Header() {
   const { user, logout } = useAuth();
   const { mode, toggleTheme } = useTheme();
-  const { data: unread = 0 } = useUnreadCount();
+  const { data: profile } = useMyProfile();
   const themeLabel = `Switch to ${mode === "light" ? "dark" : "light"} mode`;
 
   return (
@@ -41,29 +41,14 @@ export function Header() {
         )}
       </Button>
 
-      <Button variant="ghost" size="icon" className="relative" asChild>
-        <Link
-          href="/notifications"
-          title="Notifications"
-          aria-label={`Notifications, ${unread} unread`}
-        >
-          <Bell className="h-5 w-5" />
-          {unread > 0 && (
-            <Badge
-              variant="destructive"
-              className="absolute -top-1 -right-1 h-5 min-w-5 px-1 tabular-nums"
-            >
-              {unread > 99 ? "99+" : unread}
-            </Badge>
-          )}
-        </Link>
-      </Button>
+      <NotificationBell />
 
       {/* User Menu */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-auto gap-2 py-1.5 pl-2">
             <Avatar className="h-8 w-8">
+              <AvatarImage src={profile?.profileImageUrl} alt="" />
               <AvatarFallback className="bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 text-xs font-semibold">
                 {getInitials(user?.name)}
               </AvatarFallback>

@@ -1,12 +1,8 @@
-import { Calendar as CalendarIcon } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { CalendarFeature } from "@/features/calendar";
+
+export const metadata: Metadata = { title: "Calendar" };
 
 export default function CalendarPage() {
-  return (
-    <ModulePlaceholder
-      title="Calendar"
-      description="Appointments, test drives and deliveries"
-      icon={CalendarIcon}
-    />
-  );
+  return <CalendarFeature />;
 }

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -142,14 +143,12 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
                     <FormLabel className="text-sm font-semibold">
                       Password
                     </FormLabel>
-                    <Button
-                      type="button"
-                      variant="link"
-                      className="h-auto p-0 text-sm font-medium text-blue-600 hover:text-blue-700"
-                      disabled={isLoading}
+                    <Link
+                      href="/forgot-password"
+                      className="text-sm font-medium text-blue-600 underline-offset-4 hover:text-blue-700 hover:underline"
                     >
                       Forgot password?
-                    </Button>
+                    </Link>
                   </div>
                   <FormControl>
                     <div className="relative">
@@ -209,19 +208,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           </motion.div>
         </form>
       </Form>
-
-      {/* Sign Up Link */}
-      <motion.div variants={itemVariants} className="border-t pt-4 text-center">
-        <Typography variant="small" className="text-muted-foreground text-sm">
-          Don&apos;t have an account?{" "}
-          <Button
-            variant="link"
-            className="h-auto p-0 font-semibold text-blue-600 hover:text-blue-700"
-          >
-            Create Account
-          </Button>
-        </Typography>
-      </motion.div>
     </motion.div>
   );
 }

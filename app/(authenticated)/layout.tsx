@@ -7,7 +7,14 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import Loader from "@/components/common/Loader";
 import { Error403 } from "@/components/error";
+import { useLiveNotifications } from "@/features/notifications";
 import { canOpen } from "@/lib/constants/navigation";
+
+/** Runs only while somebody is signed in */
+function LiveNotifications() {
+  useLiveNotifications();
+  return null;
+}
 
 export default function AuthenticatedLayout({
   children,
@@ -35,6 +42,7 @@ export default function AuthenticatedLayout({
 
   return (
     <div className="flex h-screen overflow-hidden">
+      <LiveNotifications />
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header />

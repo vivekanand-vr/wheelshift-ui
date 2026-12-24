@@ -22,6 +22,7 @@ import { summaryName, toFiles, vehicleIdOf } from "@/features/vehicles/utils";
 import {
   checkFields,
   dayOf,
+  endOfDay,
   problemsResolver,
   toRequest,
   toTexts,
@@ -35,7 +36,7 @@ import {
   useUpdateReservation,
   type Reservation,
 } from "../api";
-import { defaultExpiry, endOfDay, RESERVATION_FIELDS } from "../utils";
+import { defaultExpiry, RESERVATION_FIELDS } from "../utils";
 
 interface FormValues extends Parties {
   values: FieldTexts;

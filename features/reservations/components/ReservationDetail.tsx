@@ -24,6 +24,7 @@ import { VehicleCard } from "@/features/vehicles/components/VehicleCard";
 import { Facts } from "@/features/vehicles/components/VehicleTabs";
 import { summaryName, summaryOption, toFiles } from "@/features/vehicles/utils";
 import { toastApiError } from "@/lib/api";
+import { endOfDay } from "@/lib/fields";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { useCan } from "@/lib/rbac";
 import {
@@ -33,7 +34,7 @@ import {
   useUpdateReservation,
   type Reservation,
 } from "../api";
-import { endOfDay, isActive, laterDay } from "../utils";
+import { isActive, laterDay } from "../utils";
 import {
   EditReservationDialog,
   ReservationFormDialog,

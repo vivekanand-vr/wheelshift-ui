@@ -1,12 +1,8 @@
-import { UserCircle } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { ProfileFeature } from "@/features/profile";
+
+export const metadata: Metadata = { title: "Profile" };
 
 export default function ProfilePage() {
-  return (
-    <ModulePlaceholder
-      title="Profile"
-      description="Your details and password"
-      icon={UserCircle}
-    />
-  );
+  return <ProfileFeature />;
 }

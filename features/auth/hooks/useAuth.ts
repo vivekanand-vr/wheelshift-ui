@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useLoginMutation, useLogoutMutation } from "../api/mutations";
 import { toast } from "sonner";
+import { useEndSession } from "./useEndSession";
 import { useCallback } from "react";
 
 /**
@@ -29,6 +30,7 @@ export const useAuth = () => {
   const auth = useAppSelector((state: RootState) => state.auth);
   const router = useRouter();
   const queryClient = useQueryClient();
+  const endSession = useEndSession();
 
   /**
    * Login mutation with state management and navigation
@@ -65,23 +67,9 @@ export const useAuth = () => {
    * Logout mutation with cleanup and navigation
    */
   const logoutMutation = useLogoutMutation({
-    onSuccess: async () => {
-      // Clear Redux state (the mutation has already called the API)
-      dispatch(setUser(null));
-      queryClient.clear();
-
-      // Clear access token and local storage
-      if (typeof window !== "undefined") {
-        const { removeAccessToken } = await import("@/lib/api/axios");
-        removeAccessToken();
-        localStorage.removeItem("persist:root");
-      }
-
-      // Show success message
+    onSuccess: () => {
+      endSession();
       toast.success("Logged out successfully");
-
-      // Navigate to login page
-      router.push("/login");
     },
     onError: (error: Error) => {
       toast.error("Logout failed. Please try again.");

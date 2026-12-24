@@ -8,6 +8,7 @@ import {
   FileUpload,
   FormDialog,
   type UploadedFile,
+  Warning,
 } from "@/components/common";
 import { EmployeePicker, type EmployeeOption } from "@/components/pickers";
 import {
@@ -47,7 +48,7 @@ import {
 import { applyServerErrors } from "@/lib/forms";
 import { useCreateSale, useUpdateSale, type Sale } from "../api";
 import { DEFAULT_COMMISSION_RATE, saleFields } from "../utils";
-import { SaleSummary, Warning } from "./SaleSummary";
+import { SaleSummary } from "./SaleSummary";
 
 interface FormValues extends Parties {
   seller: EmployeeOption | null;

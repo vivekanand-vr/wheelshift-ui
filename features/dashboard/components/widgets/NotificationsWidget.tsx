@@ -1,3 +1,4 @@
+import { useRecordHref } from "@/features/notifications";
 import { formatNumber, formatRelative } from "@/lib/format";
 import type { NotificationsData } from "../../types";
 import { Widget, WidgetList } from "./Widget";
@@ -7,6 +8,7 @@ export function NotificationsWidget({
 }: {
   data: NotificationsData | undefined;
 }) {
+  const hrefOf = useRecordHref();
   return (
     <Widget
       title="Notifications"
@@ -23,7 +25,7 @@ export function NotificationsWidget({
               {formatRelative(item.createdAt)}
             </span>
           ),
-          href: "/notifications",
+          href: hrefOf(item.entityType, item.entityId) ?? "/notifications",
         }))}
       />
     </Widget>

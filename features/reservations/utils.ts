@@ -19,10 +19,6 @@ export type ReservationView = keyof typeof VIEWS;
 export const toView = (value?: string): ReservationView =>
   value && value in VIEWS ? (value as ReservationView) : "active";
 
-/** A reservation holds until the end of its last day. */
-export const endOfDay = (day: string) =>
-  new Date(`${day}T23:59:59`).toISOString();
-
 export const defaultExpiry = () => dayOf(addDays(new Date(), DEFAULT_DAYS));
 
 export const laterDay = (time: string, days: number) =>

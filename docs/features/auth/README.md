@@ -77,7 +77,7 @@ The authentication feature handles user login, logout, and session management. I
 ```
 features/auth/
 ├── api/
-│   ├── services.ts          # Pure API calls (login, logout, getCurrentUser)
+│   ├── services.ts          # Pure API calls (login, logout, passwords, getCurrentUser)
 │   ├── mutations.ts         # React Query mutations (useLoginMutation, useLogoutMutation)
 │   ├── queries.ts           # React Query queries (checkAuth)
 │   └── index.ts             # Exports all API-related items
@@ -85,10 +85,13 @@ features/auth/
 ├── components/
 │   ├── LoginFeature.tsx     # Main feature container
 │   ├── LoginForm.tsx        # Login form UI
+│   ├── ForgotPasswordFeature.tsx, SetPasswordFeature.tsx
+│   ├── AuthLayout.tsx       # Picture and form, for all pages without a session
 │   └── index.ts             # Component exports
 │
 ├── hooks/
 │   ├── useAuth.ts           # Main auth hook (all logic)
+│   ├── useEndSession.ts     # Forgets the user on this device
 │   └── index.ts             # Hook exports
 │
 ├── store/
@@ -124,6 +127,23 @@ features/auth/
    - User data stored
    - `isAuthenticated` set to true
    - State persisted to localStorage
+
+### Passwords
+
+| Page                      | From                   | Link works for |
+| ------------------------- | ---------------------- | -------------- |
+| `/forgot-password`        | Login page             |                |
+| `/reset-password?token=…` | Email of a reset       | 30 minutes     |
+| `/set-password?token=…`   | Email of an invitation | 72 hours       |
+
+- "Forgot password?" answers the same for every address, so nobody learns who has an account.
+- Setting a password signs out all devices. Changing it on `/profile` keeps this one signed in: the API answers with a new token, which replaces the old one.
+- Passwords have 8 to 128 characters and are never trimmed.
+- There is no sign-up. Administrators add employees.
+
+### Profile
+
+`/profile` changes name, phone and photo. The API replaces all three at once, so the form always sends all of them. Phone and photo are part of the employee (`GET /employees/{id}`), not of the session.
 
 ### Logout Flow
 

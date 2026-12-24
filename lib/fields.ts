@@ -9,6 +9,7 @@ import {
   EMPTY,
   enumLabel,
   formatDate,
+  formatDateTime,
   formatMoney,
   formatNumber,
 } from "./format";
@@ -30,6 +31,7 @@ export interface FieldDef {
     | "decimal"
     | "money"
     | "date"
+    | "datetime"
     | "boolean"
     | "choice";
   required?: boolean;
@@ -65,6 +67,17 @@ export const dayOf = (time: string | Date) =>
 /** Today as the API writes dates, in the time zone of the user */
 export const today = () => dayOf(new Date());
 
+/** The end of a day in the time zone of the user, for expiry and due dates */
+export const endOfDay = (day: string) =>
+  new Date(`${day}T23:59:59`).toISOString();
+
+/** A point in time as date-time inputs hold it, in the user's time zone */
+export const toDateTimeText = (time: string | Date) =>
+  format(
+    typeof time === "string" ? parseISO(time) : time,
+    "yyyy-MM-dd'T'HH:mm"
+  );
+
 /**
  * A moment on the given day, for records that may not lie in the future. Today
  * allows for a clock that runs a little fast.
@@ -85,9 +98,11 @@ export const toTexts = (
   data: object = {}
 ): FieldTexts =>
   Object.fromEntries(
-    fields.map(({ name }) => {
+    fields.map(({ name, type }) => {
       const value = (data as Record<string, unknown>)[name];
-      return [name, value == null ? "" : String(value)];
+      if (value == null || value === "") return [name, ""];
+      const text = String(value);
+      return [name, type === "datetime" ? toDateTimeText(text) : text];
     })
   );
 
@@ -170,6 +185,8 @@ export function toRequest(
     if (value === before && (!all || !value)) continue;
     if (isNumeric(field)) body[field.name] = Number(value);
     else if (field.type === "boolean") body[field.name] = value === "true";
+    else if (field.type === "datetime" && value)
+      body[field.name] = new Date(value).toISOString();
     else body[field.name] = value;
   }
   return body;
@@ -189,6 +206,8 @@ export function formatField(field: FieldDef, value: unknown): string {
     }
     case "date":
       return formatDate(value as string);
+    case "datetime":
+      return formatDateTime(value as string);
     case "boolean":
       return (field.answers ?? ["Yes", "No"])[value ? 0 : 1];
     case "choice":

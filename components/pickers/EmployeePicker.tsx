@@ -14,10 +14,16 @@ export type EmployeeOption = Pick<EmployeeLookup, "id" | "name"> &
 
 interface EmployeePickerProps extends PickerProps<EmployeeOption> {
   role?: UserRole;
+  /** What choosing oneself is called */
+  meLabel?: string;
 }
 
 /** Active employees. Any signed-in user may load them. */
-export function EmployeePicker({ role, ...props }: EmployeePickerProps) {
+export function EmployeePicker({
+  role,
+  meLabel = "Assign to me",
+  ...props
+}: EmployeePickerProps) {
   const user = useAppSelector((state) => state.auth.user);
 
   return (
@@ -57,7 +63,7 @@ export function EmployeePicker({ role, ...props }: EmployeePickerProps) {
                 }}
               >
                 <UserCheck />
-                Assign to me
+                {meLabel}
               </Button>
             )
           : undefined

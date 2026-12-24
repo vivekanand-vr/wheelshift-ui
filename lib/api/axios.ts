@@ -2,6 +2,9 @@ import axios from "axios";
 import { toast } from "sonner";
 import { getApiErrorMessage, markErrorNotified } from "./errors";
 
+/** Every request on the page fails when a session ends; one message is enough. */
+const SESSION_TOAST = "session-ended";
+
 /**
  * Get access token from localStorage
  */
@@ -89,6 +92,7 @@ api.interceptors.response.use(
         if (typeof window !== "undefined") {
           markErrorNotified(error);
           toast.error("Your session has expired. Please login again.", {
+            id: SESSION_TOAST,
             duration: 4000,
           });
 
@@ -111,7 +115,7 @@ api.interceptors.response.use(
         !window.location.pathname.includes("/login")
       ) {
         markErrorNotified(error);
-        toast.error(errorMessage);
+        toast.error(errorMessage, { id: SESSION_TOAST });
 
         // Clear token
         removeAccessToken();

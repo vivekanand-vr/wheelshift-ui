@@ -19,3 +19,5 @@ export * from "./FileList";
 export * from "./FormDialog";
 export * from "./SideCard";
 export * from "./DateShortcuts";
+export * from "./SidePanel";
+export * from "./Warning";

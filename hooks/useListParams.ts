@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useUrlParams } from "./useUrlParams";
 
 export const DEFAULT_PAGE_SIZE = 20;
 
@@ -19,9 +19,7 @@ export function useListParams<F extends string>(
   filterKeys: readonly F[],
   pageSize = DEFAULT_PAGE_SIZE
 ) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { searchParams, update } = useUrlParams();
   const keys = filterKeys.join(",");
 
   const state = useMemo(() => {
@@ -40,21 +38,6 @@ export function useListParams<F extends string>(
       query: { ...filters, page, size: pageSize, ...(sort && { sort }) },
     };
   }, [searchParams, keys, pageSize]);
-
-  const update = useCallback(
-    (changes: Record<string, string | undefined>) => {
-      const next = new URLSearchParams(searchParams.toString());
-      for (const [key, value] of Object.entries(changes)) {
-        if (value) next.set(key, value);
-        else next.delete(key);
-      }
-      const search = next.toString();
-      router.replace(search ? `${pathname}?${search}` : pathname, {
-        scroll: false,
-      });
-    },
-    [router, pathname, searchParams]
-  );
 
   const setPage = useCallback(
     (page: number) => update({ page: page > 0 ? String(page + 1) : undefined }),

@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import type { Reservation } from "@/features/reservations/api";
 import { ReservationProgress } from "@/features/reservations/components/ReservationProgress";
 import {
-  endOfDay,
   laterDay,
   RESERVATION_FIELDS,
   timeLeft,
@@ -12,7 +11,7 @@ import { salesRequest } from "@/features/sales/api";
 import { SaleSummary } from "@/features/sales/components/SaleSummary";
 import { periodOf, saleFields, sumsOf } from "@/features/sales/utils";
 import { summaryOption, vehicleIdOf } from "@/features/vehicles/utils";
-import { checkFields, dayOf, momentOn, today } from "@/lib/fields";
+import { checkFields, dayOf, endOfDay, momentOn, today } from "@/lib/fields";
 
 const now = new Date("2026-12-23T10:00:00Z");
 const after = (hours: number) =>

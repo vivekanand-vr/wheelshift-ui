@@ -124,6 +124,7 @@ export function AppointmentsTab({ id }: { id: number }) {
         title: event.title ?? event.name,
         detail: formatDateTime(event.startTime),
         aside: event.type && enumLabel(event.type),
+        href: `/calendar?event=${event.id}`,
       })}
     />
   );

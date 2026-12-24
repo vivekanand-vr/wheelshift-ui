@@ -1,13 +1,13 @@
 import type { AxiosResponse } from "axios";
 import { api } from "@/lib/api";
 import { authApi } from "@/features/auth/api/services";
+import { checkNewPassword } from "@/features/auth/validations/passwords";
 import {
   employeeRoleService,
   permissionService,
   resourceACLService,
   roleService,
 } from "@/features/access-control/api/services";
-import { tasksApi } from "@/features/tasks/api/services";
 
 const envelope = (data: unknown) =>
   ({ data: { success: true, message: "ok", data } }) as AxiosResponse;
@@ -47,14 +47,25 @@ describe("services", () => {
     );
   });
 
-  it("task actions send JSON bodies", async () => {
-    const put = jest.spyOn(api, "put").mockResolvedValue(envelope(null));
-    const del = jest.spyOn(api, "delete").mockResolvedValue(envelope(null));
-    await tasksApi.updateTaskStatus(5, "REVIEW");
-    await tasksApi.assignTask(5, 7);
-    await tasksApi.unassignTask(5);
-    expect(put).toHaveBeenCalledWith("/tasks/5/status", { status: "REVIEW" });
-    expect(put).toHaveBeenCalledWith("/tasks/5/assign", { employeeId: 7 });
-    expect(del).toHaveBeenCalledWith("/tasks/5/assignee");
+  it("changing the password goes on with the new token", async () => {
+    localStorage.setItem("accessToken", "old");
+    const put = jest
+      .spyOn(api, "put")
+      .mockResolvedValue(envelope({ accessToken: "new" }));
+    await authApi.changePassword(" old password", "new password ");
+    expect(put).toHaveBeenCalledWith("/auth/me/password", {
+      currentPassword: " old password",
+      newPassword: "new password ",
+    });
+    expect(localStorage.getItem("accessToken")).toBe("new");
+  });
+
+  it("new passwords have a length and are typed twice alike", () => {
+    const check = (newPassword: string, confirmation = newPassword) =>
+      Object.keys(checkNewPassword({ newPassword, confirmation }));
+    expect(check("12345678")).toEqual([]);
+    expect(check("1234567")).toEqual(["newPassword"]);
+    expect(check("x".repeat(129))).toEqual(["newPassword"]);
+    expect(check("12345678", "12345678 ")).toEqual(["confirmation"]);
   });
 });
