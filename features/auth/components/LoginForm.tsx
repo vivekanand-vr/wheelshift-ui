@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Typography } from "@/components/ui/typography";
+import { getApiErrorMessage } from "@/lib/api";
 import { useAuth } from "../hooks";
 import type { LoginFormData } from "../types";
 import { Loader2, Lock, Mail } from "lucide-react";
@@ -58,8 +60,10 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     if (!result.success) {
       form.setError("root", {
         type: "manual",
-        message:
-          (result.error as Error)?.message || "Login failed. Please try again.",
+        message: getApiErrorMessage(
+          result.error,
+          "Login failed. Please try again."
+        ),
       });
     }
   };
@@ -110,9 +114,9 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
                   <FormLabel className="text-sm font-semibold">
                     Email Address
                   </FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Mail className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+                  <div className="relative">
+                    <Mail className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+                    <FormControl>
                       <Input
                         type="email"
                         placeholder="name@example.com"
@@ -120,8 +124,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
                         className="h-12 border-2 pl-10 text-base transition-colors focus:border-blue-500"
                         {...field}
                       />
-                    </div>
-                  </FormControl>
+                    </FormControl>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -139,18 +143,16 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
                     <FormLabel className="text-sm font-semibold">
                       Password
                     </FormLabel>
-                    <Button
-                      type="button"
-                      variant="link"
-                      className="h-auto p-0 text-sm font-medium text-blue-600 hover:text-blue-700"
-                      disabled={isLoading}
+                    <Link
+                      href="/forgot-password"
+                      className="text-sm font-medium text-blue-600 underline-offset-4 hover:text-blue-700 hover:underline"
                     >
                       Forgot password?
-                    </Button>
+                    </Link>
                   </div>
-                  <FormControl>
-                    <div className="relative">
-                      <Lock className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+                  <div className="relative">
+                    <Lock className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
+                    <FormControl>
                       <Input
                         type="password"
                         placeholder="Enter your password"
@@ -158,8 +160,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
                         className="h-12 border-2 pl-10 text-base transition-colors focus:border-blue-500"
                         {...field}
                       />
-                    </div>
-                  </FormControl>
+                    </FormControl>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -206,19 +208,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           </motion.div>
         </form>
       </Form>
-
-      {/* Sign Up Link */}
-      <motion.div variants={itemVariants} className="border-t pt-4 text-center">
-        <Typography variant="small" className="text-muted-foreground text-sm">
-          Don&apos;t have an account?{" "}
-          <Button
-            variant="link"
-            className="h-auto p-0 font-semibold text-blue-600 hover:text-blue-700"
-          >
-            Create Account
-          </Button>
-        </Typography>
-      </motion.div>
     </motion.div>
   );
 }

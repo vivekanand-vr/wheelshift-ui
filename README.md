@@ -32,24 +32,34 @@ This is a modern web application built with Next.js 16, React 19, and TypeScript
 
 **Feature Modules**
 
-- **Access Control** - Comprehensive RBAC management interface for roles, permissions, employees, and ACLs
+- **Administration** - Employees and their access, sharing of records, audit log, notification templates
 - **Authentication** - Login system with form validation and session management
 - **Dashboard** - Overview page with stats and widgets
-- **Tasks** - Task management with kanban board and table views
+- **Tasks** - Board and list, with live notifications for whoever is assigned
+- **Calendar** - Test drives, viewings, deliveries and other appointments
+- **Notifications** - Bell, inbox, live messages and settings
 
 ## Documentation
 
 **Feature Documentation**
 
-- [Access Control Guide](./docs/features/access-control/README.md) - Complete guide to RBAC management
+- [Administration](./docs/features/access-control/README.md) - Employees, access, audit log and templates
 - [Authentication Guide](./docs/features/auth/README.md) - Authentication system documentation
 - [Dashboard Guide](./docs/features/dashboard/README.md) - Dashboard feature documentation
-- [Tasks Guide](./docs/features/tasks/README.md) - Task management documentation
-- [RoleGuard Component](./docs/features/roleGuard/README.md) - Permission-based component protection
+- [Tasks Guide](./docs/features/tasks/README.md) - The board, the list and who may move what
+- [Calendar](./docs/features/calendar/README.md) - Appointments by month, week and day
+- [Notifications](./docs/features/notifications/README.md) - Live messages and their settings
+- [Permissions](./docs/features/permissions/README.md) - What each user sees and may do
+- [Inventory](./docs/features/vehicles/README.md) - Vehicles, locations, models and field lists
+- [Inspections](./docs/features/inspections/README.md) - Queue, history and the inspection forms
+- [Clients and leads](./docs/features/clients-leads/README.md) - Clients, their inquiries and the answers
+- [Reservations and sales](./docs/features/reservations-sales/README.md) - From lead to deposit to sale
+- [Transactions](./docs/features/transactions/README.md) - The ledger, its totals and receipts
 
 **General Documentation**
 
 - [File Structure](./docs/FILE_STRUCTURE.md) - Project organization and file locations
+- [End-to-end tests](./docs/E2E_TESTS.md) - The journey of each role, in a real browser
 - [Features Overview](./docs/features/README.md) - Overview of all feature modules
 - [Error Handling](./docs/error/README.md) - Error handling patterns and components
 
@@ -155,31 +165,29 @@ function MyComponent() {
 }
 ```
 
-## Role-Based Access Control
+## Permissions
 
-Protect routes and components based on user roles:
-
-```tsx
-import { RoleGuard } from "@/components/common/RoleGuard";
-
-<RoleGuard allowedRoles={["SUPER_ADMIN", "ADMIN"]}>
-  <AdminContent />
-</RoleGuard>;
-```
-
-Or use the hook for programmatic checks:
+Menus, pages and buttons follow the `permissions` the API returns for the user, not role names:
 
 ```tsx
-import { useRBAC } from "@/lib/rbac";
+import { Can } from "@/lib/rbac";
 
-function MyComponent() {
-  const { hasPermission } = useRBAC();
-
-  if (hasPermission("EMPLOYEE:write")) {
-    return <EditButton />;
-  }
-}
+<Can permission="employees:write">
+  <AddEmployeeButton />
+</Can>;
 ```
+
+In code, use `const can = useCan()` and `can("employees:write")`. See [Permissions](./docs/features/permissions/README.md).
+
+## API Types
+
+`types/generated/api.d.ts` is generated from the API. Do not edit it. With the backend running on port 8080:
+
+```bash
+npm run generate:types
+```
+
+Use the types through `Dto<"CarResponse">` from `@/types`.
 
 ## Theme System
 

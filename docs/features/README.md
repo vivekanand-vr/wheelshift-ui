@@ -53,7 +53,7 @@ The architecture follows a clear unidirectional data flow:
 ┌─────────────────────────────────────────────────────────────────┐
 │  PAGE (app/*/page.tsx)                                          │
 │  • Imports main feature component                               │
-│  • Wraps in RoleGuard if needed                                 │
+│  • Guarded by its menu permission                               │
 └─────────────────────────┬───────────────────────────────────────┘
                           │
                           ▼
@@ -209,23 +209,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 </Card>;
 ```
 
-### Error & Info Modals
+### Errors
 
-**Use `ErrorDialog` for errors, warnings, and info:**
+- A list or page that did not load shows `ErrorState`. It says "No access" and "Not found" as well, and offers a retry for anything else.
+- A form passes the error to `applyServerErrors`, which puts it under its field.
+- Everything else calls `toastApiError`.
 
-```tsx
-import { ErrorDialog } from "@/components/common/ErrorDialog";
-
-<ErrorDialog
-  open={showError}
-  onClose={() => setShowError(false)}
-  type="error" // or "warning" | "info"
-  title="Operation Failed"
-  detail="Could not complete the operation"
-  code="ERROR_CODE"
-  timestamp={new Date().toISOString()}
-/>;
-```
+See [Error handling](../error/README.md).
 
 ### Empty States
 
@@ -243,19 +233,19 @@ import { PackageOpen } from "lucide-react";
 />;
 ```
 
-### Role-Based Access Control
+### Permissions
 
-**Use `RoleGuard` for protected content:**
+**Use `Can` for buttons and sections that need a permission:**
 
 ```tsx
-import { RoleGuard } from "@/components/common/RoleGuard";
+import { Can } from "@/lib/rbac";
 
-<RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
-  <AdminPanel />
-</RoleGuard>;
+<Can permission="employees:write">
+  <AddEmployeeButton />
+</Can>;
 ```
 
-**Full RoleGuard documentation:** [RoleGuard README](./roleGuard/README.md)
+See [Permissions](./permissions/README.md).
 
 ---
 
@@ -278,7 +268,7 @@ import { RoleGuard } from "@/components/common/RoleGuard";
 
 - Components used by multiple features
 - Reusable UI elements
-- Guards (like RoleGuard)
+- Status badges, action bar, file upload
 - Layout components
 
 **In `types/`:**
@@ -299,21 +289,13 @@ import { RoleGuard } from "@/components/common/RoleGuard";
 - Shared Zod schemas
 - Common form validations
 
-## Role-Based Access Control
+## Shared Parts for List and Detail Screens
 
-Wrap components in `RoleGuard` when needed:
-
-```
-Page Component
-    │
-    ├─→ RoleGuard (wraps protected content)
-    │      │
-    │      └─→ Feature Component (protected)
-    │
-    └─→ Public Feature Component (no guard needed)
-```
-
-The RoleGuard checks user roles/permissions from Redux store and conditionally renders content.
+- `components/data`: `DataTable`, `FilterBar` and `Pagination`. With `useListParams` from `hooks/`, page, sort and filters live in the URL.
+- `components/pickers`: `EmployeePicker`, `ClientPicker`, `LocationPicker`, `VehiclePicker`.
+- `components/common`: `StatusBadge`, `ActionBar`, `ConfirmationDialog`, `FileUpload`, `ErrorState`, `FormServerError`.
+- `lib/forms.ts`: `applyServerErrors` puts API errors under their form fields.
+- `lib/format.ts`: rupees, dates, percentages and labels for enum values.
 
 ## Page Integration
 
@@ -324,11 +306,11 @@ app/
   dashboard/
     page.tsx  ────imports──→  features/dashboard/components/Dashboard.tsx
 
-  orders/
-    page.tsx  ────imports──→  features/orders/components/Orders.tsx
+  tasks/
+    page.tsx  ────imports──→  features/tasks/components/TasksFeature.tsx
 ```
 
-Pages should be minimal - just import the feature component and render it (with RoleGuard if needed).
+Pages should be minimal - just import the feature component and render it.
 
 ## Development Checklist
 
@@ -354,7 +336,7 @@ When building a new feature:
 3. **Integration**
    - [ ] Export from feature index.ts
    - [ ] Import main component in page.tsx
-   - [ ] Wrap in RoleGuard if needed
+   - [ ] Add the page with its permission to lib/constants/navigation.ts
    - [ ] Add common components to components/common
    - [ ] Add shared types to types/
    - [ ] Add shared constants to lib/constants
@@ -364,7 +346,7 @@ When building a new feature:
    - [ ] Test API calls
    - [ ] Test hook logic
    - [ ] Test components
-   - [ ] Test role guards
+   - [ ] Test what users without the permission see
 
 ## Common Mistakes to Avoid
 
@@ -375,7 +357,7 @@ When building a new feature:
 - Put feature slices in `lib/redux/`
 - Create multiple hooks for one feature
 - Import from internal folders
-- Forget to wrap protected features in RoleGuard
+- Check role names instead of permissions
 
 ✅ **DO:**
 

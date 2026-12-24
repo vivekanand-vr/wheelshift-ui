@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { useState } from "react";
+import { getApiErrorInfo } from "@/lib/api";
 
 export function ReactQueryProvider({
   children,
@@ -18,7 +19,11 @@ export function ReactQueryProvider({
             // above 0 to avoid refetching immediately on the client
             staleTime: 60 * 1000, // 1 minute
             refetchOnWindowFocus: false,
-            retry: 1,
+            // No access or a missing record will not change by asking again
+            retry: (failures, error) => {
+              const { status } = getApiErrorInfo(error);
+              return failures < 1 && !(status && status < 500);
+            },
           },
         },
       })

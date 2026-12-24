@@ -19,12 +19,12 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "mb-4 flex items-center justify-between space-y-2",
+        "mb-4 flex flex-wrap items-center justify-between space-y-2 gap-x-4",
         className
       )}
     >
       <div>
-        <Typography variant="h2" className="text-3xl tracking-tight">
+        <Typography variant="h2" as="h1" className="text-3xl tracking-tight">
           {title}
         </Typography>
         {description && (

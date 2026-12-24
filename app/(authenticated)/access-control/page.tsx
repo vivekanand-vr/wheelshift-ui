@@ -1,6 +1,8 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { AccessMatrix } from "@/features/access-control";
+
+export const metadata: Metadata = { title: "Roles and permissions" };
 
 export default function AccessControlPage() {
-  // Redirect to the roles page by default
-  redirect("/access-control/roles");
+  return <AccessMatrix />;
 }

@@ -1,8 +1,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { REHYDRATE } from "redux-persist";
+import { getApiErrorMessage } from "@/lib/api";
 import { authApi } from "../api";
 import type { AuthState, LoginCredentials, User } from "../types";
-import type { UserRole } from "@/types";
 
 const initialState: AuthState = {
   user: null,
@@ -10,33 +10,6 @@ const initialState: AuthState = {
   isLoading: false,
   error: null,
 };
-
-/**
- * Maps backend role array to a single frontend UserRole
- * Priority: SUPER_ADMIN > ADMIN > SALES > INSPECTOR > FINANCE > STORE_MANAGER > USER
- * @param roles - Array of role strings from backend
- * @returns Single UserRole for the frontend
- */
-const mapRole = (roles: string[]): UserRole => {
-  if (roles.includes("SUPER_ADMIN")) return "SUPER_ADMIN";
-  if (roles.includes("ADMIN")) return "ADMIN";
-  if (roles.includes("SALES")) return "SALES";
-  if (roles.includes("INSPECTOR")) return "INSPECTOR";
-  if (roles.includes("FINANCE")) return "FINANCE";
-  if (roles.includes("STORE_MANAGER")) return "STORE_MANAGER";
-  return "USER";
-};
-
-/**
- * Transforms backend user response to frontend User type
- * Adds the mapped role to the user object
- * @param response - User data from backend API
- * @returns Transformed User object with role
- */
-const transformUser = (response: any): User => ({
-  ...response,
-  role: mapRole(response.roles),
-});
 
 /**
  * Async thunk for user login
@@ -48,10 +21,9 @@ export const loginAsync = createAsyncThunk(
   "auth/login",
   async (credentials: LoginCredentials, { rejectWithValue }) => {
     try {
-      const response = await authApi.login(credentials);
-      return transformUser(response);
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || "Login failed");
+      return await authApi.login(credentials);
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessage(error, "Login failed"));
     }
   }
 );
@@ -80,11 +52,10 @@ export const checkAuthAsync = createAsyncThunk(
   "auth/checkAuth",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await authApi.getCurrentUser();
-      return transformUser(response);
-    } catch (error: any) {
+      return await authApi.getCurrentUser();
+    } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message || "Authentication failed"
+        getApiErrorMessage(error, "Authentication failed")
       );
     }
   }

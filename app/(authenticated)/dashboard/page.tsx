@@ -1,16 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { DashboardFeature } from "@/features/dashboard";
 
-import { DashboardContainer } from "@/features/dashboard";
-import { Container, PageHeader } from "@/components/common";
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default function DashboardPage() {
-  return (
-    <Container>
-      <PageHeader
-        title="Dashboard"
-        description="Overview of your activities and metrics"
-      />
-      <DashboardContainer />
-    </Container>
-  );
+  return <DashboardFeature />;
 }

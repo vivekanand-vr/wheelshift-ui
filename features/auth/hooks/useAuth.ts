@@ -2,11 +2,15 @@
 
 import { useAppDispatch, useAppSelector } from "@/lib/redux/store";
 import type { RootState } from "@/lib/redux/store";
-import { logoutAsync, checkAuthAsync, clearError, setUser } from "../store";
+import { checkAuthAsync, clearError, setUser } from "../store";
+import { getApiErrorMessage } from "@/lib/api";
+import { pageAfterLogin } from "@/lib/returnTo";
 import type { LoginCredentials } from "../types";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useLoginMutation, useLogoutMutation } from "../api/mutations";
 import { toast } from "sonner";
+import { useEndSession } from "./useEndSession";
 import { useCallback } from "react";
 
 /**
@@ -26,23 +30,30 @@ export const useAuth = () => {
   const dispatch = useAppDispatch();
   const auth = useAppSelector((state: RootState) => state.auth);
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const endSession = useEndSession();
 
   /**
    * Login mutation with state management and navigation
    */
   const loginMutation = useLoginMutation({
     onSuccess: (user) => {
+      // Nothing cached for an earlier user may reach this one
+      queryClient.clear();
+
       // Update Redux state with user data
       dispatch(setUser(user));
 
       // Show success message
       toast.success("Login successful!");
 
-      // Navigate to dashboard
-      router.push("/dashboard");
+      router.push(pageAfterLogin(window.location.search));
     },
     onError: (error: Error) => {
-      const errorMessage = error.message || "Login failed. Please try again.";
+      const errorMessage = getApiErrorMessage(
+        error,
+        "Login failed. Please try again."
+      );
 
       // Show error notification
       toast.error(errorMessage);
@@ -56,22 +67,9 @@ export const useAuth = () => {
    * Logout mutation with cleanup and navigation
    */
   const logoutMutation = useLogoutMutation({
-    onSuccess: async () => {
-      // Clear Redux state
-      dispatch(logoutAsync());
-
-      // Clear access token and local storage
-      if (typeof window !== "undefined") {
-        const { removeAccessToken } = await import("@/lib/api/axios");
-        removeAccessToken();
-        localStorage.removeItem("persist:root");
-      }
-
-      // Show success message
+    onSuccess: () => {
+      endSession();
       toast.success("Logged out successfully");
-
-      // Navigate to login page
-      router.push("/login");
     },
     onError: (error: Error) => {
       toast.error("Logout failed. Please try again.");

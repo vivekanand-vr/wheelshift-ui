@@ -1,14 +1,8 @@
-import { Container, PageHeader } from "@/components/common";
-import { TasksContainer } from "@/features/tasks";
+import type { Metadata } from "next";
+import { TasksFeature } from "@/features/tasks";
+
+export const metadata: Metadata = { title: "Tasks" };
 
 export default function TasksPage() {
-  return (
-    <Container>
-      <PageHeader
-        title="Tasks"
-        description="Manage and track your tasks efficiently"
-      />
-      <TasksContainer />
-    </Container>
-  );
+  return <TasksFeature />;
 }

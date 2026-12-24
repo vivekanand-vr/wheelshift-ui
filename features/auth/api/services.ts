@@ -1,6 +1,5 @@
-import { api } from "@/lib/api/axios";
+import { api, removeAccessToken, setAccessToken, unwrap } from "@/lib/api";
 import type { LoginCredentials, LoginResponse, User } from "../types";
-import type { UserRole } from "@/types";
 import type { ApiResponse } from "@/types";
 
 /**
@@ -10,23 +9,6 @@ import type { ApiResponse } from "@/types";
  * These functions should only handle HTTP requests and responses.
  * No business logic, state management, or side effects should be here.
  */
-
-// Map backend roles to frontend roles
-const mapRole = (roles: string[]): UserRole => {
-  if (roles.includes("SUPER_ADMIN")) return "SUPER_ADMIN";
-  if (roles.includes("ADMIN")) return "ADMIN";
-  if (roles.includes("SALES")) return "SALES";
-  if (roles.includes("INSPECTOR")) return "INSPECTOR";
-  if (roles.includes("FINANCE")) return "FINANCE";
-  if (roles.includes("STORE_MANAGER")) return "STORE_MANAGER";
-  return "USER";
-};
-
-// Transform backend response to frontend User type
-const transformUser = (response: LoginResponse): User => ({
-  ...response,
-  role: mapRole(response.roles),
-});
 
 /**
  * Auth API Services
@@ -38,15 +20,14 @@ export const authApi = {
    * @returns Authenticated user data with access token
    */
   login: async (credentials: LoginCredentials): Promise<User> => {
-    const response = await api.post<LoginResponse>("/auth/login", credentials);
+    const { accessToken, ...user } = unwrap(
+      await api.post<ApiResponse<LoginResponse>>("/auth/login", credentials)
+    );
 
     // Store JWT access token
-    if (response.data.accessToken) {
-      const { setAccessToken } = await import("@/lib/api/axios");
-      setAccessToken(response.data.accessToken);
-    }
+    setAccessToken(accessToken);
 
-    return transformUser(response.data);
+    return user;
   },
 
   /**
@@ -57,8 +38,29 @@ export const authApi = {
     await api.post("/auth/logout");
 
     // Remove JWT access token
-    const { removeAccessToken } = await import("@/lib/api/axios");
     removeAccessToken();
+  },
+
+  /** Signs out every device of the user, this one included. */
+  logoutAll: () => api.post("/auth/logout-all"),
+
+  /** Answers the same whether or not the address is known. */
+  forgotPassword: (email: string) =>
+    api.post("/auth/forgot-password", { email }),
+
+  /** Sets the password with the token of a reset or an invitation. */
+  resetPassword: (token: string, newPassword: string) =>
+    api.post("/auth/reset-password", { token, newPassword }),
+
+  /** Signs out the other devices; this one goes on with a new token. */
+  changePassword: async (currentPassword: string, newPassword: string) => {
+    const { accessToken } = unwrap(
+      await api.put<ApiResponse<LoginResponse>>("/auth/me/password", {
+        currentPassword,
+        newPassword,
+      })
+    );
+    setAccessToken(accessToken);
   },
 
   /**
@@ -66,16 +68,6 @@ export const authApi = {
    * @returns Current user data
    */
   getCurrentUser: async (): Promise<User> => {
-    try {
-      const response = await api.get<ApiResponse<LoginResponse>>("/auth/me");
-      console.log("getCurrentUser response:", response.data);
-      return transformUser(response.data.data);
-    } catch (error: any) {
-      console.error(
-        "getCurrentUser error:",
-        error.response?.data || error.message
-      );
-      throw error;
-    }
+    return unwrap(await api.get<ApiResponse<User>>("/auth/me"));
   },
 };
