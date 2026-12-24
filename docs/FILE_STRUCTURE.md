@@ -17,7 +17,8 @@ wheelshift-ui/
 │   │   ├── 📂 locations/          # List and [id]
 │   │   ├── 📂 reservations/, sales/ # List and [id]
 │   │   ├── 📂 vehicle-models/     # Models of both kinds
-│   │   └── …                      # Placeholders: transactions, calendar, employees, audit-log,
+│   │   ├── 📂 transactions/       # List and [id]
+│   │   └── …                      # Placeholders: calendar, employees, audit-log,
 │   │                              # settings/templates, notifications, profile
 │   │
 │   ├── 📂 api/                     # API routes
@@ -50,6 +51,7 @@ wheelshift-ui/
 │   ├── 📂 notifications/           # Unread count
 │   ├── 📂 reservations/            # Vehicles held for a client, lead conversion
 │   ├── 📂 sales/                   # Completed and direct sales, totals
+│   ├── 📂 transactions/            # Ledger with totals and receipts
 │   ├── 📂 vehicle-models/          # Makes, models and variants, ModelPicker
 │   ├── 📂 vehicles/                # Cars and motorcycles
 │   │

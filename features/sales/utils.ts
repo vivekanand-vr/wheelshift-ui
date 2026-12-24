@@ -1,6 +1,6 @@
+import { PAYMENT_METHODS } from "@/lib/constants";
 import { today, type FieldDef } from "@/lib/fields";
 
-export const PAYMENT_METHODS = ["CASH", "LOAN", "CHEQUE", "ONLINE"];
 /** What the API uses too when none is given */
 export const DEFAULT_COMMISSION_RATE = 5;
 
@@ -39,15 +39,6 @@ const terms: FieldDef[] = [
 /** A reservation is sold now; any other sale has a date. */
 export const saleFields = (hasDate: boolean) =>
   hasDate ? [date, ...terms] : terms;
-
-/**
- * The moment of a sale on the given day. The API refuses the future, so today
- * allows for a clock that runs a little fast.
- */
-export const saleMoment = (day: string, now = new Date()) =>
-  day === today()
-    ? new Date(now.getTime() - 60_000).toISOString()
-    : new Date(`${day}T12:00:00`).toISOString();
 
 export interface SaleSums {
   difference?: number;

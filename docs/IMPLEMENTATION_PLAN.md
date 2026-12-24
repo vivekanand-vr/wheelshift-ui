@@ -4,7 +4,7 @@ Web app only; the mobile app is a separate product. Screen IDs (V1, L2, …) ref
 
 ## 1. Where we are
 
-Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after Stage 5.
+Checked on 23 December 2026 in a browser against the running backend, with all six demo users, after Stage 6.
 
 | UI area             | State     | Notes                                                                                                                                                      |
 | ------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,6 +17,7 @@ Checked on 23 December 2026 in a browser against the running backend, with all s
 | Inspections         | Works     | Cars to inspect, history, form, detail, and the tab on the vehicle page                                                                                    |
 | Clients, leads      | Works     | Lists, forms, details, assign and respond. The AI score is hidden while the AI service is off                                                              |
 | Reservations, sales | Works     | Convert a lead, deposit, cancel, complete the sale, direct sale, edit and delete, for cars and motorcycles                                                 |
+| Transactions        | Works     | Totals by period, filters, receipts, add, edit and delete. Rows of a sale are locked                                                                       |
 | Placeholders        | Not built | Every other page in the menu, plus Notifications and Profile                                                                                               |
 
 ### Backend bugs fixed in Stage 0
@@ -89,7 +90,7 @@ Each stage ends with something usable. Build them in order; later screens reuse 
 
 ### Stage 6: Finance
 
-- [ ] Transactions with summary, filters and receipts (F1, F2). Rows created by a sale are locked
+- [x] Transactions with summary, filters and receipts (F1, F2). Rows created by a sale are locked
 
 **Done when:** finance sees the ledger row of a sale and adds a repair cost.
 

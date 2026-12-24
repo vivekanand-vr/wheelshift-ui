@@ -10,14 +10,9 @@ import {
 } from "@/features/reservations/utils";
 import { salesRequest } from "@/features/sales/api";
 import { SaleSummary } from "@/features/sales/components/SaleSummary";
-import {
-  periodOf,
-  saleFields,
-  saleMoment,
-  sumsOf,
-} from "@/features/sales/utils";
+import { periodOf, saleFields, sumsOf } from "@/features/sales/utils";
 import { summaryOption, vehicleIdOf } from "@/features/vehicles/utils";
-import { checkFields, dayOf, today } from "@/lib/fields";
+import { checkFields, dayOf, momentOn, today } from "@/lib/fields";
 
 const now = new Date("2026-12-23T10:00:00Z");
 const after = (hours: number) =>
@@ -109,8 +104,8 @@ describe("sale", () => {
   });
 
   it("is never in the future", () => {
-    expect(new Date(saleMoment(today())).getTime()).toBeLessThan(Date.now());
-    expect(dayOf(saleMoment("2026-01-31"))).toBe("2026-01-31");
+    expect(new Date(momentOn(today())).getTime()).toBeLessThan(Date.now());
+    expect(dayOf(momentOn("2026-01-31"))).toBe("2026-01-31");
     const values = {
       saleDate: "2999-01-01",
       salePrice: "0",

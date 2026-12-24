@@ -34,7 +34,7 @@ export function FinanceDashboard({ data }: { data: FinanceDashboardData }) {
           label="Revenue, all time"
           value={formatMoney(overview?.totalRevenue)}
           icon={TrendingUp}
-          href="/transactions"
+          href="/transactions?transactionType=SALE"
         />
         <KpiCard
           label="Expenses, all time"
@@ -73,7 +73,9 @@ export function FinanceDashboard({ data }: { data: FinanceDashboardData }) {
                   enumLabel(transaction.transactionType),
                 detail: `${enumLabel(transaction.transactionType)} · ${formatDate(transaction.transactionDate)}`,
                 aside: formatMoney(transaction.amount),
-                href: "/transactions",
+                href: transaction.transactionId
+                  ? `/transactions/${transaction.transactionId}`
+                  : "/transactions",
               })
             )}
           />

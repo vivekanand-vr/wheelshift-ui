@@ -1,12 +1,8 @@
-import { ArrowLeftRight } from "lucide-react";
-import { ModulePlaceholder } from "@/components/common";
+import type { Metadata } from "next";
+import { TransactionsFeature } from "@/features/transactions";
+
+export const metadata: Metadata = { title: "Transactions" };
 
 export default function TransactionsPage() {
-  return (
-    <ModulePlaceholder
-      title="Transactions"
-      description="Money in and out"
-      icon={ArrowLeftRight}
-    />
-  );
+  return <TransactionsFeature />;
 }

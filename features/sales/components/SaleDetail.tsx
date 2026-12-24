@@ -42,6 +42,7 @@ function LedgerCard({ id }: { id: number }) {
           empty="No ledger row"
           rows={data.content.map((row) => ({
             key: row.id,
+            href: `/transactions/${row.id}`,
             title: enumLabel(row.transactionType),
             detail: [
               formatDate(row.transactionDate),

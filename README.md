@@ -50,6 +50,7 @@ This is a modern web application built with Next.js 16, React 19, and TypeScript
 - [Inspections](./docs/features/inspections/README.md) - Queue, history and the inspection forms
 - [Clients and leads](./docs/features/clients-leads/README.md) - Clients, their inquiries and the answers
 - [Reservations and sales](./docs/features/reservations-sales/README.md) - From lead to deposit to sale
+- [Transactions](./docs/features/transactions/README.md) - The ledger, its totals and receipts
 
 **General Documentation**
 

@@ -65,6 +65,15 @@ export const dayOf = (time: string | Date) =>
 /** Today as the API writes dates, in the time zone of the user */
 export const today = () => dayOf(new Date());
 
+/**
+ * A moment on the given day, for records that may not lie in the future. Today
+ * allows for a clock that runs a little fast.
+ */
+export const momentOn = (day: string, now = new Date()) =>
+  day === dayOf(now)
+    ? new Date(now.getTime() - 60_000).toISOString()
+    : new Date(`${day}T12:00:00`).toISOString();
+
 const isNumeric = ({ type }: FieldDef) =>
   ["integer", "year", "decimal", "money"].includes(type);
 

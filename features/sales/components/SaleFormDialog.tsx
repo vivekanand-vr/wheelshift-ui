@@ -37,6 +37,7 @@ import {
   checkFields,
   dayOf,
   formatField,
+  momentOn,
   problemsResolver,
   toRequest,
   today,
@@ -45,7 +46,7 @@ import {
 } from "@/lib/fields";
 import { applyServerErrors } from "@/lib/forms";
 import { useCreateSale, useUpdateSale, type Sale } from "../api";
-import { DEFAULT_COMMISSION_RATE, saleFields, saleMoment } from "../utils";
+import { DEFAULT_COMMISSION_RATE, saleFields } from "../utils";
 import { SaleSummary, Warning } from "./SaleSummary";
 
 interface FormValues extends Parties {
@@ -125,7 +126,7 @@ function SaleDialog({ reservation, sale, save, onClose }: SaleDialogProps) {
       return;
     }
     const body = toRequest(fields, input.values, saved);
-    if (body.saleDate) body.saleDate = saleMoment(input.values.saleDate);
+    if (body.saleDate) body.saleDate = momentOn(input.values.saleDate);
     const files = input.files.map((file) => file.fileId);
     if (files.join() !== initial.files.map((file) => file.fileId).join()) {
       body.saleDocumentIds = files;
