@@ -1,42 +1,21 @@
 import type { ReactNode } from "react";
-import { Card } from "@/components/ui/card";
-import { Typography } from "@/components/ui/typography";
-import { cn } from "@/lib/utils";
 import { MaybeLink } from "@/components/common/MaybeLink";
+import { SectionCard } from "@/components/common/SectionCard";
 
 interface WidgetProps {
   title: string;
   description?: string;
   children: ReactNode;
-  className?: string;
 }
 
-export function Widget({
-  title,
-  description,
-  children,
-  className,
-}: WidgetProps) {
-  return (
-    <Card className={cn("gap-4 p-5", className)}>
-      <div>
-        <Typography variant="h6" as="h2">
-          {title}
-        </Typography>
-        {description && (
-          <Typography variant="muted" className="text-xs">
-            {description}
-          </Typography>
-        )}
-      </div>
-      {children}
-    </Card>
-  );
+export function Widget(props: WidgetProps) {
+  return <SectionCard {...props} />;
 }
 
+/** Cards in columns. The last one widens, so a row never ends in a gap. */
 export function WidgetGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 2xl:grid-cols-3 2xl:[&>:last-child:nth-child(3n+1)]:col-span-3 2xl:[&>:last-child:nth-child(3n+2)]:col-span-2 lg:max-2xl:[&>:last-child:nth-child(odd)]:col-span-2">
       {children}
     </div>
   );
@@ -45,9 +24,9 @@ export function WidgetGrid({ children }: { children: ReactNode }) {
 /** One quiet line for a widget without data */
 export function WidgetEmpty({ children }: { children: ReactNode }) {
   return (
-    <Typography variant="muted" className="py-6 text-center">
+    <p className="text-muted-foreground my-auto py-6 text-center text-sm">
       {children}
-    </Typography>
+    </p>
   );
 }
 
@@ -70,7 +49,7 @@ export function WidgetList({
   if (rows.length === 0) return <WidgetEmpty>{empty}</WidgetEmpty>;
 
   return (
-    <ul className="-mx-2 divide-y">
+    <ul className="-mx-2 -my-2 divide-y">
       {rows.map((row) => (
         <li key={row.key}>
           <MaybeLink
@@ -86,7 +65,7 @@ export function WidgetList({
               )}
             </div>
             {row.aside !== undefined && (
-              <div className="shrink-0 text-right text-sm tabular-nums">
+              <div className="shrink-0 text-right text-sm font-medium tabular-nums">
                 {row.aside}
               </div>
             )}

@@ -75,7 +75,8 @@ wheelshift-ui/
 │   ├── 📂 common/                  # Common reusable components
 │   │   ├── Container.tsx          # ⭐ Consistent page container
 │   │   ├── PageHeader.tsx         # Page header component
-│   │   ├── Section.tsx            # Section wrapper
+│   │   ├── SectionCard.tsx        # Titled card
+│   │   ├── SplitLayout.tsx        # Main part with a narrow column
 │   │   ├── EmptyState.tsx         # Empty state display
 │   │   ├── ConfirmationDialog.tsx # Confirmation dialog
 │   │   ├── StatusBadge.tsx        # Colored status label
@@ -122,7 +123,7 @@ wheelshift-ui/
 │   │   └── axios.ts               # ⭐ Configured Axios instance
 │   │
 │   ├── 📂 constants/               # ⭐ Application-wide constants
-│   │   ├── colors.ts              # Theme color system
+│   │   ├── colors.ts              # Theme mode type
 │   │   ├── navigation.ts          # Menu and page permissions
 │   │   ├── status.ts              # Status colors
 │   │   └── index.ts               # Constants exports
@@ -367,7 +368,7 @@ If authenticated route → Check auth state
 | Create feature       | `features/[name]/`                    |
 | Add common component | `components/common/`                  |
 | Modify sidebar nav   | `lib/constants/navigation.ts`         |
-| Change theme colors  | `lib/constants/colors.ts`             |
+| Change theme colors  | `app/globals.css`                     |
 | Auth logic           | `features/auth/hooks/useAuth.ts`      |
 | Role permissions     | `lib/rbac/permissions.ts`             |
 | API config           | `lib/api/axios.ts`                    |

@@ -9,6 +9,7 @@ import {
   ErrorState,
   FieldInputs,
   FormServerError,
+  ToneBadge,
 } from "@/components/common";
 import { EmployeePicker, type EmployeeOption } from "@/components/pickers";
 import { Button } from "@/components/ui/button";
@@ -146,9 +147,9 @@ function ShareForm({ type, id }: RecordProps) {
       >
         <FormServerError />
         <div className="grid items-start gap-4 sm:grid-cols-2">
-          <FieldInputs fields={[WITH]} className="sm:grid-cols-1" />
+          <FieldInputs fields={[WITH]} columns={1} />
           {toRole ? (
-            <FieldInputs fields={[roleField]} className="sm:grid-cols-1" />
+            <FieldInputs fields={[roleField]} columns={1} />
           ) : (
             <FormField
               control={form.control}
@@ -157,7 +158,10 @@ function ShareForm({ type, id }: RecordProps) {
                 <FormItem className="min-w-0">
                   <FormLabel htmlFor="share-employee">
                     <span>
-                      Employee<span aria-hidden>*</span>
+                      Employee
+                      <span aria-hidden className="text-destructive">
+                        *
+                      </span>
                     </span>
                   </FormLabel>
                   <EmployeePicker
@@ -174,12 +178,12 @@ function ShareForm({ type, id }: RecordProps) {
             />
           )}
         </div>
-        <FieldInputs fields={[ACCESS]} className="sm:grid-cols-1" />
+        <FieldInputs fields={[ACCESS]} columns={1} />
         <p className="text-muted-foreground text-sm">
           Read opens this record. Write and Admin also allow editing it. Nobody
           can delete it by a share.
         </p>
-        <FieldInputs fields={[REASON]} className="sm:grid-cols-1" />
+        <FieldInputs fields={[REASON]} columns={1} />
         <Button type="submit" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? "Sharing…" : "Share"}
         </Button>
@@ -207,7 +211,7 @@ function ShareRow({ share, onRemove }: { share: Share; onRemove: () => void }) {
           </div>
         )}
       </div>
-      <span className="text-sm">{enumLabel(share.access)}</span>
+      <ToneBadge tone="info">{enumLabel(share.access)}</ToneBadge>
       <Button
         variant="ghost"
         size="icon-sm"

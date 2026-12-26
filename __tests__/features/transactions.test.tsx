@@ -20,7 +20,7 @@ describe("transactions", () => {
     expect(signedAmount("FEE", 100)).toBe("₹100");
     expect(signedAmount("SALE", 0)).toBe("₹0");
     render(<Amount type="SALE" amount={10} />);
-    expect(screen.getByText("+₹10")).toHaveClass("text-green-700");
+    expect(screen.getByText("+₹10")).toHaveClass("text-success");
   });
 
   it("offers every type but Sale, which only sales create", () => {

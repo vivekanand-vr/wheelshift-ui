@@ -1,25 +1,18 @@
-/** The five status colours. Colour always comes with its text label. */
+/**
+ * The five tones. `badge` is a soft fill with its text, `dot` a small full mark.
+ * Colour always comes with a text label.
+ */
 export const TONES = {
   neutral: {
-    badge:
-      "bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300",
-    dot: "bg-neutral-500",
+    badge: "bg-secondary text-secondary-foreground",
+    dot: "bg-muted-foreground",
   },
-  info: {
-    badge: "bg-blue-200 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
-    dot: "bg-blue-500",
-  },
-  success: {
-    badge: "bg-green-200 text-green-800 dark:bg-green-900 dark:text-green-300",
-    dot: "bg-green-500",
-  },
-  warning: {
-    badge: "bg-amber-200 text-amber-800 dark:bg-amber-900 dark:text-amber-300",
-    dot: "bg-amber-500",
-  },
+  info: { badge: "bg-info-soft text-info", dot: "bg-info" },
+  success: { badge: "bg-success-soft text-success", dot: "bg-success" },
+  warning: { badge: "bg-warning-soft text-warning", dot: "bg-warning" },
   danger: {
-    badge: "bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200",
-    dot: "bg-red-500",
+    badge: "bg-destructive-soft text-destructive",
+    dot: "bg-destructive",
   },
 } as const;
 

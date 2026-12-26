@@ -206,10 +206,11 @@ function ThemeToggle() {
 Classes automatically adapt to the theme:
 
 ```tsx
-<div className="bg-white text-black dark:bg-neutral-900 dark:text-white">
-  Content adapts to theme
-</div>
+<div className="bg-card text-foreground">Content adapts to theme</div>
 ```
+
+Colours, text sizes and page building blocks are described in
+[docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 
 ## Environment Configuration
 

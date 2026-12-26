@@ -1,13 +1,12 @@
-import { Badge } from "@/components/ui/badge";
-import { TONES } from "@/lib/constants";
+import { ToneBadge } from "@/components/common/StatusBadge";
 import type { LeadScore } from "../types";
 import { scoreTone } from "../utils";
 
 /** "Hot 82" */
 export function ScoreBadge({ score }: { score: LeadScore }) {
   return (
-    <Badge className={TONES[scoreTone(score)].badge}>
+    <ToneBadge tone={scoreTone(score)}>
       {score.priority} {score.score}
-    </Badge>
+    </ToneBadge>
   );
 }

@@ -87,7 +87,7 @@ export function InspectionQueue() {
             header: "",
             align: "right" as const,
             cell: (car: Vehicle) => (
-              <Button asChild variant="outline">
+              <Button asChild variant="outline" size="sm">
                 <Link
                   href={newInspectionPath("car", car.id)}
                   aria-label={`Inspect ${car.name}`}
@@ -135,7 +135,7 @@ export function InspectionQueue() {
         rowKey={(car) => car.id}
         noun="cars"
         empty={{
-          icon: <ClipboardCheck className="h-10 w-10" />,
+          icon: <ClipboardCheck />,
           title: "Nothing to inspect",
           description: `Every car in stock was inspected in the last ${days} days.`,
         }}

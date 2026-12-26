@@ -43,7 +43,7 @@ export function RolesTab({ employee }: { employee: Employee }) {
           Without a role {employee.name} can sign in but not open any records.
         </Warning>
       )}
-      <Card className="gap-0 py-0">
+      <Card className="gap-0 overflow-hidden py-0">
         <ul className="divide-y">
           {roles.map((role) => (
             <li
@@ -80,7 +80,7 @@ export function RolesTab({ employee }: { employee: Employee }) {
       </Card>
       <MaybeLink
         href="/access-control"
-        className="w-fit rounded-sm text-sm underline underline-offset-4"
+        className="text-link w-fit rounded-sm text-sm font-medium underline-offset-4 hover:underline"
       >
         See what each role may do
       </MaybeLink>

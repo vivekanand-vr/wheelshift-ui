@@ -90,7 +90,7 @@ export function CalendarFeature() {
     hrefWith({ date: moveDay(view, current, direction) });
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Calendar"
         description="Test drives, viewings, deliveries and other appointments"
@@ -119,7 +119,7 @@ export function CalendarFeature() {
             </Link>
           </Button>
         </div>
-        <h2 className="text-lg font-semibold" aria-live="polite">
+        <h2 className="text-lg font-semibold tracking-tight" aria-live="polite">
           {titleOfView(view, current)}
         </h2>
         {!isPhone && (
@@ -169,7 +169,7 @@ export function CalendarFeature() {
       ) : !data ? (
         <Skeleton className="h-[32rem]" />
       ) : (
-        <div className={cn("space-y-4", isPlaceholderData && "opacity-60")}>
+        <div className={cn("space-y-5", isPlaceholderData && "opacity-60")}>
           <Current
             days={days}
             current={current}

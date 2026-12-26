@@ -5,18 +5,17 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
-  BackLink,
   Container,
   ErrorState,
   FieldInputs,
   FileUpload,
   FormServerError,
   PageHeader,
+  SectionCard,
 } from "@/components/common";
 import { Error403 } from "@/components/error";
 import { VehiclePicker, type VehicleOption } from "@/components/pickers";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Form, FormField, FormItem } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,7 +32,6 @@ import {
 import { problemsResolver } from "@/lib/fields";
 import { applyServerErrors } from "@/lib/forms";
 import { useCan } from "@/lib/rbac";
-import { cn } from "@/lib/utils";
 import { useInspection, useSaveInspection } from "../api";
 import { INSPECTION_FIELDS } from "../fields";
 import {
@@ -44,23 +42,6 @@ import {
   type InspectionFormValues,
 } from "../form";
 import type { Inspection } from "../types";
-
-function FormCard({
-  title,
-  className,
-  children,
-}: {
-  title: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <Card className={cn("gap-5 p-6 lg:col-start-1", className)}>
-      <h2 className="font-semibold">{title}</h2>
-      {children}
-    </Card>
-  );
-}
 
 interface InspectionFormBodyProps {
   kind: VehicleKind;
@@ -161,32 +142,32 @@ function InspectionFormBody({
       <form
         noValidate
         onSubmit={form.handleSubmit(submit)}
-        className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+        className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]"
       >
-        <FormCard title="Vehicle">
+        <SectionCard title="Vehicle" className="lg:col-start-1">
           {vehicle}
           <FieldInputs fields={fields.date} />
-        </FormCard>
-        <FormCard title="Checklist">
+        </SectionCard>
+        <SectionCard title="Checklist" className="lg:col-start-1">
           <FieldInputs fields={fields.checklist} />
-        </FormCard>
+        </SectionCard>
         {/* Beside the form on a wide screen, between its parts on a phone */}
-        <FormCard
+        <SectionCard
           title="Photos and report"
           className="lg:col-start-2 lg:row-span-4 lg:row-start-1"
         >
           {files("photos", "Photos")}
           {files("report", "Report file")}
           {fields.report.length > 0 && (
-            <FieldInputs fields={fields.report} className="sm:grid-cols-1" />
+            <FieldInputs fields={fields.report} columns={1} />
           )}
-        </FormCard>
-        <FormCard title="Repairs">
+        </SectionCard>
+        <SectionCard title="Repairs" className="lg:col-start-1">
           <FieldInputs fields={fields.repairs} />
-        </FormCard>
-        <FormCard title="Result">
+        </SectionCard>
+        <SectionCard title="Result" className="lg:col-start-1">
           <FieldInputs fields={fields.result} />
-        </FormCard>
+        </SectionCard>
 
         <div className="space-y-3 lg:col-start-1">
           <FormServerError />
@@ -253,7 +234,14 @@ export function NewInspection({ preset }: NewInspectionProps) {
 
   const picker = (
     <div className="space-y-2">
-      <Label htmlFor="inspection-vehicle">Car or motorcycle*</Label>
+      <Label htmlFor="inspection-vehicle">
+        <span>
+          Car or motorcycle
+          <span aria-hidden className="text-destructive">
+            *
+          </span>
+        </span>
+      </Label>
       <VehiclePicker
         id="inspection-vehicle"
         only="unsold"
@@ -269,8 +257,10 @@ export function NewInspection({ preset }: NewInspectionProps) {
 
   return (
     <Container>
-      <BackLink href={back.href} label={back.label ?? "Vehicle"} />
-      <PageHeader title="New inspection" />
+      <PageHeader
+        back={{ href: back.href, label: back.label ?? "Vehicle" }}
+        title="New inspection"
+      />
       {error ? (
         <ErrorState
           error={error}
@@ -289,10 +279,7 @@ export function NewInspection({ preset }: NewInspectionProps) {
           back={back.href}
         />
       ) : (
-        <Card className="gap-5 p-6">
-          <h2 className="font-semibold">Vehicle</h2>
-          {picker}
-        </Card>
+        <SectionCard title="Vehicle">{picker}</SectionCard>
       )}
     </Container>
   );
@@ -312,8 +299,10 @@ export function EditInspection({ kind, id }: EditInspectionProps) {
 
   return (
     <Container>
-      <BackLink href={back} label="Inspection" />
-      <PageHeader title="Edit inspection" />
+      <PageHeader
+        back={{ href: back, label: "Inspection" }}
+        title="Edit inspection"
+      />
       {error ? (
         <ErrorState
           error={error}

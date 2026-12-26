@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 import type { Location } from "../api";
 
 const FILLS = {
-  normal: ["bg-primary-600", "bg-primary-300"],
-  warning: ["bg-amber-600", "bg-amber-300"],
-  full: ["bg-red-600", "bg-red-300"],
+  normal: ["bg-chart-1", "bg-chart-1/45"],
+  warning: ["bg-warning", "bg-warning/45"],
+  full: ["bg-destructive", "bg-destructive/45"],
 };
 
 const NEARLY_FULL = 80;
@@ -27,7 +27,7 @@ export function CapacityBar({ location }: { location: Location }) {
     `${total > 0 ? Math.min(100, (count / total) * 100) : 0}%`;
 
   return (
-    <div className="space-y-1.5 text-xs">
+    <div className="space-y-2 text-xs">
       <div className="flex justify-between gap-2 text-sm">
         <span className="font-medium">
           {isFull ? "Full" : `${formatNumber(free)} free`}
@@ -37,7 +37,7 @@ export function CapacityBar({ location }: { location: Location }) {
         </span>
       </div>
       <div
-        className="bg-muted flex h-2 gap-0.5 overflow-hidden rounded-full"
+        className="bg-secondary flex h-2 gap-0.5 overflow-hidden rounded-full"
         aria-hidden
       >
         {cars > 0 && (
@@ -59,7 +59,7 @@ export function CapacityBar({ location }: { location: Location }) {
           { label: "Motorcycles", count: motorcycles, fill: motorcycleFill },
         ].map(({ label, count, fill }) => (
           <span key={label} className="flex items-center gap-1.5">
-            <span className={cn("h-2 w-2 rounded-full", fill)} aria-hidden />
+            <span className={cn("size-2 rounded-full", fill)} aria-hidden />
             {label} {formatNumber(count)}
           </span>
         ))}

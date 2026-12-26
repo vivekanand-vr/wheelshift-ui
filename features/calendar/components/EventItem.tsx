@@ -3,7 +3,14 @@ import { summaryName } from "@/features/vehicles/utils";
 import { enumLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CalendarEvent } from "../api";
-import { EVENT_TYPES, nameOf, timesOf, TYPE_COLORS, typeOf } from "../utils";
+import {
+  EVENT_TYPES,
+  nameOf,
+  timesOf,
+  TYPE_COLORS,
+  TYPE_TINTS,
+  typeOf,
+} from "../utils";
 
 interface EventItemProps {
   event: CalendarEvent;
@@ -25,16 +32,15 @@ export function EventChip({ event, onOpen }: EventItemProps) {
       aria-label={describe(event)}
       onClick={() => onOpen(event.id)}
       className={cn(
-        "bg-muted hover:bg-accent flex w-full items-center gap-1.5 overflow-hidden rounded-sm pr-1.5 text-left text-xs leading-6",
+        "text-foreground flex w-full items-center gap-1.5 overflow-hidden rounded-md pr-1.5 text-left text-xs leading-6 transition-colors",
+        TYPE_TINTS[typeOf(event.type)],
         focusRing
       )}
     >
       <span
         className={cn("w-1 self-stretch", TYPE_COLORS[typeOf(event.type)])}
       />
-      <span className="text-muted-foreground tabular-nums">
-        {timesOf(event).slice(0, 5)}
-      </span>
+      <span className="tabular-nums">{timesOf(event).slice(0, 5)}</span>
       <span className="truncate font-medium">{nameOf(event)}</span>
     </button>
   );
@@ -48,7 +54,7 @@ export function EventCard({ event, onOpen }: EventItemProps) {
       type="button"
       onClick={() => onOpen(event.id)}
       className={cn(
-        "bg-card hover:bg-accent flex w-full overflow-hidden rounded-md border text-left text-sm shadow-xs",
+        "bg-card hover:bg-accent flex w-full overflow-hidden rounded-lg border text-left text-sm shadow-xs transition-colors",
         focusRing
       )}
     >

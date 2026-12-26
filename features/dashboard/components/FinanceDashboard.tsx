@@ -28,18 +28,20 @@ export function FinanceDashboard({ data }: { data: FinanceDashboardData }) {
   } = data;
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       <KpiGrid>
         <KpiCard
           label="Revenue, all time"
           value={formatMoney(overview?.totalRevenue)}
           icon={TrendingUp}
+          tone="success"
           href="/transactions?transactionType=SALE"
         />
         <KpiCard
           label="Expenses, all time"
           value={formatMoney(overview?.totalExpenses)}
           icon={TrendingDown}
+          tone="danger"
           detail="Purchases and repairs"
           href="/transactions"
         />
@@ -53,6 +55,7 @@ export function FinanceDashboard({ data }: { data: FinanceDashboardData }) {
           label="Unpaid deposits"
           value={formatNumber(data.aging?.pendingDeposits)}
           icon={Receipt}
+          tone="warning"
           detail="On active reservations"
           href="/reservations"
         />

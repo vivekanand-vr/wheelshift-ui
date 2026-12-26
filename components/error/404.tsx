@@ -1,9 +1,8 @@
 "use client";
 
 import { FileQuestion } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Typography } from "@/components/ui/typography";
 import { useRouter } from "next/navigation";
+import { ErrorPage, type ErrorAction } from "./ErrorPage";
 
 interface Error404Props {
   /**
@@ -29,10 +28,7 @@ interface Error404Props {
   /**
    * Custom action button
    */
-  customAction?: {
-    label: string;
-    onClick: () => void;
-  };
+  customAction?: ErrorAction;
 }
 
 /**
@@ -49,47 +45,20 @@ export const Error404 = ({
   const router = useRouter();
 
   return (
-    <div className="flex min-h-[60vh] items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6 text-center">
-        {/* Icon */}
-        <div className="flex justify-center">
-          <div className="rounded-full bg-blue-100 p-6 dark:bg-blue-900/20">
-            <FileQuestion className="h-12 w-12 text-blue-600 dark:text-blue-400" />
-          </div>
-        </div>
-
-        {/* Error Code */}
-        <div>
-          <Typography variant="h1" className="text-6xl">
-            404
-          </Typography>
-        </div>
-
-        {/* Title and Description */}
-        <div className="space-y-2">
-          <Typography variant="h3">{title}</Typography>
-          <Typography variant="muted">{description}</Typography>
-        </div>
-
-        {/* Actions */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-          {showBackButton && (
-            <Button variant="outline" onClick={() => router.back()}>
-              Go Back
-            </Button>
-          )}
-          {showHomeButton && (
-            <Button onClick={() => router.push("/dashboard")}>
-              Go to Dashboard
-            </Button>
-          )}
-          {customAction && (
-            <Button variant="secondary" onClick={customAction.onClick}>
-              {customAction.label}
-            </Button>
-          )}
-        </div>
-      </div>
-    </div>
+    <ErrorPage
+      code={404}
+      icon={FileQuestion}
+      tone="info"
+      title={title}
+      description={description}
+      actions={[
+        showHomeButton && {
+          label: "Go to Dashboard",
+          onClick: () => router.push("/dashboard"),
+        },
+        showBackButton && { label: "Go Back", onClick: () => router.back() },
+        customAction,
+      ]}
+    />
   );
 };

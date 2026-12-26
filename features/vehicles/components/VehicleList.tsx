@@ -121,11 +121,17 @@ export function VehicleList({ kind, locationId, addButton }: VehicleListProps) {
       type: "select",
       options: makes.map((make) => ({ value: make, label: make })),
     },
-    { key: "model", label: "Model", type: "search", className: "sm:w-44" },
-    { key: "minYear", label: "From year", type: "number", className: "w-28" },
-    { key: "maxYear", label: "To year", type: "number", className: "w-28" },
-    { key: "minPrice", label: "From ₹", type: "number", className: "w-32" },
-    { key: "maxPrice", label: "To ₹", type: "number", className: "w-32" },
+    {
+      key: "model",
+      label: "Model",
+      type: "search",
+      className: "sm:w-44",
+      advanced: true,
+    },
+    { key: "minYear", label: "From year", type: "number", advanced: true },
+    { key: "maxYear", label: "To year", type: "number", advanced: true },
+    { key: "minPrice", label: "From ₹", type: "number", advanced: true },
+    { key: "maxPrice", label: "To ₹", type: "number", advanced: true },
   ];
 
   const columns: Column<Vehicle>[] = [
@@ -217,7 +223,7 @@ export function VehicleList({ kind, locationId, addButton }: VehicleListProps) {
   const Icon = isCar ? Car : Bike;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <FilterBar
         filters={
           locationId
@@ -233,7 +239,7 @@ export function VehicleList({ kind, locationId, addButton }: VehicleListProps) {
         rowKey={(vehicle) => vehicle.id}
         noun={nouns}
         empty={{
-          icon: <Icon className="h-10 w-10" />,
+          icon: <Icon />,
           description: locationId
             ? `There are no ${nouns} at this location.`
             : `The ${nouns} you add will show here.`,

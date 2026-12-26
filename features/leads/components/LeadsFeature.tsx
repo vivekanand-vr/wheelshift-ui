@@ -123,7 +123,7 @@ export function LeadsFeature() {
   );
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Leads"
         description="Client inquiries and their follow-ups"
@@ -157,13 +157,11 @@ export function LeadsFeature() {
             key: "startDate",
             label: "Created from",
             type: "date",
-            className: "w-40",
           },
           {
             key: "endDate",
             label: "Created to",
             type: "date",
-            className: "w-40",
           },
         ]}
       >
@@ -184,7 +182,7 @@ export function LeadsFeature() {
         rowKey={({ id }) => id}
         noun="leads"
         empty={{
-          icon: <MessageSquare className="h-10 w-10" />,
+          icon: <MessageSquare />,
           description: "When a client asks about a vehicle, add a lead.",
           action: addButton,
         }}

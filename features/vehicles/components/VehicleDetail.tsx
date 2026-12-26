@@ -9,12 +9,15 @@ import {
   ConfirmationDialog,
   Container,
   ErrorState,
+  Facts,
   MaybeLink,
+  Note,
+  PageHeader,
+  RecordTabs,
+  SectionCard,
   StatusBadge,
 } from "@/components/common";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ShareAccess } from "@/features/access-control/components/ShareAccess";
 import { LeadFormDialog } from "@/features/leads/components/LeadFormDialog";
 import { useHoldingReservation } from "@/features/reservations/api";
@@ -47,11 +50,14 @@ import { MoveVehicleDialog } from "./MoveVehicleDialog";
 import { PhotoGallery } from "./PhotoGallery";
 import {
   DocumentsTab,
-  Facts,
   MovementsTab,
   OverviewTab,
   SimilarTab,
 } from "./VehicleTabs";
+
+/** Photos with the price and the key facts beside them */
+const TOP =
+  "grid grid-cols-1 items-start gap-5 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[26rem_minmax(0,1fr)]";
 
 const NOTES: Record<string, string> = {
   RESERVED:
@@ -156,9 +162,9 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
             onRetry={() => refetch()}
           />
         ) : (
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className={TOP}>
             <Skeleton className="aspect-[4/3]" />
-            <Skeleton className="h-72 lg:col-span-2" />
+            <Skeleton className="h-72" />
           </div>
         )}
       </Container>
@@ -170,79 +176,69 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
   const note = NOTES[vehicle.status ?? ""];
 
   return (
-    <Container className="space-y-6">
-      <div>
-        <BackLink href={path} label={title} />
-        <div className="grid gap-6 lg:grid-cols-3">
-          <PhotoGallery
-            kind={kind}
-            name={vehicle.name}
-            photos={vehicle.photos}
-          />
-          <div className="space-y-5 lg:col-span-2">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+    <Container>
+      <PageHeader
+        back={{ href: path, label: title }}
+        title={vehicle.name}
+        meta={
+          <>
+            <StatusBadge status={vehicle.status} />
+            <span className="font-mono">
+              {vehicle.registrationNumber || "No number plate"}
+            </span>
+          </>
+        }
+        actions={
+          <ActionBar
+            allowedActions={vehicle.allowedActions}
+            disabled={setStatus.isPending}
+            handlers={{
+              CREATE_RESERVATION: () => setDialog("reserve"),
+              CREATE_INQUIRY: () => setDialog("lead"),
+              CREATE_INSPECTION: () => router.push(newInspectionPath(kind, id)),
+              EDIT: () => router.push(`${vehiclePath(kind, id)}/edit`),
+              MOVE: () => setDialog("move"),
+              DELETE: () => setDialog("delete"),
+            }}
+            onChangeStatus={(status) => setStatus.mutate(status)}
+          >
+            {/* The API cannot share motorcycles */}
+            {kind === "car" && <ShareAccess type="CAR" id={id} />}
+          </ActionBar>
+        }
+      />
+      {note && (
+        <Note>
+          {note}{" "}
+          {holding && (
+            <Link
+              href={`/reservations/${holding.id}`}
+              className="text-link font-medium underline underline-offset-4"
+            >
+              Open the reservation
+            </Link>
+          )}
+        </Note>
+      )}
+
+      <div className={TOP}>
+        <PhotoGallery kind={kind} name={vehicle.name} photos={vehicle.photos} />
+        <div className="flex min-w-0 flex-col gap-5">
+          <SectionCard title="Price">
+            <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                  {vehicle.name}
-                </h1>
-                <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <StatusBadge status={vehicle.status} />
-                  <span className="text-muted-foreground font-mono text-sm">
-                    {vehicle.registrationNumber || "No number plate"}
-                  </span>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-2xl font-semibold tabular-nums">
+                <p className="text-3xl font-semibold tracking-tight tabular-nums">
                   {formatMoney(vehicle.sellingPrice)}
                 </p>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-muted-foreground mt-1 text-xs font-medium">
                   Selling price
                   {minimumPrice != null &&
                     `, at least ${formatMoney(minimumPrice)}`}
                 </p>
               </div>
-            </div>
-
-            <ActionBar
-              allowedActions={vehicle.allowedActions}
-              disabled={setStatus.isPending}
-              handlers={{
-                CREATE_RESERVATION: () => setDialog("reserve"),
-                CREATE_INQUIRY: () => setDialog("lead"),
-                CREATE_INSPECTION: () =>
-                  router.push(newInspectionPath(kind, id)),
-                EDIT: () => router.push(`${vehiclePath(kind, id)}/edit`),
-                MOVE: () => setDialog("move"),
-                DELETE: () => setDialog("delete"),
-              }}
-              onChangeStatus={(status) => setStatus.mutate(status)}
-            >
-              {/* The API cannot share motorcycles */}
-              {kind === "car" && <ShareAccess type="CAR" id={id} />}
-            </ActionBar>
-            {note && (
-              <p className="text-muted-foreground text-sm">
-                {note}{" "}
-                {holding && (
-                  <Link
-                    href={`/reservations/${holding.id}`}
-                    className="underline underline-offset-4"
-                  >
-                    Open the reservation
-                  </Link>
-                )}
-              </p>
-            )}
-
-            <Card className="p-5">
-              <Facts items={factsOf(vehicle)} />
-            </Card>
-
-            {can("inventory:value") && (
-              <Card className="gap-4 p-5">
-                <h2 className="font-semibold">Cost</h2>
+              {can("inventory:value") && (
                 <Facts
+                  className="min-w-0 flex-1 basis-80"
                   items={[
                     {
                       label: "Purchase price",
@@ -255,53 +251,54 @@ export function VehicleDetail({ kind, id }: { kind: VehicleKind; id: number }) {
                     },
                   ]}
                 />
-              </Card>
-            )}
-          </div>
+              )}
+            </div>
+          </SectionCard>
+          <SectionCard title="Key facts">
+            <Facts items={factsOf(vehicle)} />
+          </SectionCard>
         </div>
       </div>
 
-      <Tabs defaultValue="overview" className="gap-4">
-        <div className="overflow-x-auto">
-          <TabsList>
-            <TabsTrigger value="overview" className="px-4">
-              Overview
-            </TabsTrigger>
-            {can("inspections:read") && (
-              <TabsTrigger value="inspections" className="px-4">
-                Inspections
-              </TabsTrigger>
-            )}
-            <TabsTrigger value="movements" className="px-4">
-              Movements
-            </TabsTrigger>
-            <TabsTrigger value="documents" className="px-4">
-              Documents
-              {vehicle.documents.length > 0 && ` (${vehicle.documents.length})`}
-            </TabsTrigger>
-            {similar.length > 0 && (
-              <TabsTrigger value="similar" className="px-4">
-                Similar
-              </TabsTrigger>
-            )}
-          </TabsList>
-        </div>
-        <TabsContent value="overview">
-          <OverviewTab vehicle={vehicle} />
-        </TabsContent>
-        <TabsContent value="inspections">
-          <InspectionsTab vehicle={vehicle} />
-        </TabsContent>
-        <TabsContent value="movements">
-          <MovementsTab vehicle={vehicle} />
-        </TabsContent>
-        <TabsContent value="documents">
-          <DocumentsTab vehicle={vehicle} />
-        </TabsContent>
-        <TabsContent value="similar">
-          <SimilarTab vehicle={vehicle} />
-        </TabsContent>
-      </Tabs>
+      <RecordTabs
+        tabs={[
+          {
+            key: "overview",
+            label: "Overview",
+            content: <OverviewTab vehicle={vehicle} />,
+          },
+          ...(can("inspections:read")
+            ? [
+                {
+                  key: "inspections",
+                  label: "Inspections",
+                  content: <InspectionsTab vehicle={vehicle} />,
+                },
+              ]
+            : []),
+          {
+            key: "movements",
+            label: "Movements",
+            content: <MovementsTab vehicle={vehicle} />,
+          },
+          {
+            key: "documents",
+            label: vehicle.documents.length
+              ? `Documents (${vehicle.documents.length})`
+              : "Documents",
+            content: <DocumentsTab vehicle={vehicle} />,
+          },
+          ...(similar.length > 0
+            ? [
+                {
+                  key: "similar",
+                  label: "Similar",
+                  content: <SimilarTab vehicle={vehicle} />,
+                },
+              ]
+            : []),
+        ]}
+      />
 
       {dialog === "lead" && (
         <LeadFormDialog vehicle={toVehicleOption(vehicle)} onClose={close} />

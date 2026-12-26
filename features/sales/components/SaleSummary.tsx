@@ -1,4 +1,4 @@
-import { Warning } from "@/components/common";
+import { Facts, Warning } from "@/components/common";
 import { EMPTY, formatMoney, formatPercent } from "@/lib/format";
 import { sumsOf } from "../utils";
 
@@ -41,14 +41,10 @@ export function SaleSummary({
   ];
   return (
     <div className="space-y-3">
-      <dl className="bg-muted/50 grid gap-3 rounded-md border p-4 sm:grid-cols-3">
-        {rows.map(({ label, value }) => (
-          <div key={label}>
-            <dt className="text-muted-foreground text-xs">{label}</dt>
-            <dd className="text-sm font-medium tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Facts
+        items={rows}
+        className="bg-muted/60 rounded-lg border p-4 tabular-nums"
+      />
       {isBelowMinimum && (
         <Warning>
           This is below the minimum price of {formatMoney(minimum)}.

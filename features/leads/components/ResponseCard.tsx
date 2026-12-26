@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ConfirmationDialog } from "@/components/common";
+import { ConfirmationDialog, SectionCard } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { useUnsavedWarning } from "@/hooks/useUnsavedWarning";
 import { toastApiError } from "@/lib/api";
@@ -38,16 +37,17 @@ export function ResponseCard({ lead }: { lead: Lead }) {
   };
 
   return (
-    <Card className="gap-4 p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-semibold">Response</h2>
-        {saved && responseDate && (
+    <SectionCard
+      title="Response"
+      action={
+        saved &&
+        responseDate && (
           <p className="text-muted-foreground text-xs">
             Written {formatDateTime(responseDate)}
           </p>
-        )}
-      </div>
-
+        )
+      }
+    >
       {isWriting ? (
         <>
           <Textarea
@@ -81,7 +81,9 @@ export function ResponseCard({ lead }: { lead: Lead }) {
           </div>
         </>
       ) : saved ? (
-        <p className="text-sm break-words whitespace-pre-line">{saved}</p>
+        <p className="max-w-prose text-sm break-words whitespace-pre-line">
+          {saved}
+        </p>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-muted-foreground text-sm">
@@ -111,6 +113,6 @@ export function ResponseCard({ lead }: { lead: Lead }) {
         isLoading={update.isPending}
         onConfirm={() => save("RESPONDED")}
       />
-    </Card>
+    </SectionCard>
   );
 }

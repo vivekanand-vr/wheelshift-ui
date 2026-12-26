@@ -1,7 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ErrorState, FileList, StatusBadge } from "@/components/common";
+import {
+  ErrorState,
+  FileList,
+  QuietCard,
+  StatusBadge,
+} from "@/components/common";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -9,7 +14,6 @@ import {
   type WidgetRow,
 } from "@/features/dashboard/components/widgets/Widget";
 import { useLeads } from "@/features/leads/api";
-import { Quiet } from "@/features/vehicles/components/VehicleTabs";
 import { summaryName } from "@/features/vehicles/utils";
 import {
   enumLabel,
@@ -40,7 +44,7 @@ function Records<T>({ query, noun, toRow, footer }: RecordsProps<T>) {
   }
   if (!data) return <Skeleton className="h-40" />;
   return (
-    <Card className="p-5">
+    <Card className="gap-4 p-5">
       <WidgetList rows={data.content.map(toRow)} empty={`No ${noun} yet`} />
       {data.totalElements > data.content.length && (
         <p className="text-muted-foreground text-xs">
@@ -136,7 +140,7 @@ export function ClientDocumentsTab({ client }: { client: Client }) {
     url: client.documentFileUrls?.[index],
   }));
   return files.length === 0 ? (
-    <Quiet>No documents. Add them with Edit.</Quiet>
+    <QuietCard>No documents. Add them with Edit.</QuietCard>
   ) : (
     <Card className="overflow-hidden p-0">
       <FileList files={files} />

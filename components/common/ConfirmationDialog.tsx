@@ -57,13 +57,13 @@ function Confirmation({
       <DialogHeader>
         <div className="flex items-center gap-3">
           {variant === "destructive" && (
-            <div className="bg-destructive/10 rounded-full p-2">
+            <div className="bg-destructive-soft flex size-10 shrink-0 items-center justify-center rounded-full">
               <AlertTriangle className="text-destructive h-5 w-5" />
             </div>
           )}
           <DialogTitle>{title}</DialogTitle>
         </div>
-        <DialogDescription className="pt-2">{description}</DialogDescription>
+        <DialogDescription className="pt-1">{description}</DialogDescription>
       </DialogHeader>
       {typed && (
         <div className="space-y-2">
@@ -76,7 +76,7 @@ function Confirmation({
           />
         </div>
       )}
-      <DialogFooter className="gap-4 sm:gap-2">
+      <DialogFooter className="pt-2">
         <Button
           type="button"
           variant="outline"
@@ -90,7 +90,7 @@ function Confirmation({
           variant={variant}
           disabled={isLoading || !isTyped}
         >
-          {isLoading ? "Processing..." : confirmText}
+          {isLoading ? "Please wait…" : confirmText}
         </Button>
       </DialogFooter>
     </form>
@@ -112,7 +112,7 @@ export function ConfirmationDialog({
 }: ConfirmationDialogProps) {
   return (
     <Dialog open={open} onOpenChange={rest.onClose}>
-      <DialogContent className="sm:max-w-106.25">
+      <DialogContent className="sm:max-w-md">
         <Confirmation
           title={title}
           description={description}

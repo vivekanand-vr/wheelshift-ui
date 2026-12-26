@@ -23,9 +23,9 @@ export function FileList({ files }: { files: UploadedFile[] }) {
             href={file.url}
             target="_blank"
             rel="noreferrer"
-            className="hover:bg-accent flex items-center gap-3 px-5 py-3"
+            className="hover:bg-accent focus-visible:ring-ring/50 flex items-center gap-3 px-5 py-3 transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset"
           >
-            <FileText className="text-muted-foreground h-5 w-5 shrink-0" />
+            <FileText className="text-link size-5 shrink-0" />
             <span className="min-w-0 flex-1 truncate text-sm font-medium">
               {detail?.originalFilename ?? `Document ${index + 1}`}
             </span>

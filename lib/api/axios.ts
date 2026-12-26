@@ -92,7 +92,7 @@ api.interceptors.response.use(
         // Show toast notification
         if (typeof window !== "undefined") {
           markErrorNotified(error);
-          toast.error("Your session has expired. Please login again.", {
+          toast.error("Your session has expired. Please sign in again.", {
             id: SESSION_TOAST,
             duration: 4000,
           });

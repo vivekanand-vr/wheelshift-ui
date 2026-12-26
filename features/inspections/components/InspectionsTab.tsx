@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { ErrorState } from "@/components/common";
+import { ErrorState, QuietCard, SectionCard } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Vehicle } from "@/features/vehicles/types";
 import {
@@ -22,7 +21,7 @@ function Row({ inspection }: { inspection: Inspection }) {
   return (
     <Link
       href={inspectionPath(kind, id)}
-      className="hover:bg-accent flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm"
+      className="hover:bg-accent flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm transition-colors"
     >
       <ResultBadge passed={passed} />
       <span className="font-medium">{formatDate(date)}</span>
@@ -62,34 +61,27 @@ export function InspectionsTab({ vehicle }: { vehicle: Vehicle }) {
 
   if (!latest) {
     return (
-      <Card className="text-muted-foreground items-center gap-4 p-8 text-sm">
+      <QuietCard>
         This {VEHICLE_KINDS[kind].noun} has not been inspected yet
         {newButton}
-      </Card>
+      </QuietCard>
     );
   }
 
   return (
-    <Card className="gap-0 overflow-hidden p-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <h2 className="font-semibold">Latest inspection</h2>
-        {newButton}
-      </div>
-      <div className="border-t">
+    <div className="space-y-5">
+      <SectionCard title="Latest inspection" action={newButton} flush>
         <Row inspection={latest} />
-      </div>
+      </SectionCard>
       {earlier.length > 0 && (
-        <>
-          <h2 className="border-t px-5 py-4 font-semibold">
-            Earlier inspections
-          </h2>
-          <div className="divide-y border-t">
+        <SectionCard title="Earlier inspections" flush>
+          <div className="divide-y">
             {earlier.map((inspection) => (
               <Row key={inspection.id} inspection={inspection} />
             ))}
           </div>
-        </>
+        </SectionCard>
       )}
-    </Card>
+    </div>
   );
 }

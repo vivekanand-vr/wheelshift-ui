@@ -1,75 +1,44 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import CarImage from "@/assets/images/LOGIN_SCREEN.jpg";
-import type { ReactNode } from "react";
+import { Brand } from "@/components/layout/Brand";
 
 /** The pages without a session: a picture with the form beside it */
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen overflow-hidden">
-      {/* Left Side - Image with Banner (70%) */}
-      <motion.div
-        initial={{ x: -100, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="relative hidden overflow-hidden lg:flex lg:w-[70%]"
-      >
-        {/* Background Image */}
-        <div className="absolute inset-0 z-0">
-          <Image
-            src={CarImage}
-            alt="Login Background"
-            fill
-            className="object-cover"
-            priority
-          />
-          {/* Dark Overlay for better text readability */}
-          <div className="absolute inset-0 bg-black/30" />
+    <div className="bg-card flex min-h-dvh">
+      <div className="relative hidden flex-1 overflow-hidden lg:block">
+        <Image src={CarImage} alt="" fill className="object-cover" priority />
+        {/* Keeps the text readable, whatever is in the picture */}
+        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/40 to-black/30" />
+        <div className="relative flex h-full flex-col justify-between p-10 text-white xl:p-14">
+          <Brand />
+          <motion.div
+            initial={{ y: 16, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="max-w-xl"
+          >
+            <p className="text-4xl leading-tight font-semibold tracking-tight xl:text-5xl">
+              Where luxury meets performance.
+            </p>
+            <p className="mt-4 text-lg text-white/85">
+              Manage inventory, sales and appointments of your dealership in one
+              place.
+            </p>
+          </motion.div>
         </div>
+      </div>
 
-        {/* Banner Text */}
-        <motion.div
-          initial={{ y: 50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
-          className="relative z-10 mt-auto mb-16 max-w-3xl self-start p-12"
-        >
-          <motion.h1
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            className="mb-6 text-3xl leading-tight font-light tracking-wide text-white drop-shadow-2xl md:text-4xl lg:text-6xl"
-          >
-            Where luxury meets
-            <br />
-            performance.
-          </motion.h1>
-          <motion.p
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.7 }}
-            className="text-lg leading-relaxed font-light tracking-wide text-white/95 drop-shadow-lg md:text-xl"
-          >
-            Streamline your dealership operations with precision and speed.
-            <br />
-            <span className="mt-2 block text-base text-white/80">
-              Manage inventory, sales, and service appointments effortlessly.
-            </span>
-          </motion.p>
-        </motion.div>
-      </motion.div>
-
-      {/* Right Side - Form (30%) */}
-      <motion.div
-        initial={{ x: 100, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="bg-background flex w-full items-center justify-center p-8 lg:w-[30%] lg:p-12"
-      >
-        <div className="w-full max-w-md">{children}</div>
-      </motion.div>
+      <main className="flex w-full items-center justify-center px-6 py-10 sm:px-10 lg:w-[30rem] xl:w-[36rem]">
+        <div className="w-full max-w-sm">
+          <Brand className="mb-10 lg:hidden" />
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

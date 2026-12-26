@@ -42,24 +42,27 @@ export function LocationsFeature() {
         <ErrorState error={error} noun="locations" onRetry={() => refetch()} />
       ) : locations?.length === 0 ? (
         <EmptyState
-          icon={<Warehouse className="h-10 w-10" />}
+          icon={<Warehouse />}
           title="No locations yet"
           description="Vehicles are kept at a location, so add one first."
           action={addButton}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {!locations &&
             Array.from({ length: 4 }, (_, index) => (
               <Skeleton key={index} className="h-72 rounded-xl" />
             ))}
           {locations?.map((location) => (
-            <Card key={location.id} className="gap-0 overflow-hidden p-0">
+            <Card
+              key={location.id}
+              className="hover:border-primary/40 gap-0 overflow-hidden p-0 transition-[border-color,box-shadow] hover:shadow-md"
+            >
               <Link
                 href={`/locations/${location.id}`}
-                className="hover:bg-accent/50 focus-visible:ring-ring/50 flex h-full flex-col rounded-[inherit] transition-colors outline-none focus-visible:ring-[3px]"
+                className="focus-visible:ring-ring/50 flex h-full flex-col rounded-[inherit] transition-colors outline-none focus-visible:ring-[3px]"
               >
-                <div className="bg-muted text-muted-foreground flex h-32 items-center justify-center">
+                <div className="bg-accent text-link flex h-32 items-center justify-center">
                   {location.locationImageUrl ? (
                     // Signed URLs expire, so the image optimiser must not cache them
                     // eslint-disable-next-line @next/next/no-img-element
@@ -69,12 +72,12 @@ export function LocationsFeature() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <Warehouse className="h-10 w-10" />
+                    <Warehouse className="size-10" aria-hidden />
                   )}
                 </div>
                 <div className="flex flex-1 flex-col gap-4 p-5">
                   <div className="flex-1">
-                    <h2 className="font-semibold">{location.name}</h2>
+                    <h2 className="text-base font-semibold">{location.name}</h2>
                     <p className="text-muted-foreground text-sm">
                       {location.address}
                     </p>
@@ -82,7 +85,7 @@ export function LocationsFeature() {
                   <CapacityBar location={location} />
                   {(location.contactPerson || location.contactNumber) && (
                     <p className="text-muted-foreground flex items-center gap-2 text-sm">
-                      <Phone className="h-4 w-4 shrink-0" />
+                      <Phone className="size-4 shrink-0" />
                       {[location.contactPerson, location.contactNumber]
                         .filter(Boolean)
                         .join(", ")}

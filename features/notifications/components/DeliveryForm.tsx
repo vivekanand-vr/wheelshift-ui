@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { SideCard } from "@/components/common";
+import { SectionCard } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,7 +43,7 @@ export function DeliveryForm({ preferences }: { preferences: Preference[] }) {
   const isChanged = JSON.stringify(delivery) !== JSON.stringify(saved);
 
   return (
-    <SideCard title="When they come">
+    <SectionCard title="When they come">
       <form
         className="space-y-5"
         onSubmit={(event) => {
@@ -51,7 +51,7 @@ export function DeliveryForm({ preferences }: { preferences: Preference[] }) {
           mutate(delivery, { onSuccess: () => setSaved(delivery) });
         }}
       >
-        <div className="max-w-sm space-y-2">
+        <div className="space-y-2">
           <Label htmlFor={`${id}-frequency`}>How often</Label>
           <Select
             value={frequency}
@@ -92,7 +92,7 @@ export function DeliveryForm({ preferences }: { preferences: Preference[] }) {
         </div>
 
         {isQuiet && (
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor={`${id}-from`}>From</Label>
               <Input
@@ -117,7 +117,7 @@ export function DeliveryForm({ preferences }: { preferences: Preference[] }) {
                 }
               />
             </div>
-            <div className="min-w-0 space-y-2">
+            <div className="col-span-2 min-w-0 space-y-2">
               <Label htmlFor={`${id}-zone`}>Time zone</Label>
               <Select
                 value={timeZone}
@@ -142,6 +142,6 @@ export function DeliveryForm({ preferences }: { preferences: Preference[] }) {
           {isPending ? "Saving…" : "Save"}
         </Button>
       </form>
-    </SideCard>
+    </SectionCard>
   );
 }

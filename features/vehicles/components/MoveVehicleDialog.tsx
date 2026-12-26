@@ -96,10 +96,9 @@ export function MoveVehicleDialog({
                 disabled={isFull || isPending}
                 onClick={() => setChosenId(location.id)}
                 className={cn(
-                  "focus-visible:ring-ring/50 w-full space-y-2 rounded-md border p-3 text-left outline-none focus-visible:ring-[3px]",
-                  isFull ? "opacity-60" : "hover:bg-accent/40 cursor-pointer",
-                  isChosen &&
-                    "border-primary-600 ring-primary-600 dark:border-primary-500 dark:ring-primary-500 ring-1"
+                  "focus-visible:ring-ring/50 w-full space-y-2 rounded-lg border p-3 text-left transition-colors outline-none focus-visible:ring-[3px]",
+                  isFull ? "opacity-60" : "hover:bg-accent cursor-pointer",
+                  isChosen && "border-primary bg-accent ring-primary ring-1"
                 )}
               >
                 <span className="block text-sm font-medium">

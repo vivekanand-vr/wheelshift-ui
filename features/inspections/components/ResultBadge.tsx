@@ -1,14 +1,12 @@
-import { Badge } from "@/components/ui/badge";
-import { TONES } from "@/lib/constants";
+import { ToneBadge } from "@/components/common/StatusBadge";
 
 /** Passed, failed, or not decided yet */
 export function ResultBadge({ passed }: { passed: boolean | undefined }) {
-  if (passed === undefined) {
-    return <Badge className={TONES.neutral.badge}>No result</Badge>;
-  }
+  if (passed === undefined)
+    return <ToneBadge tone="neutral">No result</ToneBadge>;
   return passed ? (
-    <Badge className={TONES.success.badge}>Passed</Badge>
+    <ToneBadge tone="success">Passed</ToneBadge>
   ) : (
-    <Badge className={TONES.danger.badge}>Failed</Badge>
+    <ToneBadge tone="danger">Failed</ToneBadge>
   );
 }

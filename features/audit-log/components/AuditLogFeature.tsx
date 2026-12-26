@@ -84,7 +84,7 @@ export function AuditLogFeature() {
   });
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader title="Audit log" description="Who changed what, and when" />
       <FilterBar
         params={params}
@@ -111,7 +111,12 @@ export function AuditLogFeature() {
             type: "select",
             options: people.options,
           },
-          { key: "entityId", label: "Record number", type: "number" },
+          {
+            key: "entityId",
+            label: "Record number",
+            type: "number",
+            className: "sm:w-52",
+          },
         ]}
       />
       <DataTable
@@ -120,10 +125,10 @@ export function AuditLogFeature() {
         params={params}
         rowKey={({ id }) => id}
         rowClassName={({ level }) =>
-          level === "CRITICAL" ? "bg-destructive/5" : undefined
+          level === "CRITICAL" ? "bg-destructive-soft/60" : undefined
         }
         noun="changes"
-        empty={{ icon: <ScrollText className="h-10 w-10" /> }}
+        empty={{ icon: <ScrollText /> }}
       />
     </Container>
   );

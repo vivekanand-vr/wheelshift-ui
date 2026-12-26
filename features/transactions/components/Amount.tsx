@@ -13,9 +13,7 @@ export function Amount({ type, amount, className }: AmountProps) {
     <span
       className={cn(
         "whitespace-nowrap tabular-nums",
-        !!amount &&
-          directionOf(type) === "in" &&
-          "text-green-700 dark:text-green-400",
+        !!amount && directionOf(type) === "in" && "text-success",
         className
       )}
     >

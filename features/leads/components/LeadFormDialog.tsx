@@ -109,13 +109,10 @@ function LeadDialog({ lead, client, vehicle, save, onClose }: LeadDialogProps) {
       }
     >
       {!lead && <PartyFields only="unsold" />}
-      <FieldInputs
-        fields={fields.slice(0, 2)}
-        className="sm:grid-cols-1 sm:*:col-span-1"
-      />
+      <FieldInputs fields={fields.slice(0, 2)} columns={1} />
       <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <FieldInputs fields={fields.slice(2)} className="sm:grid-cols-1" />
+          <FieldInputs fields={fields.slice(2)} columns={1} />
           <DateShortcuts
             shortcuts={followUpShortcuts()}
             onSelect={(date) =>

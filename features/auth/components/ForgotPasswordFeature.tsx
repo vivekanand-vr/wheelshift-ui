@@ -59,7 +59,7 @@ export function ForgotPasswordFeature() {
               <form
                 noValidate
                 onSubmit={form.handleSubmit(submit)}
-                className="space-y-6"
+                className="space-y-5"
               >
                 <FormServerError />
                 <FormField
@@ -72,9 +72,7 @@ export function ForgotPasswordFeature() {
                   }}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-semibold">
-                        Email Address
-                      </FormLabel>
+                      <FormLabel>Email address</FormLabel>
                       <FormControl>
                         <AuthInput
                           icon={Mail}
@@ -90,7 +88,7 @@ export function ForgotPasswordFeature() {
                 />
                 <AuthSubmit
                   pending={form.formState.isSubmitting}
-                  pendingLabel="Sending..."
+                  pendingLabel="Sending…"
                 >
                   Send link
                 </AuthSubmit>
@@ -98,7 +96,7 @@ export function ForgotPasswordFeature() {
             </Form>
           </>
         )}
-        <Button variant="link" className="h-auto p-0 text-blue-600" asChild>
+        <Button variant="link" className="h-auto p-0" asChild>
           <Link href="/login">Back to sign in</Link>
         </Button>
       </div>

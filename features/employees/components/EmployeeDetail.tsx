@@ -3,22 +3,25 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { History } from "lucide-react";
 import {
   ActionBar,
   BackLink,
   ConfirmationDialog,
   Container,
   ErrorState,
+  Facts,
+  Note,
+  PageHeader,
   PersonAvatar,
+  RecordTabs,
+  SectionCard,
   StatusBadge,
 } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { accountLock, roleNames } from "@/features/access-control/rules";
 import { useAuth } from "@/features/auth";
-import { Facts } from "@/features/vehicles/components/VehicleTabs";
 import { useUrlParams } from "@/hooks/useUrlParams";
 import { EMPTY, enumLabel, formatDate, formatDateTime } from "@/lib/format";
 import { useCan } from "@/lib/rbac";
@@ -101,24 +104,18 @@ export function EmployeeDetail({ id }: { id: number }) {
   const tab = (tabs.find(({ key }) => key === wanted) ?? tabs[0])?.key;
 
   return (
-    <Container className="space-y-6">
-      <div>
-        <BackLink href="/employees" label="Employees" />
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <PersonAvatar person={employee} className="size-14" />
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight">
-                {employee.name}
-              </h1>
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                <StatusBadge status={employee.status} />
-                <span className="text-muted-foreground text-sm">
-                  {roleNames(employee.roles)}
-                </span>
-              </div>
-            </div>
-          </div>
+    <Container>
+      <PageHeader
+        back={{ href: "/employees", label: "Employees" }}
+        media={<PersonAvatar person={employee} className="size-14 text-lg" />}
+        title={employee.name}
+        meta={
+          <>
+            <StatusBadge status={employee.status} />
+            <span>{roleNames(employee.roles)}</span>
+          </>
+        }
+        actions={
           <ActionBar
             allowedActions={employeeActions({
               isMe,
@@ -144,22 +141,23 @@ export function EmployeeDetail({ id }: { id: number }) {
             {can("audit-logs:read") && (
               <Button variant="outline" asChild>
                 <Link href={`/audit-log?category=EMPLOYEE&entityId=${id}`}>
+                  <History />
                   Changes
                 </Link>
               </Button>
             )}
           </ActionBar>
-        </div>
-      </div>
+        }
+      />
 
       {(lock || isMe) && (
-        <p className="text-muted-foreground text-sm">
+        <Note>
           {lock ??
             "This is you. Your password and sign-ins are on your profile."}
-        </p>
+        </Note>
       )}
 
-      <Card className="p-5">
+      <SectionCard title="Details">
         <Facts
           items={[
             { label: "Email", value: employee.email },
@@ -175,30 +173,13 @@ export function EmployeeDetail({ id }: { id: number }) {
             },
           ]}
         />
-      </Card>
+      </SectionCard>
 
-      {tab && (
-        <Tabs
-          value={tab}
-          onValueChange={(next) => update({ tab: next })}
-          className="gap-4"
-        >
-          <div className="overflow-x-auto">
-            <TabsList>
-              {tabs.map(({ key, label }) => (
-                <TabsTrigger key={key} value={key} className="px-4">
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
-          {tabs.map(({ key, content }) => (
-            <TabsContent key={key} value={key}>
-              {content}
-            </TabsContent>
-          ))}
-        </Tabs>
-      )}
+      <RecordTabs
+        tabs={tabs}
+        value={tab}
+        onValueChange={(next) => update({ tab: next })}
+      />
 
       {dialog?.type === "edit" && (
         <EmployeeFormDialog employee={employee} onClose={close} />

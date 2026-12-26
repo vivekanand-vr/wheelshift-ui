@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
+import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
@@ -18,17 +19,32 @@ function Tabs({
   );
 }
 
+/**
+ * `segmented` switches between views of the same thing, `line` between the
+ * parts of a record. LinkTabs looks like the first one.
+ */
+const tabsListVariants = cva("group/tabs flex items-center", {
+  variants: {
+    variant: {
+      segmented:
+        "bg-secondary text-secondary-foreground h-9 w-fit justify-center rounded-lg p-[3px]",
+      line: "text-muted-foreground w-full gap-6 border-b",
+    },
+  },
+  defaultVariants: { variant: "segmented" },
+});
+
 function TabsList({
   className,
+  variant = "segmented",
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.List>) {
+}: React.ComponentProps<typeof TabsPrimitive.List> &
+  VariantProps<typeof tabsListVariants>) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn(
-        "bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]",
-        className
-      )}
+      data-variant={variant}
+      className={cn(tabsListVariants({ variant }), className)}
       {...props}
     />
   );
@@ -42,7 +58,10 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "data-[state=active]:bg-background dark:data-[state=active]:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 text-foreground dark:text-muted-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:shadow-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "hover:text-foreground focus-visible:ring-ring/50 inline-flex cursor-pointer items-center justify-center gap-1.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group-data-[variant=segmented]/tabs:data-[state=active]:bg-card group-data-[variant=segmented]/tabs:h-full group-data-[variant=segmented]/tabs:flex-1 group-data-[variant=segmented]/tabs:rounded-md group-data-[variant=segmented]/tabs:px-4 group-data-[variant=segmented]/tabs:data-[state=active]:shadow-xs",
+        "group-data-[variant=line]/tabs:data-[state=active]:border-primary group-data-[variant=line]/tabs:-mb-px group-data-[variant=line]/tabs:h-10 group-data-[variant=line]/tabs:rounded-t-sm group-data-[variant=line]/tabs:border-b-2 group-data-[variant=line]/tabs:border-transparent",
+        "data-[state=active]:text-link",
         className
       )}
       {...props}

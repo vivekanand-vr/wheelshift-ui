@@ -12,7 +12,7 @@ export function FormServerError() {
   return (
     <div
       role="alert"
-      className="border-destructive/30 bg-destructive/10 text-destructive flex items-start gap-2 rounded-md border p-3 text-sm"
+      className="border-destructive/25 bg-destructive-soft text-destructive flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm"
     >
       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{message}</span>

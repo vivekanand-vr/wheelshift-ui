@@ -26,12 +26,13 @@ export function SalesDashboard({ data }: { data: SalesDashboardData }) {
   } = data;
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       <KpiGrid>
         <KpiCard
           label="Active leads"
           value={formatNumber(stats?.activeInquiries)}
           icon={MessageSquare}
+          tone="info"
           detail={`Response rate ${formatPercent(stats?.conversionRate)}`}
           href="/leads?assignee=me"
         />
@@ -39,6 +40,7 @@ export function SalesDashboard({ data }: { data: SalesDashboardData }) {
           label="Active reservations"
           value={formatNumber(stats?.activeReservations)}
           icon={CalendarCheck}
+          tone="warning"
           href="/reservations"
         />
         <KpiCard
@@ -52,6 +54,7 @@ export function SalesDashboard({ data }: { data: SalesDashboardData }) {
           label="Commission this month"
           value={formatMoney(stats?.commissionEarned)}
           icon={Percent}
+          tone="success"
           href="/sales?seller=me"
         />
       </KpiGrid>

@@ -28,9 +28,9 @@ export function SidePanel({
       <DialogContent
         // Without a description the panel must not point to one
         {...(!description && { "aria-describedby": undefined })}
-        className="data-[state=open]:slide-in-from-right data-[state=open]:zoom-in-100 top-0 right-0 left-auto h-dvh max-w-full translate-x-0 translate-y-0 content-start gap-5 overflow-y-auto rounded-none border-y-0 border-r-0 sm:max-w-lg"
+        className="bg-card data-[state=open]:slide-in-from-right data-[state=open]:zoom-in-100 top-0 right-0 left-auto h-dvh max-w-full translate-x-0 translate-y-0 content-start gap-5 overflow-y-auto rounded-none border-y-0 border-r-0 sm:max-w-lg"
       >
-        <DialogHeader className="pr-8 text-left">
+        <DialogHeader className="-mx-6 border-b px-6 pr-14 pb-4 text-left">
           <DialogTitle className="text-xl leading-tight break-words">
             {title}
           </DialogTitle>

@@ -33,10 +33,10 @@ export function TransactionSummary({ period }: { period: Period }) {
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {TRANSACTION_TYPES.map((type) => (
             <div key={type}>
-              <dt className="text-muted-foreground text-xs">
+              <dt className="text-muted-foreground text-xs font-medium">
                 {enumLabel(type)}
               </dt>
-              <dd className="font-medium">
+              <dd className="mt-1 text-lg font-semibold">
                 <Amount type={type} amount={data.totalsByType?.[type] ?? 0} />
               </dd>
             </div>
@@ -44,13 +44,13 @@ export function TransactionSummary({ period }: { period: Period }) {
         </dl>
       </Widget>
       <Widget title="Sales by payment method" description={span}>
-        <dl className="grid grid-cols-2 gap-4">
+        <dl className="grid grid-cols-2 gap-4 2xl:grid-cols-4">
           {PAYMENT_METHODS.map((method) => (
             <div key={method}>
-              <dt className="text-muted-foreground text-xs">
+              <dt className="text-muted-foreground text-xs font-medium">
                 {enumLabel(method)}
               </dt>
-              <dd className="font-medium tabular-nums">
+              <dd className="mt-1 text-lg font-semibold tabular-nums">
                 {formatMoney(data.salesByPaymentMethod?.[method] ?? 0)}
               </dd>
             </div>

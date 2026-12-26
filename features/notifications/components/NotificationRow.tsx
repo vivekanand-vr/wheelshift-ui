@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { formatDateTime, formatRelative } from "@/lib/format";
+import { TONES, type Tone } from "@/lib/constants/status";
 import { cn } from "@/lib/utils";
 import { useMarkRead } from "../api";
 import { useRecordHref } from "../hooks";
@@ -32,10 +33,10 @@ const ICONS: Record<string, LucideIcon> = {
   DATA: ShieldUser,
 };
 
-const COLORS = {
-  INFO: "bg-info/10 text-info",
-  WARN: "bg-warning/10 text-warning",
-  CRITICAL: "bg-destructive/10 text-destructive",
+const TONE_OF: Record<string, Tone> = {
+  INFO: "info",
+  WARN: "warning",
+  CRITICAL: "danger",
 };
 
 interface NotificationRowProps {
@@ -59,10 +60,10 @@ export function NotificationRow({
       <span
         className={cn(
           "flex size-9 shrink-0 items-center justify-center rounded-full",
-          COLORS[severity ?? "INFO"]
+          TONES[TONE_OF[severity ?? "INFO"]].badge
         )}
       >
-        <Icon className="h-4 w-4" aria-hidden />
+        <Icon className="size-4" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
         <span
@@ -81,14 +82,14 @@ export function NotificationRow({
         </span>
       </span>
       {!read && (
-        <span className="bg-info mt-2 size-2 shrink-0 rounded-full">
+        <span className="bg-primary mt-2 size-2 shrink-0 rounded-full">
           <span className="sr-only">Unread</span>
         </span>
       )}
     </>
   );
   const className =
-    "hover:bg-accent focus-visible:ring-ring/50 flex w-full items-start gap-3 px-4 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-inset";
+    "hover:bg-accent focus-visible:ring-ring/50 flex w-full items-start gap-3 px-5 py-3.5 text-left transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset";
   const open = () => {
     if (!read) markRead(id);
     if (href) onOpen?.();

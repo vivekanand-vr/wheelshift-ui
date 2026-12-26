@@ -109,7 +109,7 @@ export function TransactionsFeature() {
   );
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Transactions"
         description="Money in and out"
@@ -137,8 +137,8 @@ export function TransactionsFeature() {
             type: "select",
             options: PAYMENT_METHODS,
           },
-          { key: "startDate", label: "From", type: "date", className: "w-40" },
-          { key: "endDate", label: "To", type: "date", className: "w-40" },
+          { key: "startDate", label: "From", type: "date" },
+          { key: "endDate", label: "To", type: "date" },
         ]}
       />
       <DataTable
@@ -148,7 +148,7 @@ export function TransactionsFeature() {
         rowKey={({ id }) => id}
         noun="transactions"
         empty={{
-          icon: <ArrowLeftRight className="h-10 w-10" />,
+          icon: <ArrowLeftRight />,
           description:
             "Sales show here by themselves. Add repairs, rent and other costs.",
           action: addButton,

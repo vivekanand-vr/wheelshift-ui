@@ -6,12 +6,12 @@ interface LinkTabsProps {
   tabs: { href: string; label: string; active: boolean }[];
 }
 
-/** Looks like tabs, but each one is an address that can be shared. */
+/** Looks like segmented tabs, but each one is an address that can be shared. */
 export function LinkTabs({ label, tabs }: LinkTabsProps) {
   return (
     <nav
       aria-label={label}
-      className="bg-muted inline-flex h-9 w-fit items-center rounded-lg p-[3px]"
+      className="bg-secondary flex h-9 w-fit max-w-full shrink-0 items-center overflow-x-auto rounded-lg p-[3px]"
     >
       {tabs.map((tab) => (
         <Link
@@ -19,10 +19,10 @@ export function LinkTabs({ label, tabs }: LinkTabsProps) {
           href={tab.href}
           aria-current={tab.active ? "page" : undefined}
           className={cn(
-            "focus-visible:ring-ring/50 inline-flex h-full items-center rounded-md border border-transparent px-4 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-[3px]",
+            "focus-visible:ring-ring/50 inline-flex h-full items-center rounded-md px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px]",
             tab.active
-              ? "bg-background dark:border-input dark:bg-input/30 shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
+              ? "bg-card text-link shadow-xs"
+              : "text-secondary-foreground hover:text-foreground"
           )}
         >
           {tab.label}

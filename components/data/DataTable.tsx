@@ -92,7 +92,7 @@ export function DataTable<T>({
     }
     return params.hasFilters ? (
       <EmptyState
-        icon={<SearchX className="h-10 w-10" />}
+        icon={<SearchX />}
         title={`No ${noun} match these filters`}
         action={
           <Button variant="outline" onClick={params.clearFilters}>
@@ -111,13 +111,17 @@ export function DataTable<T>({
   }
 
   const cellClass = (column: Column<T>) =>
-    cn("px-4", column.align === "right" && "text-right", column.className);
+    cn(
+      "px-4 first:pl-5 last:pr-5",
+      column.align === "right" && "text-right whitespace-nowrap tabular-nums",
+      column.className
+    );
 
   return (
     <Card className="gap-0 overflow-hidden py-0">
       <div className="overflow-x-auto">
         <table className="w-full text-sm" aria-busy={isPending}>
-          <thead className="bg-muted/50 border-b">
+          <thead className="bg-muted/60 border-b">
             <tr>
               {columns.map((column) => {
                 const { sortField } = column;
@@ -139,7 +143,7 @@ export function DataTable<T>({
                     scope="col"
                     aria-sort={direction}
                     className={cn(
-                      "text-muted-foreground h-11 text-left text-xs font-medium whitespace-nowrap",
+                      "text-muted-foreground h-10 text-left text-xs font-medium whitespace-nowrap",
                       cellClass(column)
                     )}
                   >
@@ -151,11 +155,14 @@ export function DataTable<T>({
                         }
                         className={cn(
                           "hover:text-foreground inline-flex cursor-pointer items-center gap-1",
-                          direction && "text-foreground"
+                          direction && "text-link"
                         )}
                       >
                         {column.header}
-                        <SortIcon className="h-3.5 w-3.5" aria-hidden />
+                        <SortIcon
+                          className={cn("size-3.5", !direction && "opacity-50")}
+                          aria-hidden
+                        />
                       </button>
                     ) : (
                       column.header

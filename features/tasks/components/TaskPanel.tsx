@@ -95,7 +95,7 @@ export function TaskPanel({ id, onClose }: TaskPanelProps) {
       {files.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-sm font-semibold">Attachments</h3>
-          <div className="overflow-hidden rounded-md border">
+          <div className="overflow-hidden rounded-lg border">
             <FileList files={files} />
           </div>
         </section>

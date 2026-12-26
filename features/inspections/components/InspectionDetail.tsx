@@ -9,8 +9,11 @@ import {
   ConfirmationDialog,
   Container,
   ErrorState,
+  Facts,
   MaybeLink,
   PageHeader,
+  SectionCard,
+  SplitLayout,
   StatusBadge,
 } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -19,7 +22,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useSetVehicleStatus, useVehicle } from "@/features/vehicles/api";
 import { PhotoViewer } from "@/features/vehicles/components/PhotoViewer";
 import { VehicleCell } from "@/features/vehicles/components/VehicleCell";
-import { Facts } from "@/features/vehicles/components/VehicleTabs";
 import { useFileDetails } from "@/hooks/useFileDetails";
 import {
   inspectionPath,
@@ -55,15 +57,16 @@ function FieldsCard({
   const long = filled.filter(({ type }) => type === "textarea");
 
   return (
-    <Card className="gap-4 p-5">
-      <h2 className="font-semibold">{title}</h2>
+    <SectionCard title={title}>
       {filled.length === 0 && (
         <p className="text-muted-foreground text-sm">Nothing noted</p>
       )}
       {long.map((field) => (
-        <div key={field.name}>
-          <p className="text-muted-foreground text-xs">{field.label}</p>
-          <p className="text-sm break-words whitespace-pre-line">
+        <div key={field.name} className="space-y-1">
+          <p className="text-muted-foreground text-xs font-medium">
+            {field.label}
+          </p>
+          <p className="max-w-prose text-sm break-words whitespace-pre-line">
             {String(data[field.name])}
           </p>
         </div>
@@ -81,7 +84,7 @@ function FieldsCard({
           }))}
         />
       )}
-    </Card>
+    </SectionCard>
   );
 }
 
@@ -95,7 +98,7 @@ function ResultCard({ inspection }: { inspection: Inspection }) {
     vehicle?.allowedActions.includes("CHANGE_STATUS:MAINTENANCE");
 
   return (
-    <Card className="gap-4 p-5">
+    <SectionCard title="Outcome">
       <Facts
         items={[
           { label: "Result", value: <ResultBadge passed={passed} /> },
@@ -126,7 +129,7 @@ function ResultCard({ inspection }: { inspection: Inspection }) {
           </Button>
         </div>
       )}
-    </Card>
+    </SectionCard>
   );
 }
 
@@ -134,8 +137,7 @@ function PhotosCard({ inspection }: { inspection: Inspection }) {
   const { photos, date } = inspection;
   const [open, setOpen] = useState<number>();
   return (
-    <Card className="gap-4 p-5">
-      <h2 className="font-semibold">Photos</h2>
+    <SectionCard title="Photos">
       {photos.length === 0 ? (
         <p className="text-muted-foreground text-sm">No photos</p>
       ) : (
@@ -168,7 +170,7 @@ function PhotosCard({ inspection }: { inspection: Inspection }) {
           onClose={() => setOpen(undefined)}
         />
       )}
-    </Card>
+    </SectionCard>
   );
 }
 
@@ -177,12 +179,11 @@ function ReportCard({ inspection }: { inspection: Inspection }) {
   const { data: details } = useFileDetails(file ? [file.fileId] : []);
   const link = (inspection.data as CarInspection).reportUrl;
   const linkClass =
-    "flex items-center gap-2 text-sm font-medium break-all underline-offset-4 hover:underline";
+    "text-link flex items-center gap-2 text-sm font-medium break-all underline-offset-4 hover:underline";
   if (!file && !link) return null;
 
   return (
-    <Card className="gap-3 p-5">
-      <h2 className="font-semibold">Report</h2>
+    <SectionCard title="Report">
       {file && (
         <a
           href={file.url}
@@ -190,20 +191,20 @@ function ReportCard({ inspection }: { inspection: Inspection }) {
           rel="noreferrer"
           className={linkClass}
         >
-          <FileText className="text-muted-foreground h-5 w-5 shrink-0" />
+          <FileText className="size-5 shrink-0" />
           {details?.[0]?.originalFilename ?? "Report file"}
         </a>
       )}
       {link &&
         (isWebLink(link) ? (
           <a href={link} target="_blank" rel="noreferrer" className={linkClass}>
-            <ExternalLink className="text-muted-foreground h-5 w-5 shrink-0" />
+            <ExternalLink className="size-5 shrink-0" />
             {link}
           </a>
         ) : (
           <p className="text-sm break-all">{link}</p>
         ))}
-    </Card>
+    </SectionCard>
   );
 }
 
@@ -244,8 +245,8 @@ export function InspectionDetail({ kind, id }: InspectionDetailProps) {
 
   return (
     <Container>
-      <BackLink href={list} label="Inspections" />
       <PageHeader
+        back={{ href: list, label: "Inspections" }}
         title={`${enumLabel(VEHICLE_KINDS[kind].noun)} inspection`}
         description={[formatDate(date), inspectorName && `by ${inspectorName}`]
           .filter(Boolean)
@@ -261,7 +262,10 @@ export function InspectionDetail({ kind, id }: InspectionDetailProps) {
               </Button>
             )}
             {can("inspections:delete") && (
-              <Button variant="destructive" onClick={() => setConfirming(true)}>
+              <Button
+                variant="destructive-outline"
+                onClick={() => setConfirming(true)}
+              >
                 <Trash2 />
                 Delete
               </Button>
@@ -270,37 +274,38 @@ export function InspectionDetail({ kind, id }: InspectionDetailProps) {
         }
       />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="space-y-4">
-          <ResultCard inspection={inspection} />
-          <FieldsCard
-            title="Checklist"
-            fields={fields.checklist}
-            inspection={inspection}
-          />
-          <FieldsCard
-            title="Repairs"
-            // The cost is in the result card
-            fields={fields.repairs.filter(({ type }) => type !== "money")}
-            inspection={inspection}
-          />
-          {notes.length > 0 && (
-            <FieldsCard title="Notes" fields={notes} inspection={inspection} />
-          )}
-        </div>
-        <div className="space-y-4">
-          <MaybeLink
-            href={vehiclePath(kind, vehicleId)}
-            className="block rounded-xl"
-          >
-            <Card className="hover:bg-accent p-5 transition-colors">
-              <VehicleCell kind={kind} id={vehicleId} vin={vin} />
-            </Card>
-          </MaybeLink>
-          <PhotosCard inspection={inspection} />
-          <ReportCard inspection={inspection} />
-        </div>
-      </div>
+      <SplitLayout
+        aside={
+          <>
+            <MaybeLink
+              href={vehiclePath(kind, vehicleId)}
+              className="block rounded-xl"
+            >
+              <Card className="hover:bg-accent p-5 transition-colors">
+                <VehicleCell kind={kind} id={vehicleId} vin={vin} />
+              </Card>
+            </MaybeLink>
+            <PhotosCard inspection={inspection} />
+            <ReportCard inspection={inspection} />
+          </>
+        }
+      >
+        <ResultCard inspection={inspection} />
+        <FieldsCard
+          title="Checklist"
+          fields={fields.checklist}
+          inspection={inspection}
+        />
+        <FieldsCard
+          title="Repairs"
+          // The cost is in the result card
+          fields={fields.repairs.filter(({ type }) => type !== "money")}
+          inspection={inspection}
+        />
+        {notes.length > 0 && (
+          <FieldsCard title="Notes" fields={notes} inspection={inspection} />
+        )}
+      </SplitLayout>
 
       <ConfirmationDialog
         open={confirming}

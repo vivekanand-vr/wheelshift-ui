@@ -67,13 +67,13 @@ export function SetPasswordFeature({ invited }: SetPasswordFeatureProps) {
               <form
                 noValidate
                 onSubmit={form.handleSubmit(submit)}
-                className="space-y-6"
+                className="space-y-5"
               >
                 <FormServerError />
                 <NewPasswordFields large />
                 <AuthSubmit
                   pending={form.formState.isSubmitting}
-                  pendingLabel="Saving..."
+                  pendingLabel="Saving…"
                 >
                   Save password
                 </AuthSubmit>
@@ -94,11 +94,11 @@ export function SetPasswordFeature({ invited }: SetPasswordFeatureProps) {
         )}
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {!isUsable && !invited && (
-            <Button variant="link" className="h-auto p-0 text-blue-600" asChild>
+            <Button variant="link" className="h-auto p-0" asChild>
               <Link href="/forgot-password">Send a new link</Link>
             </Button>
           )}
-          <Button variant="link" className="h-auto p-0 text-blue-600" asChild>
+          <Button variant="link" className="h-auto p-0" asChild>
             <Link href="/login">Back to sign in</Link>
           </Button>
         </div>

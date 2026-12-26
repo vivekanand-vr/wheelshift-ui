@@ -45,8 +45,8 @@ function AlertStrip({ alerts }: { alerts: AdminDashboardData["alerts"] }) {
   if (items.length === 0) return null;
 
   return (
-    <div className="border-warning/30 bg-warning/10 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-4 py-2 text-sm">
-      <AlertTriangle className="text-warning h-4 w-4" aria-hidden />
+    <div className="border-warning/25 bg-warning-soft flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-4 py-2 text-sm">
+      <AlertTriangle className="text-warning size-4" aria-hidden />
       {items.map((item) => (
         <MaybeLink
           key={item.href}
@@ -64,7 +64,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
   const { overview, revenue, inventory } = data;
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       <AlertStrip alerts={data.alerts} />
 
       <KpiGrid>
@@ -79,18 +79,21 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
           label="Active leads"
           value={formatNumber(overview?.activeInquiries)}
           icon={MessageSquare}
+          tone="info"
           href="/leads"
         />
         <KpiCard
           label="Active reservations"
           value={formatNumber(overview?.activeReservations)}
           icon={CalendarCheck}
+          tone="warning"
           href="/reservations"
         />
         <KpiCard
           label="Revenue this month"
           value={formatMoney(revenue?.monthlyRevenue)}
           icon={IndianRupee}
+          tone="success"
           detail={plural(overview?.soldCarsThisMonth, "sale")}
           href="/sales"
         />

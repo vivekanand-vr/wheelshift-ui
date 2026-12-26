@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
+  Facts,
   FieldInputs,
   FileUpload,
   FormServerError,
-  PanelFacts,
-  SideCard,
+  SectionCard,
   type UploadedFile,
 } from "@/components/common";
 import { Button } from "@/components/ui/button";
@@ -68,7 +68,7 @@ export function ProfileForm({ employee }: { employee: Employee }) {
   };
 
   return (
-    <SideCard title="About you">
+    <SectionCard title="About you">
       <Form {...form}>
         <form
           noValidate
@@ -92,7 +92,7 @@ export function ProfileForm({ employee }: { employee: Employee }) {
             )}
           />
           <FieldInputs fields={FIELDS} />
-          <PanelFacts
+          <Facts
             items={[
               { label: "Email", value: employee.email },
               { label: "Position", value: employee.position || EMPTY },
@@ -113,6 +113,6 @@ export function ProfileForm({ employee }: { employee: Employee }) {
           </Button>
         </form>
       </Form>
-    </SideCard>
+    </SectionCard>
   );
 }

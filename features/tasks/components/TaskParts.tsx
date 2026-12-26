@@ -16,7 +16,7 @@ export function DueDate({ task }: { task: Task }) {
         overdue && "text-destructive font-medium"
       )}
     >
-      <CalendarClock className="h-3.5 w-3.5" aria-hidden />
+      <CalendarClock className="size-3.5" aria-hidden />
       {formatDate(task.dueDate)}
       {overdue && ", overdue"}
     </span>
@@ -28,7 +28,7 @@ export function Assignee({ name }: { name?: string }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <Avatar className="size-6">
-        <AvatarFallback className="text-[10px] font-medium">
+        <AvatarFallback className="text-[10px] font-semibold">
           {getInitials(name)}
         </AvatarFallback>
       </Avatar>
@@ -44,7 +44,7 @@ export function Tags({ tags = [] }: { tags?: string[] }) {
       {tags.map((tag) => (
         <li
           key={tag}
-          className="bg-muted text-muted-foreground rounded-sm px-1.5 py-0.5 text-xs break-all"
+          className="bg-muted text-muted-foreground rounded-md px-1.5 py-0.5 text-xs break-all"
         >
           {tag}
         </li>

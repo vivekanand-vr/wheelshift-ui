@@ -45,7 +45,7 @@ export const useAuth = () => {
       dispatch(setUser(user));
 
       // Show success message
-      toast.success("Login successful!");
+      toast.success("Signed in");
 
       router.push(pageAfterLogin(window.location.search));
     },
@@ -69,10 +69,10 @@ export const useAuth = () => {
   const logoutMutation = useLogoutMutation({
     onSuccess: () => {
       endSession();
-      toast.success("Logged out successfully");
+      toast.success("Signed out");
     },
     onError: (error: Error) => {
-      toast.error("Logout failed. Please try again.");
+      toast.error("Could not sign out. Please try again.");
       console.error("Logout error:", error);
     },
   });

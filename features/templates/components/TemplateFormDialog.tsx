@@ -132,7 +132,7 @@ export function TemplateFormDialog({
           is used from then on; the old one stays in the list.
         </Warning>
       )}
-      <FieldInputs fields={TEXTS} className="sm:grid-cols-1 sm:*:col-span-1" />
+      <FieldInputs fields={TEXTS} columns={1} />
       {known && (
         <div className="space-y-2">
           <p className="text-muted-foreground text-sm">

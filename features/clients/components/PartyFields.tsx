@@ -47,7 +47,14 @@ export function PartyFields({ only, onVehicleChange }: PartyFieldsProps) {
         name="client"
         render={({ field, fieldState }) => (
           <FormItem className="min-w-0">
-            <FormLabel htmlFor="party-client">Client*</FormLabel>
+            <FormLabel htmlFor="party-client">
+              <span>
+                Client
+                <span aria-hidden className="text-destructive">
+                  *
+                </span>
+              </span>
+            </FormLabel>
             <ClientPicker
               id="party-client"
               value={field.value}
@@ -66,7 +73,14 @@ export function PartyFields({ only, onVehicleChange }: PartyFieldsProps) {
         name="vehicle"
         render={({ field, fieldState }) => (
           <FormItem className="min-w-0">
-            <FormLabel htmlFor="party-vehicle">Vehicle*</FormLabel>
+            <FormLabel htmlFor="party-vehicle">
+              <span>
+                Vehicle
+                <span aria-hidden className="text-destructive">
+                  *
+                </span>
+              </span>
+            </FormLabel>
             <VehiclePicker
               id="party-vehicle"
               only={only}

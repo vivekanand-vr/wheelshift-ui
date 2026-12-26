@@ -79,7 +79,7 @@ export function MonthView({
 }: CalendarViewProps) {
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <div className="grid grid-cols-7 border-b">
+      <div className="bg-muted/60 grid grid-cols-7 border-b">
         {WEEKDAYS.map((weekday) => (
           <div
             key={weekday}
@@ -149,7 +149,7 @@ export function WeekView({
       <ol className="grid min-w-4xl grid-cols-7">
         {days.map((day) => (
           <li key={day} className="min-h-96 min-w-0 border-r last:border-r-0">
-            <div className="flex items-center justify-between border-b p-2">
+            <div className="bg-muted/60 flex items-center justify-between border-b p-2">
               <Link
                 href={dayHref(day)}
                 aria-label={formatDay(day, "EEEE, d MMMM")}
