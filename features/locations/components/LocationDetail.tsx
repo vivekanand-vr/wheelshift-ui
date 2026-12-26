@@ -10,9 +10,9 @@ import {
   ErrorState,
   LinkTabs,
   PageHeader,
+  SectionCard,
 } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleList } from "@/features/vehicles/components/VehicleList";
 import { formatNumber } from "@/lib/format";
@@ -50,62 +50,62 @@ export function LocationDetail({ id }: { id: number }) {
   const isEmpty = !location.currentVehicleCount;
 
   return (
-    <Container className="space-y-6">
-      <div>
-        <BackLink href="/locations" label="Locations" />
-        <PageHeader
-          title={location.name}
-          description={location.address}
-          className="mb-0"
-          actions={
-            <>
-              <Can permission="storage:update">
-                <Button variant="outline" onClick={() => setDialog("edit")}>
-                  <Pencil />
-                  Edit
+    <Container>
+      <PageHeader
+        back={{ href: "/locations", label: "Locations" }}
+        title={location.name}
+        description={location.address}
+        actions={
+          <>
+            <Can permission="storage:update">
+              <Button variant="outline" onClick={() => setDialog("edit")}>
+                <Pencil />
+                Edit
+              </Button>
+            </Can>
+            {isEmpty && (
+              <Can permission="storage:delete">
+                <Button
+                  variant="destructive-outline"
+                  onClick={() => setDialog("delete")}
+                >
+                  <Trash2 />
+                  Delete
                 </Button>
               </Can>
-              {isEmpty && (
-                <Can permission="storage:delete">
-                  <Button
-                    variant="destructive"
-                    onClick={() => setDialog("delete")}
-                  >
-                    <Trash2 />
-                    Delete
-                  </Button>
-                </Can>
-              )}
-            </>
-          }
-        />
-      </div>
+            )}
+          </>
+        }
+      />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="justify-center p-5 lg:col-span-2">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <SectionCard title="Space">
           <CapacityBar location={location} />
-        </Card>
-        <Card className="flex-row items-center justify-between gap-4 p-5">
-          <div>
-            <p className="text-muted-foreground text-xs">Contact</p>
-            <p className="font-medium">
-              {location.contactPerson || "No contact person"}
-            </p>
-            {location.contactNumber && (
-              <p className="text-muted-foreground text-sm">
-                {location.contactNumber}
+        </SectionCard>
+        <SectionCard title="Contact">
+          <div className="flex flex-1 items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-medium">
+                {location.contactPerson || "No contact person"}
               </p>
+              {location.contactNumber && (
+                <p className="text-muted-foreground text-sm">
+                  {location.contactNumber}
+                </p>
+              )}
+            </div>
+            {location.contactNumber && (
+              <Button asChild variant="outline">
+                <a
+                  href={`tel:${location.contactNumber.replace(/[^+\d]/g, "")}`}
+                >
+                  <Phone />
+                  Call
+                </a>
+              </Button>
             )}
           </div>
-          {location.contactNumber && (
-            <Button asChild variant="outline">
-              <a href={`tel:${location.contactNumber.replace(/[^+\d]/g, "")}`}>
-                <Phone />
-                Call
-              </a>
-            </Button>
-          )}
-        </Card>
+        </SectionCard>
       </div>
 
       <LinkTabs

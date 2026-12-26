@@ -2,12 +2,13 @@
 
 import { Fragment } from "react";
 import {
-  BackLink,
   Container,
   ErrorState,
+  Note,
   PageHeader,
+  SectionCard,
+  SplitLayout,
 } from "@/components/common";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useDevices, usePreferences, useSetPreference } from "../api";
@@ -19,18 +20,21 @@ function EventTable({ preferences }: { preferences: Preference[] }) {
   const { mutate, isPending, variables } = useSetPreference(preferences);
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <SectionCard title="Events" flush>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b">
-            <th scope="col" className="px-4 py-3 text-left font-medium">
+            <th
+              scope="col"
+              className="text-muted-foreground px-5 py-2.5 text-left text-xs font-medium"
+            >
               Tell me when
             </th>
             {CHANNELS.map(({ channel, label }) => (
               <th
                 key={channel}
                 scope="col"
-                className="w-16 px-1 py-3 font-medium sm:w-24"
+                className="text-muted-foreground w-16 px-1 py-2.5 text-xs font-medium sm:w-28"
               >
                 {label}
               </th>
@@ -40,18 +44,21 @@ function EventTable({ preferences }: { preferences: Preference[] }) {
         <tbody>
           {EVENT_GROUPS.map(({ title, events }) => (
             <Fragment key={title}>
-              <tr className="bg-muted/50 border-b">
+              <tr className="bg-muted/60 border-b">
                 <th
                   colSpan={4}
                   scope="colgroup"
-                  className="text-muted-foreground px-4 py-2 text-left text-xs font-medium"
+                  className="px-5 py-2 text-left text-xs font-semibold"
                 >
                   {title}
                 </th>
               </tr>
               {events.map(({ type, label }) => (
-                <tr key={type} className="border-b last:border-b-0">
-                  <th scope="row" className="px-4 py-3 text-left font-normal">
+                <tr
+                  key={type}
+                  className="hover:bg-accent border-b transition-colors last:border-b-0"
+                >
+                  <th scope="row" className="px-5 py-3 text-left font-normal">
                     {label}
                   </th>
                   {CHANNELS.map(({ channel, label: channelLabel }) => {
@@ -84,7 +91,7 @@ function EventTable({ preferences }: { preferences: Preference[] }) {
           ))}
         </tbody>
       </table>
-    </Card>
+    </SectionCard>
   );
 }
 
@@ -93,9 +100,9 @@ export function PreferencesFeature() {
   const { data: devices } = useDevices();
 
   return (
-    <Container className="mx-0 max-w-3xl space-y-4">
-      <BackLink href="/profile" label="Profile" />
+    <Container>
       <PageHeader
+        back={{ href: "/profile", label: "Profile" }}
         title="Notification settings"
         description="What you hear about, where and when"
       />
@@ -108,15 +115,20 @@ export function PreferencesFeature() {
       ) : !data ? (
         <Skeleton className="h-96" />
       ) : (
-        <>
+        <SplitLayout
+          aside={
+            <>
+              <DeliveryForm preferences={data} />
+              {devices?.length === 0 && (
+                <Note>
+                  Phone notifications start once you sign in on the mobile app.
+                </Note>
+              )}
+            </>
+          }
+        >
           <EventTable preferences={data} />
-          {devices?.length === 0 && (
-            <p className="text-muted-foreground text-sm">
-              Phone notifications start once you sign in on the mobile app.
-            </p>
-          )}
-          <DeliveryForm preferences={data} />
-        </>
+        </SplitLayout>
       )}
     </Container>
   );

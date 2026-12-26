@@ -4,7 +4,7 @@ import { useState } from "react";
 import { HandCoins, Handshake, IndianRupee, Tag } from "lucide-react";
 import { ErrorState } from "@/components/common";
 import { Skeleton } from "@/components/ui/skeleton";
-import { KpiCard } from "@/features/dashboard/components/widgets";
+import { KpiCard, KpiGrid } from "@/features/dashboard/components/widgets";
 import { PeriodButtons } from "@/features/transactions/components/PeriodButtons";
 import type { Period } from "@/features/transactions/utils";
 import { EMPTY, formatMoney, formatNumber } from "@/lib/format";
@@ -26,7 +26,7 @@ export function PerformanceTab({ id }: { id: number }) {
       ) : !data ? (
         <Skeleton className="h-28" />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiGrid>
           <KpiCard
             label="Sales"
             value={formatNumber(data.totalSales ?? 0)}
@@ -36,18 +36,21 @@ export function PerformanceTab({ id }: { id: number }) {
             label="Revenue"
             value={formatMoney(data.totalRevenue ?? 0)}
             icon={IndianRupee}
+            tone="success"
           />
           <KpiCard
             label="Commission"
             value={formatMoney(data.totalCommission ?? 0)}
             icon={HandCoins}
+            tone="warning"
           />
           <KpiCard
             label="Average price"
             value={data.totalSales ? formatMoney(data.averageSalePrice) : EMPTY}
             icon={Tag}
+            tone="info"
           />
-        </div>
+        </KpiGrid>
       )}
     </div>
   );

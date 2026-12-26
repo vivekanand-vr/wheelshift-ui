@@ -71,7 +71,7 @@ export function NotificationBell() {
           title="Notifications"
           aria-label={`Notifications, ${unread} unread`}
         >
-          <Bell className="h-5 w-5" />
+          <Bell className="size-5" />
           {unread > 0 && (
             <Badge
               variant="destructive"

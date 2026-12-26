@@ -11,10 +11,8 @@ const Skeleton = React.forwardRef<
   return (
     <div
       ref={ref}
-      className={cn(
-        "animate-pulse rounded-md bg-neutral-100 dark:bg-neutral-800",
-        className
-      )}
+      data-slot="skeleton"
+      className={cn("bg-secondary animate-pulse rounded-lg", className)}
       {...props}
     />
   );

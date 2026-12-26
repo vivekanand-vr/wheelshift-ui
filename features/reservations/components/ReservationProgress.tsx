@@ -14,7 +14,7 @@ export function ReservationProgress({
     { label: "Sold", done: status === "FULFILLED" },
   ];
   return (
-    <ol className="flex">
+    <ol className="flex pt-1 pb-3">
       {steps.map(({ label, done }, index) => (
         <li
           key={label}

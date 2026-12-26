@@ -39,12 +39,22 @@ export const typeOf = (type: string): EventType => {
 
 /** Told apart without full colour vision too; the text always names the type */
 export const TYPE_COLORS: Record<EventType, string> = {
-  TEST_DRIVE: "bg-[#257de0] dark:bg-[#338ced]",
-  VIEWING: "bg-[#f47230] dark:bg-[#e76624]",
-  DELIVERY: "bg-[#00b894] dark:bg-[#00a888]",
-  INSPECTION: "bg-[#f2a600] dark:bg-[#d28e05]",
-  MEETING: "bg-[#ee7fac] dark:bg-[#e24d8b]",
-  OTHER: "bg-neutral-400 dark:bg-neutral-500",
+  TEST_DRIVE: "bg-event-test-drive",
+  VIEWING: "bg-event-viewing",
+  DELIVERY: "bg-event-delivery",
+  INSPECTION: "bg-event-inspection",
+  MEETING: "bg-event-meeting",
+  OTHER: "bg-event-other",
+};
+
+/** The same colours, faint: behind the text of an appointment */
+export const TYPE_TINTS: Record<EventType, string> = {
+  TEST_DRIVE: "bg-event-test-drive/12 hover:bg-event-test-drive/20",
+  VIEWING: "bg-event-viewing/12 hover:bg-event-viewing/20",
+  DELIVERY: "bg-event-delivery/12 hover:bg-event-delivery/20",
+  INSPECTION: "bg-event-inspection/12 hover:bg-event-inspection/20",
+  MEETING: "bg-event-meeting/12 hover:bg-event-meeting/20",
+  OTHER: "bg-event-other/12 hover:bg-event-other/20",
 };
 
 /** `agenda` is the week on a phone */

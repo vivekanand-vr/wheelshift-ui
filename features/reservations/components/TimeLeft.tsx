@@ -3,7 +3,7 @@ import type { Reservation } from "../api";
 import { timeLeft } from "../utils";
 
 const COLOURS: Record<string, string> = {
-  warning: "text-amber-700 dark:text-amber-400 font-medium",
+  warning: "text-warning font-medium",
   danger: "text-destructive font-medium",
 };
 

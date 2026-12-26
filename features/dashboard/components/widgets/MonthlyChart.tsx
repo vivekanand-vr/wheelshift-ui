@@ -33,7 +33,7 @@ function MonthTooltip({
   const month = payload?.[0]?.payload;
   if (!active || !month) return null;
   return (
-    <div className="bg-popover text-popover-foreground rounded-md border px-3 py-2 text-xs shadow-md">
+    <div className="bg-popover text-popover-foreground rounded-lg border px-3 py-2 text-xs shadow-lg">
       <div className="font-medium">{month.monthName}</div>
       <div>{formatMoney(month.revenue)}</div>
       <div className="text-muted-foreground">
@@ -50,7 +50,7 @@ export function MonthlyChart({ months = [], measure }: MonthlyChartProps) {
   }
 
   return (
-    <div className="h-64">
+    <div className="h-72">
       <ResponsiveContainer
         width="100%"
         height="100%"
@@ -85,9 +85,9 @@ export function MonthlyChart({ months = [], measure }: MonthlyChartProps) {
           />
           <Bar
             dataKey={measure}
-            fill="var(--color-primary-600)"
+            fill="var(--chart-1)"
             radius={[4, 4, 0, 0]}
-            maxBarSize={24}
+            maxBarSize={36}
             isAnimationActive={false}
           />
         </BarChart>

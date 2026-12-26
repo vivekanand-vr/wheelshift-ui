@@ -8,7 +8,8 @@ import {
   Container,
   ErrorState,
   PageHeader,
-  SideCard,
+  SectionCard,
+  SplitLayout,
 } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,9 +32,52 @@ export function ProfileFeature() {
   const close = () => setDialog(undefined);
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader title="Profile" description="Your details and settings" />
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <SplitLayout
+        aside={
+          <>
+            <SectionCard title="Security">
+              <Button variant="outline" onClick={() => setDialog("password")}>
+                <KeyRound />
+                Change password
+              </Button>
+              <Button variant="outline" onClick={() => setDialog("sign-out")}>
+                <LogOut />
+                Sign out of all devices
+              </Button>
+            </SectionCard>
+            <SectionCard title="Theme">
+              <div
+                role="group"
+                aria-label="Theme"
+                className="grid grid-cols-2 gap-2"
+              >
+                {THEMES.map(({ mode: theme, label, icon: Icon }) => (
+                  <Button
+                    key={theme}
+                    variant="outline"
+                    aria-pressed={mode === theme}
+                    onClick={() => setTheme(theme)}
+                  >
+                    <Icon />
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </SectionCard>
+            <SectionCard title="Notifications">
+              <Button variant="outline" asChild>
+                <Link href="/settings/notifications">
+                  <Bell />
+                  Choose what you hear about
+                </Link>
+              </Button>
+            </SectionCard>
+            <PhonesCard />
+          </>
+        }
+      >
         {employee ? (
           <ProfileForm employee={employee} />
         ) : error ? (
@@ -45,47 +89,7 @@ export function ProfileFeature() {
         ) : (
           <Skeleton className="h-96" />
         )}
-        <div className="space-y-4">
-          <SideCard title="Security">
-            <Button variant="outline" onClick={() => setDialog("password")}>
-              <KeyRound />
-              Change password
-            </Button>
-            <Button variant="outline" onClick={() => setDialog("sign-out")}>
-              <LogOut />
-              Sign out of all devices
-            </Button>
-          </SideCard>
-          <SideCard title="Theme">
-            <div
-              role="group"
-              aria-label="Theme"
-              className="grid grid-cols-2 gap-2"
-            >
-              {THEMES.map(({ mode: theme, label, icon: Icon }) => (
-                <Button
-                  key={theme}
-                  variant={mode === theme ? "secondary" : "outline"}
-                  aria-pressed={mode === theme}
-                  onClick={() => setTheme(theme)}
-                >
-                  <Icon />
-                  {label}
-                </Button>
-              ))}
-            </div>
-          </SideCard>
-          <SideCard title="Notifications">
-            <Button variant="outline" asChild>
-              <Link href="/settings/notifications">
-                <Bell />
-                Choose what you hear about
-              </Link>
-            </Button>
-          </SideCard>
-          <PhonesCard />
-        </div>
-      </div>
+      </SplitLayout>
 
       {dialog === "password" && <ChangePasswordDialog onClose={close} />}
       <ConfirmationDialog

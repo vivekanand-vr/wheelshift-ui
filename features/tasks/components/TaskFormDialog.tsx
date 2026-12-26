@@ -107,7 +107,7 @@ export function TaskFormDialog({ task, onClose }: TaskFormDialogProps) {
       title={task ? "Edit task" : "New task"}
       description="Whoever it is assigned to gets a notification"
     >
-      <FieldInputs fields={FIELDS.slice(0, 2)} className="sm:grid-cols-1" />
+      <FieldInputs fields={FIELDS.slice(0, 2)} columns={1} />
       {/* Anyone may choose at the start; later only a manager reassigns */}
       {(!task || can("tasks:assign")) && (
         <FormField

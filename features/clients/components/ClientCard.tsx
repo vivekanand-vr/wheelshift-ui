@@ -1,6 +1,6 @@
 "use client";
 
-import { MaybeLink, SideCard } from "@/components/common";
+import { MaybeLink, SectionCard } from "@/components/common";
 import { useClient } from "../api";
 import { ContactButtons } from "./ContactButtons";
 
@@ -14,8 +14,11 @@ interface ClientCardProps {
 export function ClientCard({ id, name, email }: ClientCardProps) {
   const { data: client } = useClient(id);
   return (
-    <SideCard title="Client">
-      <MaybeLink href={`/clients/${id}`} className="-mx-2 rounded-md px-2 py-1">
+    <SectionCard title="Client">
+      <MaybeLink
+        href={`/clients/${id}`}
+        className="-mx-2 -my-1 rounded-md px-2 py-1"
+      >
         <p className="font-medium">{name}</p>
         <p className="text-muted-foreground text-sm break-all">
           {[client?.phone, email].filter(Boolean).join(", ")}
@@ -24,6 +27,6 @@ export function ClientCard({ id, name, email }: ClientCardProps) {
       <div className="flex flex-wrap gap-2">
         <ContactButtons phone={client?.phone} email={email} />
       </div>
-    </SideCard>
+    </SectionCard>
   );
 }

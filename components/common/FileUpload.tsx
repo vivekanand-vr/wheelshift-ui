@@ -142,7 +142,7 @@ export function FileUpload({
             <li
               key={file.fileId}
               className={cn(
-                "relative rounded-md border",
+                "relative rounded-lg border",
                 kind === "images"
                   ? "h-24 w-24 overflow-hidden"
                   : "flex items-center gap-2 py-1 pr-10 pl-3"

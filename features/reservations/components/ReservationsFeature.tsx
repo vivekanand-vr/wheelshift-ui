@@ -102,7 +102,7 @@ export function ReservationsFeature() {
   );
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Reservations"
         description="Vehicles held for a client until the sale"
@@ -127,7 +127,7 @@ export function ReservationsFeature() {
         rowKey={({ id }) => id}
         noun="reservations"
         empty={{
-          icon: <CalendarCheck className="h-10 w-10" />,
+          icon: <CalendarCheck />,
           description: EMPTY_TEXTS[view],
           action: view === "active" && addButton,
         }}

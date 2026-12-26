@@ -30,7 +30,7 @@ function Matrix({
   return (
     <>
       <div className="relative w-full sm:w-80">
-        <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+        <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
         <Input
           aria-label="Search permissions"
           placeholder="Search permissions"
@@ -41,7 +41,7 @@ function Matrix({
       </div>
       {groups.length === 0 ? (
         <EmptyState
-          icon={<SearchX className="h-10 w-10" />}
+          icon={<SearchX />}
           title="No permissions match this search"
           action={
             <Button variant="outline" onClick={() => setText("")}>
@@ -63,7 +63,7 @@ function Matrix({
                 <tr>
                   <th
                     scope="col"
-                    className="text-muted-foreground h-11 min-w-64 px-4 text-left text-xs font-medium"
+                    className="text-muted-foreground h-11 min-w-64 px-5 text-left text-xs font-medium"
                   >
                     Permission
                   </th>
@@ -84,11 +84,11 @@ function Matrix({
               </thead>
               {groups.map(({ title, items }) => (
                 <tbody key={title} className="divide-y border-t">
-                  <tr className="bg-muted/50">
+                  <tr className="bg-muted/60">
                     <th
                       scope="colgroup"
                       colSpan={columns.length + 1}
-                      className="px-4 py-2 text-left text-xs font-semibold"
+                      className="px-5 py-2 text-left text-xs font-semibold"
                     >
                       {title}
                     </th>
@@ -97,7 +97,7 @@ function Matrix({
                     <tr key={id} className="hover:bg-accent">
                       <th
                         scope="row"
-                        className="px-4 py-2.5 text-left font-normal"
+                        className="px-5 py-2.5 text-left font-normal"
                       >
                         {description ?? name}
                         <span className="text-muted-foreground block font-mono text-xs">
@@ -108,13 +108,13 @@ function Matrix({
                         <td key={role.id} className="px-2 text-center">
                           {held.has(name) ? (
                             <Check
-                              className="text-success mx-auto h-4 w-4"
+                              className="text-success mx-auto size-4"
                               role="img"
                               aria-label="Yes"
                             />
                           ) : (
                             <Minus
-                              className="text-muted-foreground/50 mx-auto h-4 w-4"
+                              className="text-muted-foreground/50 mx-auto size-4"
                               role="img"
                               aria-label="No"
                             />
@@ -140,7 +140,7 @@ export function AccessMatrix() {
   const error = roles.error ?? permissions.error;
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Roles and permissions"
         description="What each role may do. To change what one person may do, open them under Employees."

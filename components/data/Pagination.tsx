@@ -20,7 +20,7 @@ export function Pagination({ page, noun, onPageChange }: PaginationProps) {
   const to = Math.min((pageNumber + 1) * pageSize, totalElements);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-t px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-4 border-t px-5 py-3">
       <Typography variant="muted">
         Showing {formatNumber(from)} to {formatNumber(to)} of{" "}
         {formatNumber(totalElements)} {noun}

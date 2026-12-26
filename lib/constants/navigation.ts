@@ -187,6 +187,22 @@ export function canOpen(
     .every((item) => allowed(item, held));
 }
 
+/** Pages that everybody reaches from the header, not from the menu */
+const PERSONAL_PAGES: Record<string, string> = {
+  "/profile": "Profile",
+  "/notifications": "Notifications",
+  "/settings/notifications": "Notification settings",
+};
+
+/** Where a page is: its group in the menu, if it has one, and its section */
+export function placeOf(pathname: string): { group?: string; title?: string } {
+  for (const { title: group, items } of navigationGroups) {
+    const item = items.find(({ href }) => isWithin(pathname, href));
+    if (item) return { group, title: item.title };
+  }
+  return { group: "Account", title: PERSONAL_PAGES[pathname] };
+}
+
 /**
  * Pages of records that can be shared with somebody whose role does not open
  * them. Only the API knows the shares, so it decides.

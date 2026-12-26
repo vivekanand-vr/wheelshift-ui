@@ -145,7 +145,7 @@ export function EmployeeFormDialog({
       />
       {!employee && (
         <>
-          <FieldInputs fields={[INVITE]} className="sm:grid-cols-1" />
+          <FieldInputs fields={[INVITE]} columns={1} />
           {isInvited(values) ? (
             <p className="text-muted-foreground text-sm">
               They get an email with a link to choose their own password.

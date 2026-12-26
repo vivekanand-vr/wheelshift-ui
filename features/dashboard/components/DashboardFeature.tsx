@@ -11,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Typography } from "@/components/ui/typography";
 import { useCan } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 import { DASHBOARDS, useDashboard } from "../api";
@@ -93,7 +92,7 @@ export function DashboardFeature() {
         <ErrorState error={error} noun="dashboard" onRetry={() => refetch()} />
       ) : (
         <>
-          <Typography className="sr-only">Loading dashboard</Typography>
+          <p className="sr-only">Loading dashboard</p>
           <DashboardSkeleton />
         </>
       )}

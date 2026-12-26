@@ -113,7 +113,10 @@ function AddGrantDialog({
           <FormItem className="min-w-0">
             <FormLabel htmlFor="permission">
               <span>
-                Permission<span aria-hidden>*</span>
+                Permission
+                <span aria-hidden className="text-destructive">
+                  *
+                </span>
               </span>
             </FormLabel>
             <EntityPicker
@@ -145,7 +148,7 @@ function AddGrantDialog({
           </FormItem>
         )}
       />
-      <FieldInputs fields={fields} className="sm:grid-cols-1" />
+      <FieldInputs fields={fields} columns={1} />
     </FormDialog>
   );
 }
@@ -194,13 +197,13 @@ export function GrantsTab({ employee }: { employee: Employee }) {
       </div>
       {grants.length === 0 ? (
         <EmptyState
-          icon={<KeyRound className="h-10 w-10" />}
+          icon={<KeyRound />}
           title="No extra permissions"
           description="Only the role decides what this person may do."
           action={addButton || undefined}
         />
       ) : (
-        <Card className="gap-0 py-0">
+        <Card className="gap-0 overflow-hidden py-0">
           <ul className="divide-y">
             {grants.map((grant) => (
               <li

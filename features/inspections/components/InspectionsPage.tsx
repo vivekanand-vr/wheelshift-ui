@@ -32,7 +32,7 @@ interface InspectionsPageProps {
 /** Header and tabs of the three inspection lists */
 export function InspectionsPage({ tab, children }: InspectionsPageProps) {
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Inspections"
         description={TABS[tab].description}

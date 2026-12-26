@@ -97,7 +97,7 @@ export function EmployeesFeature() {
   );
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Employees"
         description="Who works here, and what they may do"
@@ -122,7 +122,7 @@ export function EmployeesFeature() {
         params={params}
         rowKey={({ id }) => id}
         noun="employees"
-        empty={{ icon: <Users className="h-10 w-10" />, action: addButton }}
+        empty={{ icon: <Users />, action: addButton }}
         onRowClick={({ id }) => router.push(`/employees/${id}`)}
       />
       {isAdding && (

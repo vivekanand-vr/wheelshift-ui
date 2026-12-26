@@ -31,7 +31,7 @@ export function StoreManagerDashboard({
   } = data;
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       <KpiGrid>
         <KpiCard
           label="Locations"
@@ -43,6 +43,7 @@ export function StoreManagerDashboard({
           label="Occupancy"
           value={formatPercent(locations?.utilizationRate)}
           icon={Warehouse}
+          tone="info"
           detail={`${formatNumber(locations?.currentOccupancy)} of ${formatNumber(locations?.totalCapacity)} places used`}
           href="/locations"
         />
@@ -50,12 +51,14 @@ export function StoreManagerDashboard({
           label="In maintenance"
           value={formatNumber(data.maintenanceStatus?.vehiclesInMaintenance)}
           icon={Wrench}
+          tone="warning"
           href="/cars"
         />
         <KpiCard
           label="Moved today"
           value={formatNumber(movements?.todayMovements)}
           icon={ArrowRightLeft}
+          tone="success"
           detail={`${formatNumber(movements?.thisWeekMovements)} this week`}
         />
       </KpiGrid>

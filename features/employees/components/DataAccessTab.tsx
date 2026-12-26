@@ -154,7 +154,7 @@ function LimitDialog({ employee, limit, summary, onClose }: LimitDialogProps) {
         summary ?? `Which records ${employee.name} sees and works with`
       }
     >
-      {!limit && <FieldInputs fields={[TYPE]} className="sm:grid-cols-1" />}
+      {!limit && <FieldInputs fields={[TYPE]} columns={1} />}
       {!limit && type === "LOCATION" && (
         <FormField
           control={form.control}
@@ -163,7 +163,10 @@ function LimitDialog({ employee, limit, summary, onClose }: LimitDialogProps) {
             <FormItem className="min-w-0">
               <FormLabel htmlFor="limit-location">
                 <span>
-                  Location<span aria-hidden>*</span>
+                  Location
+                  <span aria-hidden className="text-destructive">
+                    *
+                  </span>
                 </span>
               </FormLabel>
               <LocationPicker
@@ -185,7 +188,7 @@ function LimitDialog({ employee, limit, summary, onClose }: LimitDialogProps) {
       )}
       <FieldInputs
         fields={fieldsOf(type).filter((field) => field !== TYPE)}
-        className="sm:grid-cols-1"
+        columns={1}
       />
     </FormDialog>
   );
@@ -234,13 +237,13 @@ export function DataAccessTab({ employee }: { employee: Employee }) {
       </div>
       {limits.length === 0 ? (
         <EmptyState
-          icon={<MapPin className="h-10 w-10" />}
+          icon={<MapPin />}
           title="No limits"
           description="This person sees every record that their role allows."
           action={addButton || undefined}
         />
       ) : (
-        <Card className="gap-0 py-0">
+        <Card className="gap-0 overflow-hidden py-0">
           <ul className="divide-y">
             {limits.map((limit) => (
               <li

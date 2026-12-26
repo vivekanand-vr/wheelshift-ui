@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { Check } from "lucide-react";
 import {
   useForm,
   useFormContext,
@@ -16,6 +17,7 @@ import {
   FileUpload,
   FormServerError,
   PageHeader,
+  SectionCard,
 } from "@/components/common";
 import { LocationPicker } from "@/components/pickers";
 import {
@@ -305,7 +307,14 @@ function VehicleFormBody({
             name="location"
             render={({ field, fieldState }) => (
               <FormItem>
-                <FormLabel htmlFor="vehicle-location">Location*</FormLabel>
+                <FormLabel htmlFor="vehicle-location">
+                  <span>
+                    Location
+                    <span aria-hidden className="text-destructive">
+                      *
+                    </span>
+                  </span>
+                </FormLabel>
                 <LocationPicker
                   id="vehicle-location"
                   value={field.value}
@@ -377,12 +386,9 @@ function VehicleFormBody({
   );
 
   return (
-    <Container size="md">
-      <BackLink
-        href={back}
-        label={vehicle?.name ?? VEHICLE_KINDS[kind].title}
-      />
+    <Container>
       <PageHeader
+        back={{ href: back, label: vehicle?.name ?? VEHICLE_KINDS[kind].title }}
         title={editing ? `Edit ${noun}` : `Add ${noun}`}
         description={
           editing
@@ -402,9 +408,10 @@ function VehicleFormBody({
               void next();
             }
           }}
+          className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[13rem_minmax(0,1fr)]"
         >
           {editing ? (
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[12rem_minmax(0,1fr)]">
+            <>
               <nav
                 aria-label="Sections"
                 className="sticky top-6 hidden flex-col gap-1 lg:flex"
@@ -419,7 +426,7 @@ function VehicleFormBody({
                         ?.scrollIntoView({ behavior: "smooth" })
                     }
                     className={cn(
-                      "hover:bg-accent cursor-pointer rounded-md px-3 py-2 text-left text-sm",
+                      "text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring/50 cursor-pointer rounded-md px-3 py-2 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-[3px]",
                       paths.some((name) => form.getFieldState(name).error) &&
                         "text-destructive"
                     )}
@@ -428,63 +435,104 @@ function VehicleFormBody({
                   </button>
                 ))}
               </nav>
-              <div className="space-y-4">
+              <div className="min-w-0 space-y-5">
                 {sections.map(({ id, title, content }) => (
-                  <Card key={id} id={id} className="scroll-mt-6 gap-5 p-6">
-                    <h2 className="font-semibold">{title}</h2>
+                  <SectionCard
+                    key={id}
+                    id={id}
+                    title={title}
+                    className="scroll-mt-6"
+                  >
                     {content}
-                  </Card>
+                  </SectionCard>
                 ))}
-                <div className="bg-background sticky bottom-0 space-y-3 border-t py-4">
+                <Card className="sticky bottom-4 gap-3 px-5 py-3 shadow-lg">
                   <FormServerError />
-                  {Object.keys(errors).some((key) => key !== "root") && (
-                    <p role="alert" className="text-destructive text-sm">
-                      Some fields need your attention.
-                    </p>
-                  )}
-                  <div className="flex justify-end gap-3">
+                  <div className="flex flex-wrap items-center justify-end gap-3">
+                    {Object.keys(errors).some((key) => key !== "root") && (
+                      <p
+                        role="alert"
+                        className="text-destructive mr-auto text-sm"
+                      >
+                        Some fields need your attention.
+                      </p>
+                    )}
                     {cancelButton}
                     <Button type="submit" disabled={isSubmitting}>
                       {isSubmitting ? "Saving…" : "Save changes"}
                     </Button>
                   </div>
-                </div>
+                </Card>
               </div>
-            </div>
+            </>
           ) : (
-            <div className="space-y-6">
+            <>
               <Progress
                 value={((step + 1) / sections.length) * 100}
                 aria-label={`Step ${step + 1} of ${sections.length}`}
-                className="h-2"
+                className="h-1.5 lg:hidden"
               />
-              <Card className="gap-5 p-6">
-                <h2 className="font-semibold">{sections[step].title}</h2>
-                {/* A new key keeps focus and state of steps apart */}
-                <div key={sections[step].id}>{sections[step].content}</div>
-                <FormServerError />
-              </Card>
-              <div className="flex justify-between gap-3">
-                {step > 0 ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setStep(step - 1)}
-                    disabled={isSubmitting}
+              <ol className="hidden flex-col gap-1 lg:flex">
+                {sections.map(({ id, title }, index) => (
+                  <li
+                    key={id}
+                    aria-current={index === step ? "step" : undefined}
+                    className={cn(
+                      "text-muted-foreground flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium",
+                      index === step && "bg-accent text-link"
+                    )}
                   >
-                    Back
-                  </Button>
-                ) : (
-                  <span />
-                )}
-                <div className="flex gap-3">
-                  {cancelButton}
-                  <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Saving…" : isLast ? `Add ${noun}` : "Next"}
-                  </Button>
+                    <span
+                      className={cn(
+                        "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs",
+                        index < step &&
+                          "bg-success-soft text-success border-transparent",
+                        index === step &&
+                          "bg-primary text-primary-foreground border-transparent"
+                      )}
+                    >
+                      {index < step ? (
+                        <Check className="size-3.5" aria-label="Done" />
+                      ) : (
+                        index + 1
+                      )}
+                    </span>
+                    {title}
+                  </li>
+                ))}
+              </ol>
+              <div className="min-w-0 space-y-5">
+                <SectionCard title={sections[step].title}>
+                  {/* A new key keeps focus and state of steps apart */}
+                  <div key={sections[step].id}>{sections[step].content}</div>
+                  <FormServerError />
+                </SectionCard>
+                <div className="flex justify-between gap-3">
+                  {step > 0 ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setStep(step - 1)}
+                      disabled={isSubmitting}
+                    >
+                      Back
+                    </Button>
+                  ) : (
+                    <span />
+                  )}
+                  <div className="flex gap-3">
+                    {cancelButton}
+                    <Button type="submit" disabled={isSubmitting}>
+                      {isSubmitting
+                        ? "Saving…"
+                        : isLast
+                          ? `Add ${noun}`
+                          : "Next"}
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
+            </>
           )}
         </form>
       </Form>
@@ -509,7 +557,7 @@ export function EditVehicle({ kind, id }: { kind: VehicleKind; id: number }) {
 
   if (!vehicle) {
     return (
-      <Container size="md">
+      <Container>
         <BackLink href={path} label={title} />
         {error ? (
           <ErrorState

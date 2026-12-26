@@ -84,7 +84,10 @@ function EventDetails({
             </Button>
           )}
           {can("events:delete") && (
-            <Button variant="destructive" onClick={() => setDialog("delete")}>
+            <Button
+              variant="destructive-outline"
+              onClick={() => setDialog("delete")}
+            >
               <Trash2 />
               Delete
             </Button>
@@ -142,7 +145,7 @@ function EventDetails({
           <h3 className="text-sm font-semibold">Vehicle</h3>
           <MaybeLink
             href={vehiclePath(summaryKind(vehicle), vehicle.id)}
-            className="block rounded-md border p-2"
+            className="block rounded-lg border p-3"
           >
             <VehicleSummaryCell vehicle={vehicle} />
           </MaybeLink>
@@ -161,7 +164,7 @@ function EventDetails({
       {files.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-sm font-semibold">Attachments</h3>
-          <div className="overflow-hidden rounded-md border">
+          <div className="overflow-hidden rounded-lg border">
             <FileList files={files} />
           </div>
         </section>

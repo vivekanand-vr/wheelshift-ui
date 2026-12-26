@@ -18,7 +18,7 @@ export function TemplateText({
         ) : (
           <mark
             key={index}
-            className="bg-info/15 text-info rounded-sm px-1 font-mono text-xs"
+            className="bg-info-soft text-info rounded-sm px-1 font-mono text-xs"
           >
             {text}
           </mark>
@@ -38,8 +38,8 @@ export function TemplatePreview({
 }) {
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-medium">Preview with example data</h3>
-      <div className="bg-muted/50 space-y-1 rounded-lg border p-4">
+      <h3 className="text-sm font-semibold">Preview with example data</h3>
+      <div className="bg-muted/60 space-y-1 rounded-lg border p-4">
         {subject && <p className="text-sm font-semibold">{subject}</p>}
         <TemplateText content={content} filled />
       </div>

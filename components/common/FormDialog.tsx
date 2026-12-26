@@ -50,24 +50,27 @@ export function FormDialog<T extends FieldValues>({
 
   return (
     <Dialog open onOpenChange={(open) => !open && cancel()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogHeader className="border-b px-6 py-4 pr-14 text-left">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form
             noValidate
-            className="space-y-5"
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(event) => {
               // The dialog may be opened from within another form
               event.stopPropagation();
               void form.handleSubmit(onSubmit)(event);
             }}
           >
-            <FormServerError />
-            {children}
-            <DialogFooter>
+            {/* Long forms scroll here, so the buttons stay in view */}
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
+              <FormServerError />
+              {children}
+            </div>
+            <DialogFooter className="bg-muted/50 border-t px-6 py-4">
               <Button
                 type="button"
                 variant="outline"

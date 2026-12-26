@@ -89,7 +89,7 @@ export function ClientsFeature() {
   );
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Clients"
         description="People who ask about vehicles and buy them"
@@ -128,7 +128,7 @@ export function ClientsFeature() {
         rowKey={({ id }) => id}
         noun="clients"
         empty={{
-          icon: <Users className="h-10 w-10" />,
+          icon: <Users />,
           description: "The clients you add will show here.",
           action: addButton,
         }}

@@ -2,21 +2,24 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { MessageSquarePlus, Pencil, Power, Trash2 } from "lucide-react";
 import {
   BackLink,
   ConfirmationDialog,
   Container,
   ErrorState,
+  Facts,
+  Note,
+  PageHeader,
   PersonAvatar,
+  RecordTabs,
+  SectionCard,
   StatusBadge,
 } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ShareAccess } from "@/features/access-control/components/ShareAccess";
 import { LeadFormDialog } from "@/features/leads/components/LeadFormDialog";
-import { Facts } from "@/features/vehicles/components/VehicleTabs";
 import { EMPTY, formatDate, formatNumber } from "@/lib/format";
 import { useCan } from "@/lib/rbac";
 import { useClient, useDeleteClient, useSetClientStatus } from "../api";
@@ -88,28 +91,24 @@ export function ClientDetail({ id }: { id: number }) {
   ].filter((tab) => !!tab);
 
   return (
-    <Container className="space-y-6">
-      <div>
-        <BackLink href="/clients" label="Clients" />
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <PersonAvatar person={client} className="size-14" />
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight">
-                {client.name}
-              </h1>
-              <div className="mt-1">
-                <StatusBadge status={client.status} />
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+    <Container>
+      <PageHeader
+        back={{ href: "/clients", label: "Clients" }}
+        media={<PersonAvatar person={client} className="size-14 text-lg" />}
+        title={client.name}
+        meta={<StatusBadge status={client.status} />}
+        actions={
+          <>
             {isActive && can("inquiries:write") && (
-              <Button onClick={() => setDialog("lead")}>New lead</Button>
+              <Button onClick={() => setDialog("lead")}>
+                <MessageSquarePlus />
+                New lead
+              </Button>
             )}
             <ContactButtons phone={client.phone} email={client.email} />
             {client.allowedActions?.includes("EDIT") && (
               <Button variant="outline" onClick={() => setDialog("edit")}>
+                <Pencil />
                 Edit
               </Button>
             )}
@@ -121,27 +120,30 @@ export function ClientDetail({ id }: { id: number }) {
                   setStatus.mutate(isActive ? "INACTIVE" : "ACTIVE")
                 }
               >
+                <Power />
                 {isActive ? "Set inactive" : "Set active"}
               </Button>
             )}
             <ShareAccess type="CLIENT" id={id} />
             {/* The API would delete the sales of the client as well */}
             {can("clients:delete") && !hasBought && (
-              <Button variant="destructive" onClick={() => setDialog("delete")}>
+              <Button
+                variant="destructive-outline"
+                onClick={() => setDialog("delete")}
+              >
+                <Trash2 />
                 Delete
               </Button>
             )}
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {!isActive && (
-        <p className="text-muted-foreground text-sm">
-          Only active clients can get new leads and reservations.
-        </p>
+        <Note>Only active clients can get new leads and reservations.</Note>
       )}
 
-      <Card className="p-5">
+      <SectionCard title="Details">
         <Facts
           items={[
             { label: "Phone", value: client.phone || EMPTY },
@@ -155,24 +157,9 @@ export function ClientDetail({ id }: { id: number }) {
             { label: "Client since", value: formatDate(client.createdAt) },
           ]}
         />
-      </Card>
+      </SectionCard>
 
-      <Tabs defaultValue={tabs[0].key} className="gap-4">
-        <div className="overflow-x-auto">
-          <TabsList>
-            {tabs.map(({ key, label }) => (
-              <TabsTrigger key={key} value={key} className="px-4">
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        {tabs.map(({ key, content }) => (
-          <TabsContent key={key} value={key}>
-            {content}
-          </TabsContent>
-        ))}
-      </Tabs>
+      <RecordTabs tabs={tabs} />
 
       {dialog === "edit" && (
         <ClientFormDialog client={client} onClose={close} />

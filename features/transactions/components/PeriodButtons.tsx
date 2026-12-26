@@ -17,7 +17,7 @@ export function PeriodButtons({ value, onChange }: PeriodButtonsProps) {
         <Button
           key={label}
           size="sm"
-          variant={label === chosen ? "secondary" : "outline"}
+          variant="outline"
           aria-pressed={label === chosen}
           onClick={() => onChange(period)}
         >

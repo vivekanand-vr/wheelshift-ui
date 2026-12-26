@@ -92,7 +92,7 @@ export function SalesFeature() {
   );
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Sales"
         description="Vehicles sold to clients"
@@ -126,13 +126,11 @@ export function SalesFeature() {
             key: "startDate",
             label: "Sold from",
             type: "date",
-            className: "w-40",
           },
           {
             key: "endDate",
             label: "Sold to",
             type: "date",
-            className: "w-40",
           },
         ]}
         params={{
@@ -158,7 +156,7 @@ export function SalesFeature() {
         rowKey={({ id }) => id}
         noun="sales"
         empty={{
-          icon: <Handshake className="h-10 w-10" />,
+          icon: <Handshake />,
           description: "Complete a reservation, or record a sale without one.",
           action: addButton,
         }}

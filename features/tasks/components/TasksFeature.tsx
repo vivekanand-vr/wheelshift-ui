@@ -110,7 +110,7 @@ export function TasksFeature() {
     TASK_STATUSES.every((status) => board.data.totals[status] === 0);
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Tasks"
         description="Who does what, and by when"
@@ -164,7 +164,7 @@ export function TasksFeature() {
           rowKey={({ id }) => id}
           noun="tasks"
           empty={{
-            icon: <ClipboardList className="h-10 w-10" />,
+            icon: <ClipboardList />,
             action: addButton,
           }}
           onRowClick={({ id }) => panel.open(id)}
@@ -183,7 +183,7 @@ export function TasksFeature() {
         </div>
       ) : isEmpty ? (
         <EmptyState
-          icon={<ClipboardList className="h-10 w-10" />}
+          icon={<ClipboardList />}
           title={
             params.hasFilters ? "No tasks match these filters" : "No tasks yet"
           }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import {
+  Facts,
   FieldInputs,
   FileUpload,
   FormDialog,
@@ -25,7 +26,6 @@ import {
 } from "@/features/clients/components/PartyFields";
 import type { Reservation } from "@/features/reservations/api";
 import { useVehicle } from "@/features/vehicles/api";
-import { Facts } from "@/features/vehicles/components/VehicleTabs";
 import type { Motorcycle } from "@/features/vehicles/types";
 import {
   kindOf,
@@ -230,7 +230,14 @@ function SaleDialog({ reservation, sale, save, onClose }: SaleDialogProps) {
               name="seller"
               render={({ field, fieldState }) => (
                 <FormItem className="min-w-0">
-                  <FormLabel htmlFor="sale-seller">Seller*</FormLabel>
+                  <FormLabel htmlFor="sale-seller">
+                    <span>
+                      Seller
+                      <span aria-hidden className="text-destructive">
+                        *
+                      </span>
+                    </span>
+                  </FormLabel>
                   <EmployeePicker
                     id="sale-seller"
                     value={field.value}

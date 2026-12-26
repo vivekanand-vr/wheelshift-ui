@@ -111,7 +111,7 @@ export function TransactionFormDialog({
       description="Sales add their own rows, so record everything else here"
     >
       <div className="flex flex-col gap-5">
-        <FieldInputs fields={FIELDS.slice(0, 1)} className="sm:grid-cols-1" />
+        <FieldInputs fields={FIELDS.slice(0, 1)} columns={1} />
         <FormField
           control={form.control}
           name="vehicle"

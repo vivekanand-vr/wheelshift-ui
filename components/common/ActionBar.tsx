@@ -1,7 +1,23 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import {
+  ArrowRightLeft,
+  BadgeCheck,
+  Ban,
+  CalendarCheck,
+  ChevronDown,
+  CircleDashed,
+  ClipboardCheck,
+  Gauge,
+  Handshake,
+  KeyRound,
+  MessageSquarePlus,
+  Pencil,
+  Trash2,
+  UserPlus,
+  type LucideIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -32,6 +48,23 @@ const ACTION_LABELS = {
 } as const;
 
 export type RecordAction = keyof typeof ACTION_LABELS;
+
+const ICONS: Record<RecordAction, LucideIcon> = {
+  CONVERT_TO_SALE: Handshake,
+  CONVERT_TO_RESERVATION: CalendarCheck,
+  CREATE_RESERVATION: CalendarCheck,
+  CREATE_INQUIRY: MessageSquarePlus,
+  CREATE_INSPECTION: ClipboardCheck,
+  MARK_DEPOSIT_PAID: BadgeCheck,
+  MARK_DEPOSIT_UNPAID: CircleDashed,
+  SCORE_LEAD: Gauge,
+  ASSIGN: UserPlus,
+  MOVE: ArrowRightLeft,
+  EDIT: Pencil,
+  RESET_PASSWORD: KeyRound,
+  CANCEL: Ban,
+  DELETE: Trash2,
+};
 
 const DESTRUCTIVE: RecordAction[] = ["CANCEL", "DELETE"];
 
@@ -65,22 +98,26 @@ export function ActionBar({
         .map((action) => action.slice(STATUS_PREFIX.length))
     : [];
 
-  const button = (action: RecordAction, index: number) => (
-    <Button
-      key={action}
-      variant={
-        DESTRUCTIVE.includes(action)
-          ? "destructive"
-          : index === 0
-            ? "default"
-            : "outline"
-      }
-      onClick={handlers[action]}
-      disabled={disabled}
-    >
-      {labels?.[action] ?? ACTION_LABELS[action]}
-    </Button>
-  );
+  const button = (action: RecordAction, index: number) => {
+    const Icon = ICONS[action];
+    return (
+      <Button
+        key={action}
+        variant={
+          DESTRUCTIVE.includes(action)
+            ? "destructive-outline"
+            : index === 0
+              ? "default"
+              : "outline"
+        }
+        onClick={handlers[action]}
+        disabled={disabled}
+      >
+        <Icon />
+        {labels?.[action] ?? ACTION_LABELS[action]}
+      </Button>
+    );
+  };
 
   return (
     <div className="flex flex-wrap items-center gap-2">

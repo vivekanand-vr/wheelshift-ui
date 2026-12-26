@@ -11,10 +11,12 @@ import {
   DateShortcuts,
   ErrorState,
   FileList,
-  SideCard,
+  Note,
+  PageHeader,
+  SectionCard,
+  SplitLayout,
   StatusBadge,
 } from "@/components/common";
-import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShareAccess } from "@/features/access-control/components/ShareAccess";
@@ -64,14 +66,17 @@ function BlockedConversion({ lead }: { lead: Lead }) {
     ? { href: `/reservations/${holding.id}`, label: "Open the reservation" }
     : { href: `${path}?status=AVAILABLE`, label: `See available ${nouns}` };
   return (
-    <p className="text-muted-foreground mt-3 text-sm">
+    <Note>
       {holding?.clientId === clientId
         ? `This ${noun} is reserved for this client. `
         : `This lead cannot be converted now: the ${noun} is ${enumLabel(vehicle?.status).toLowerCase()}. `}
-      <Link href={link.href} className="underline underline-offset-4">
+      <Link
+        href={link.href}
+        className="text-link font-medium underline underline-offset-4"
+      >
         {link.label}
       </Link>
-    </p>
+    </Note>
   );
 }
 
@@ -79,7 +84,7 @@ function FollowUpCard({ lead }: { lead: Lead }) {
   const update = useUpdateLead(lead);
   const mayEdit = lead.allowedActions?.includes("EDIT");
   return (
-    <SideCard title="Next contact">
+    <SectionCard title="Next contact">
       <p className="text-sm">
         {lead.followUpDate ? (
           <FollowUpDate lead={lead} />
@@ -103,7 +108,7 @@ function FollowUpCard({ lead }: { lead: Lead }) {
           }
         />
       )}
-    </SideCard>
+    </SectionCard>
   );
 }
 
@@ -112,7 +117,7 @@ function ScoreCard({ id }: { id: number }) {
   const { data: score } = useLeadScore(id, can("lead-scoring:read"));
   if (!score) return null; // the AI service is off
   return (
-    <SideCard title="Score">
+    <SectionCard title="Score">
       <div>
         <ScoreBadge score={score} />
       </div>
@@ -134,7 +139,7 @@ function ScoreCard({ id }: { id: number }) {
           </div>
         );
       })}
-    </SideCard>
+    </SectionCard>
   );
 }
 
@@ -185,27 +190,23 @@ export function LeadDetail({ id }: { id: number }) {
   const attachments = toFiles(lead.attachmentFileIds, lead.attachmentFileUrls);
 
   return (
-    <Container className="space-y-6">
-      <div>
-        <BackLink href="/leads" label="Leads" />
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {lead.clientName}
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-              <StatusBadge status={lead.status} />
-              {lead.inquiryType && <span>{enumLabel(lead.inquiryType)}</span>}
-              <span className="text-muted-foreground">
-                {formatDateTime(lead.createdAt)}
-              </span>
-              <span className="text-muted-foreground">
-                {lead.assignedEmployeeName
-                  ? `Assigned to ${lead.assignedEmployeeName}`
-                  : "Unassigned"}
-              </span>
-            </div>
-          </div>
+    <Container>
+      <PageHeader
+        back={{ href: "/leads", label: "Leads" }}
+        title={lead.clientName}
+        meta={
+          <>
+            <StatusBadge status={lead.status} />
+            {lead.inquiryType && <span>{enumLabel(lead.inquiryType)}</span>}
+            <span>{formatDateTime(lead.createdAt)}</span>
+            <span>
+              {lead.assignedEmployeeName
+                ? `Assigned to ${lead.assignedEmployeeName}`
+                : "Unassigned"}
+            </span>
+          </>
+        }
+        actions={
           <ActionBar
             allowedActions={lead.allowedActions}
             disabled={setStatus.isPending}
@@ -219,45 +220,42 @@ export function LeadDetail({ id }: { id: number }) {
           >
             <ShareAccess type="INQUIRY" id={id} />
           </ActionBar>
-        </div>
-        {note && <p className="text-muted-foreground mt-3 text-sm">{note}</p>}
-        <BlockedConversion lead={lead} />
-      </div>
+        }
+      />
+      {note && <Note>{note}</Note>}
+      <BlockedConversion lead={lead} />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="space-y-4">
-          <Card className="gap-4 p-5">
-            <h2 className="font-semibold">Message</h2>
-            {lead.message ? (
-              <p className="text-sm break-words whitespace-pre-line">
-                {lead.message}
-              </p>
-            ) : (
-              <p className="text-muted-foreground text-sm">No message</p>
-            )}
-          </Card>
-          {/* Starts again from the saved text after each save */}
-          <ResponseCard key={`${lead.status}-${lead.response}`} lead={lead} />
-          {attachments.length > 0 && (
-            <Card className="gap-0 overflow-hidden p-0">
-              <h2 className="px-5 py-4 font-semibold">Attachments</h2>
-              <div className="border-t">
-                <FileList files={attachments} />
-              </div>
-            </Card>
+      <SplitLayout
+        aside={
+          <>
+            <ClientCard
+              id={lead.clientId}
+              name={lead.clientName}
+              email={lead.clientEmail}
+            />
+            <VehicleCard vehicle={lead.vehicle} />
+            <FollowUpCard lead={lead} />
+            <ScoreCard id={id} />
+          </>
+        }
+      >
+        <SectionCard title="Message">
+          {lead.message ? (
+            <p className="max-w-prose text-sm break-words whitespace-pre-line">
+              {lead.message}
+            </p>
+          ) : (
+            <p className="text-muted-foreground text-sm">No message</p>
           )}
-        </div>
-        <div className="space-y-4">
-          <ClientCard
-            id={lead.clientId}
-            name={lead.clientName}
-            email={lead.clientEmail}
-          />
-          <VehicleCard vehicle={lead.vehicle} />
-          <FollowUpCard lead={lead} />
-          <ScoreCard id={id} />
-        </div>
-      </div>
+        </SectionCard>
+        {/* Starts again from the saved text after each save */}
+        <ResponseCard key={`${lead.status}-${lead.response}`} lead={lead} />
+        {attachments.length > 0 && (
+          <SectionCard title="Attachments" flush>
+            <FileList files={attachments} />
+          </SectionCard>
+        )}
+      </SplitLayout>
 
       {dialog === "convert" && (
         <ConvertLeadDialog lead={lead} onClose={close} />

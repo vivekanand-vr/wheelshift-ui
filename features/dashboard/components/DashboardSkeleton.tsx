@@ -6,7 +6,7 @@ import { WidgetGrid } from "./widgets/Widget";
 /** Shaped like the dashboards: a row of figures, then cards. */
 export function DashboardSkeleton() {
   return (
-    <div className="space-y-6" aria-hidden>
+    <div className="flex flex-col gap-5" aria-hidden>
       <KpiGrid>
         {Array.from({ length: 4 }, (_, index) => (
           <Card key={index} className="gap-3 p-5">

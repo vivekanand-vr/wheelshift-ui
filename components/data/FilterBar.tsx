@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Search, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,6 +21,8 @@ interface FilterBase<F extends string> {
   key: F;
   label: string;
   className?: string;
+  /** Rarely needed: waits behind "More filters" */
+  advanced?: boolean;
 }
 
 export type FilterDefinition<F extends string> = FilterBase<F> &
@@ -79,9 +81,23 @@ function TypedFilter({
   }, [debounced]);
 
   return (
-    <div className={cn("relative", className)}>
+    <div
+      className={cn(
+        "border-input bg-card focus-within:border-ring focus-within:ring-ring/50 flex h-9 items-center gap-2 rounded-md border pl-3 shadow-xs transition-[color,box-shadow] focus-within:ring-[3px]",
+        className
+      )}
+    >
       {type === "search" && (
-        <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+        <Search className="text-muted-foreground size-4 shrink-0" />
+      )}
+      {(type === "date" || (type === "number" && text)) && (
+        // Dates have no placeholder, and a number hides it
+        <span
+          aria-hidden
+          className="text-muted-foreground shrink-0 text-xs font-medium"
+        >
+          {label}
+        </span>
       )}
       <Input
         type={type === "search" ? "text" : type}
@@ -90,17 +106,8 @@ function TypedFilter({
         placeholder={label}
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className={cn(type === "search" && "pl-9")}
+        className="h-full flex-1 border-0 bg-transparent pr-3 pl-0 shadow-none focus-visible:ring-0"
       />
-      {(type === "date" || (type === "number" && text)) && (
-        // Dates have no placeholder, and a number hides it
-        <span
-          aria-hidden
-          className="bg-background text-muted-foreground absolute -top-2 left-2 px-1 text-xs"
-        >
-          {label}
-        </span>
-      )}
     </div>
   );
 }
@@ -114,9 +121,15 @@ export function FilterBar<F extends string>({
   const set = (key: F) => (value: string | undefined) =>
     params.setFilters({ [key]: value } as Partial<Record<F, string>>);
 
+  const advanced = filters.filter((filter) => filter.advanced);
+  const applied = advanced.filter(({ key }) => params.filters[key]).length;
+  // Open from the start when one of them is at work
+  const [isOpen, setOpen] = useState(applied > 0);
+  const shown = isOpen ? filters : filters.filter((f) => !f.advanced);
+
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {filters.map((filter) => {
+    <div className="flex flex-wrap items-center gap-2.5">
+      {shown.map((filter) => {
         const value = params.filters[filter.key] ?? "";
 
         if (filter.type !== "select") {
@@ -128,7 +141,11 @@ export function FilterBar<F extends string>({
               value={value}
               onChange={set(filter.key)}
               className={cn(
-                filter.type === "search" ? "w-full sm:w-72" : "w-40",
+                filter.type === "search"
+                  ? "w-full sm:w-72"
+                  : filter.type === "date"
+                    ? "w-full sm:w-60"
+                    : "w-full sm:w-36",
                 filter.className
               )}
             />
@@ -145,7 +162,11 @@ export function FilterBar<F extends string>({
           >
             <SelectTrigger
               aria-label={filter.label}
-              className={cn("min-w-36", filter.className)}
+              className={cn(
+                "w-full sm:w-auto sm:min-w-36",
+                value && "border-primary bg-accent text-link font-medium",
+                filter.className
+              )}
             >
               <SelectValue />
             </SelectTrigger>
@@ -167,6 +188,17 @@ export function FilterBar<F extends string>({
         );
       })}
       {children}
+      {advanced.length > 0 && (
+        <Button
+          variant="outline"
+          aria-expanded={isOpen}
+          onClick={() => setOpen(!isOpen)}
+        >
+          <SlidersHorizontal />
+          {isOpen ? "Fewer filters" : "More filters"}
+          {!isOpen && applied > 0 && ` (${applied})`}
+        </Button>
+      )}
       {params.hasFilters && (
         <Button variant="ghost" onClick={params.clearFilters}>
           <X />

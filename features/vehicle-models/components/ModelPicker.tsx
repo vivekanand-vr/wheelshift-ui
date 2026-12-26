@@ -69,7 +69,14 @@ export function ModelPicker({
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="model-make">Make*</Label>
+          <Label htmlFor="model-make">
+            <span>
+              Make
+              <span aria-hidden className="text-destructive">
+                *
+              </span>
+            </span>
+          </Label>
           <EntityPicker<string>
             id="model-make"
             placeholder="Select make"
@@ -85,7 +92,14 @@ export function ModelPicker({
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="model-name">Model*</Label>
+          <Label htmlFor="model-name">
+            <span>
+              Model
+              <span aria-hidden className="text-destructive">
+                *
+              </span>
+            </span>
+          </Label>
           <EntityPicker<string>
             id="model-name"
             placeholder={make ? "Select model" : "Select a make first"}
@@ -104,7 +118,14 @@ export function ModelPicker({
           />
         </div>
         <div className="grid gap-2 sm:col-span-2">
-          <Label htmlFor="model-variant">Variant*</Label>
+          <Label htmlFor="model-variant">
+            <span>
+              Variant
+              <span aria-hidden className="text-destructive">
+                *
+              </span>
+            </span>
+          </Label>
           <EntityPicker<ModelOption>
             id="model-variant"
             placeholder={name ? "Select variant" : "Select a model first"}

@@ -21,7 +21,7 @@ export function ErrorState({
   if (status === 403) {
     return (
       <EmptyState
-        icon={<ShieldAlert className="h-10 w-10" />}
+        icon={<ShieldAlert />}
         title="No access"
         description={`You don't have access to ${noun}. Ask your administrator if you need it.`}
       />
@@ -31,7 +31,7 @@ export function ErrorState({
   if (status === 404) {
     return (
       <EmptyState
-        icon={<SearchX className="h-10 w-10" />}
+        icon={<SearchX />}
         title="Not found"
         description="This record no longer exists."
       />
@@ -40,7 +40,7 @@ export function ErrorState({
 
   return (
     <EmptyState
-      icon={<AlertCircle className="text-destructive h-10 w-10" />}
+      icon={<AlertCircle className="text-destructive" />}
       title={`Could not load ${noun}`}
       description={getApiErrorMessage(error, "Something went wrong.")}
       action={

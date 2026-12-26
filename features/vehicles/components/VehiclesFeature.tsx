@@ -22,7 +22,7 @@ export function VehiclesFeature({ kind }: { kind: VehicleKind }) {
   );
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title={title}
         description={`All ${nouns}: in stock, reserved and sold`}

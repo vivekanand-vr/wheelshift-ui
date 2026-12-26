@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MailOpen, Plus } from "lucide-react";
+import { MailOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   ConfirmationDialog,
   Container,
@@ -91,10 +91,17 @@ function TemplatePanel({ id, onClose }: { id: number; onClose: () => void }) {
     <SidePanel title={templateName(template.name)} onClose={onClose}>
       <div className="flex flex-wrap gap-2">
         <Can permission="notification-templates:write">
-          <Button onClick={() => setDialog("edit")}>Edit</Button>
+          <Button variant="outline" onClick={() => setDialog("edit")}>
+            <Pencil />
+            Edit
+          </Button>
         </Can>
         <Can permission="notification-templates:delete">
-          <Button variant="destructive" onClick={() => setDialog("delete")}>
+          <Button
+            variant="destructive-outline"
+            onClick={() => setDialog("delete")}
+          >
+            <Trash2 />
             Delete
           </Button>
         </Can>
@@ -108,7 +115,7 @@ function TemplatePanel({ id, onClose }: { id: number; onClose: () => void }) {
         ]}
       />
       <section className="space-y-2">
-        <h3 className="text-sm font-medium">Text</h3>
+        <h3 className="text-sm font-semibold">Text</h3>
         <TemplateText content={template.content} />
       </section>
       <TemplatePreview subject={template.subject} content={template.content} />
@@ -151,7 +158,7 @@ export function TemplatesFeature() {
   );
 
   return (
-    <Container className="space-y-4">
+    <Container>
       <PageHeader
         title="Notification templates"
         description="What the messages to employees say"
@@ -177,7 +184,7 @@ export function TemplatesFeature() {
         params={params}
         rowKey={(template) => template.id}
         noun="templates"
-        empty={{ icon: <MailOpen className="h-10 w-10" />, action: addButton }}
+        empty={{ icon: <MailOpen />, action: addButton }}
         onRowClick={(template) => open(template.id)}
       />
       {id && <TemplatePanel id={id} onClose={close} />}

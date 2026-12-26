@@ -167,7 +167,7 @@ function ModelsTable({ kind }: { kind: VehicleKind }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <FilterBar filters={filters} params={params}>
         <Can permission="vehicle-models:write">
           <Button
@@ -185,7 +185,7 @@ function ModelsTable({ kind }: { kind: VehicleKind }) {
         params={params}
         rowKey={(row) => row.id}
         noun="models"
-        empty={{ icon: <BookOpen className="h-10 w-10" /> }}
+        empty={{ icon: <BookOpen /> }}
       />
 
       {(dialog?.type === "add" || dialog?.type === "edit") && (
@@ -233,9 +233,7 @@ export function VehicleModelsFeature() {
           },
         ]}
       />
-      <div className="mt-4">
-        <ModelsTable key={kind} kind={kind} />
-      </div>
+      <ModelsTable key={kind} kind={kind} />
     </Container>
   );
 }

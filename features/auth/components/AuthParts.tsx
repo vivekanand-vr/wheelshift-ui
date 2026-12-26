@@ -4,7 +4,6 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { Eye, EyeOff, Loader2, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 /** Heading of a page without a session */
@@ -16,13 +15,9 @@ export function AuthHeader({
   description: ReactNode;
 }) {
   return (
-    <div className="space-y-3">
-      <Typography variant="h1" className="text-foreground text-4xl font-bold">
-        {title}
-      </Typography>
-      <Typography variant="muted" className="text-base">
-        {description}
-      </Typography>
+    <div className="space-y-2">
+      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <p className="text-muted-foreground text-sm leading-6">{description}</p>
     </div>
   );
 }
@@ -35,14 +30,8 @@ export function AuthInput({
 }: ComponentProps<typeof Input> & { icon: LucideIcon }) {
   return (
     <div className="relative">
-      <Icon className="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
-      <Input
-        className={cn(
-          "h-12 border-2 pl-10 text-base transition-colors focus:border-blue-500",
-          className
-        )}
-        {...props}
-      />
+      <Icon className="text-muted-foreground absolute top-1/2 left-3 size-4.5 -translate-y-1/2" />
+      <Input className={cn("h-11 pl-10", className)} {...props} />
     </div>
   );
 }
@@ -57,12 +46,8 @@ export function AuthSubmit({
   children: ReactNode;
 }) {
   return (
-    <Button
-      type="submit"
-      className="h-12 w-full bg-blue-600 font-semibold text-white shadow-lg transition-all duration-300 hover:bg-blue-700 hover:shadow-xl"
-      disabled={pending}
-    >
-      {pending && <Loader2 className="h-5 w-5 animate-spin" />}
+    <Button type="submit" size="lg" className="h-11 w-full" disabled={pending}>
+      {pending && <Loader2 className="animate-spin" />}
       {pending ? pendingLabel : children}
     </Button>
   );
@@ -84,11 +69,7 @@ export function PasswordInput({
       <Input
         {...props}
         type={visible ? "text" : "password"}
-        className={cn(
-          "pr-10",
-          large && "h-12 border-2 text-base focus:border-blue-500",
-          className
-        )}
+        className={cn("pr-10", large && "h-11", className)}
       />
       <Button
         type="button"

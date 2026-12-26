@@ -8,13 +8,16 @@ import {
   Container,
   DateShortcuts,
   ErrorState,
+  Facts,
   FileList,
   MaybeLink,
-  SideCard,
+  Note,
+  PageHeader,
+  SectionCard,
+  SplitLayout,
   StatusBadge,
 } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShareAccess } from "@/features/access-control/components/ShareAccess";
 import { useClient } from "@/features/clients/api";
@@ -22,7 +25,6 @@ import { ClientCard } from "@/features/clients/components/ClientCard";
 import { useSaleOf } from "@/features/sales/api";
 import { SaleFormDialog } from "@/features/sales/components/SaleFormDialog";
 import { VehicleCard } from "@/features/vehicles/components/VehicleCard";
-import { Facts } from "@/features/vehicles/components/VehicleTabs";
 import { summaryName, summaryOption, toFiles } from "@/features/vehicles/utils";
 import { toastApiError } from "@/lib/api";
 import { endOfDay } from "@/lib/fields";
@@ -47,7 +49,7 @@ function ExpiryCard({ reservation }: { reservation: Reservation }) {
   const update = useUpdateReservation(reservation);
   const { expiryDate } = reservation;
   return (
-    <SideCard title="Expires in">
+    <SectionCard title="Expires in">
       <div className="text-sm">
         <TimeLeft reservation={reservation} />
         <p className="text-muted-foreground">{formatDateTime(expiryDate)}</p>
@@ -70,7 +72,7 @@ function ExpiryCard({ reservation }: { reservation: Reservation }) {
           }
         />
       )}
-    </SideCard>
+    </SectionCard>
   );
 }
 
@@ -136,107 +138,102 @@ export function ReservationDetail({ id }: { id: number }) {
   );
 
   return (
-    <Container className="space-y-6">
-      <div>
-        <BackLink href="/reservations" label="Reservations" />
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {summaryName(reservation.vehicle)}
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-              <StatusBadge status={reservation.status} />
-              <span className="text-muted-foreground">
-                Reserved for {reservation.clientName}
-              </span>
-            </div>
-          </div>
-          <ActionBar
-            allowedActions={reservation.allowedActions}
-            disabled={setPaid.isPending}
-            labels={{
-              CONVERT_TO_SALE: "Complete sale",
-              CANCEL: "Cancel reservation",
-            }}
-            handlers={{
-              CONVERT_TO_SALE: () => setDialog("sell"),
-              MARK_DEPOSIT_PAID: () => setPaid.mutate(true),
-              MARK_DEPOSIT_UNPAID: () => setPaid.mutate(false),
-              EDIT: () => setDialog("edit"),
-              CANCEL: () => setDialog("cancel"),
-            }}
-          >
-            <ShareAccess type="RESERVATION" id={id} />
-          </ActionBar>
-          {mayReserveAgain && (
-            <Button onClick={() => setDialog("again")}>Reserve again</Button>
-          )}
+    <Container>
+      <PageHeader
+        back={{ href: "/reservations", label: "Reservations" }}
+        title={summaryName(reservation.vehicle)}
+        meta={
+          <>
+            <StatusBadge status={reservation.status} />
+            <span>Reserved for {reservation.clientName}</span>
+          </>
+        }
+        actions={
+          <>
+            <ActionBar
+              allowedActions={reservation.allowedActions}
+              disabled={setPaid.isPending}
+              labels={{
+                CONVERT_TO_SALE: "Complete sale",
+                CANCEL: "Cancel reservation",
+              }}
+              handlers={{
+                CONVERT_TO_SALE: () => setDialog("sell"),
+                MARK_DEPOSIT_PAID: () => setPaid.mutate(true),
+                MARK_DEPOSIT_UNPAID: () => setPaid.mutate(false),
+                EDIT: () => setDialog("edit"),
+                CANCEL: () => setDialog("cancel"),
+              }}
+            >
+              <ShareAccess type="RESERVATION" id={id} />
+            </ActionBar>
+            {mayReserveAgain && (
+              <Button onClick={() => setDialog("again")}>Reserve again</Button>
+            )}
+          </>
+        }
+      />
+      {(noteOf(reservation) || sale) && (
+        <Note>
+          {noteOf(reservation)}{" "}
           {sale && (
             <MaybeLink
               href={`/sales/${sale.id}`}
-              className="rounded-md border px-4 py-2 text-sm font-medium"
+              className="text-link inline rounded-sm font-medium underline underline-offset-4"
             >
               Open the sale
             </MaybeLink>
           )}
-        </div>
-        {noteOf(reservation) && (
-          <p className="text-muted-foreground mt-3 text-sm">
-            {noteOf(reservation)}
-          </p>
-        )}
-      </div>
+        </Note>
+      )}
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="space-y-4">
-          <Card className="gap-6 p-5">
-            <ReservationProgress reservation={reservation} />
-            <Facts
-              items={[
-                {
-                  label: "Deposit",
-                  value: `${formatMoney(reservation.depositAmount)}, ${reservation.depositPaid ? "paid" : "unpaid"}`,
-                },
-                {
-                  label: "Reserved on",
-                  value: formatDate(reservation.reservationDate),
-                },
-                {
-                  label: "Held until",
-                  value: formatDate(reservation.expiryDate),
-                },
-              ]}
+      <SplitLayout
+        aside={
+          <>
+            {isActive(reservation) && <ExpiryCard reservation={reservation} />}
+            <ClientCard
+              id={reservation.clientId}
+              name={reservation.clientName}
+              email={reservation.clientEmail}
             />
-          </Card>
-          <Card className="gap-4 p-5">
-            <h2 className="font-semibold">Notes</h2>
-            {reservation.notes ? (
-              <p className="text-sm break-words whitespace-pre-line">
-                {reservation.notes}
-              </p>
-            ) : (
-              <p className="text-muted-foreground text-sm">No notes</p>
-            )}
-          </Card>
-          {files.length > 0 && (
-            <Card className="gap-0 overflow-hidden p-0">
-              <h2 className="px-5 py-4 font-semibold">Documents</h2>
-              <div className="border-t">
-                <FileList files={files} />
-              </div>
-            </Card>
-          )}
-        </div>
-        <div className="space-y-4">
-          {isActive(reservation) && <ExpiryCard reservation={reservation} />}
-          <ClientCard
-            id={reservation.clientId}
-            name={reservation.clientName}
-            email={reservation.clientEmail}
+            <VehicleCard vehicle={reservation.vehicle} />
+          </>
+        }
+      >
+        <SectionCard title="Progress">
+          <ReservationProgress reservation={reservation} />
+          <Facts
+            items={[
+              {
+                label: "Deposit",
+                value: `${formatMoney(reservation.depositAmount)}, ${reservation.depositPaid ? "paid" : "unpaid"}`,
+              },
+              {
+                label: "Reserved on",
+                value: formatDate(reservation.reservationDate),
+              },
+              {
+                label: "Held until",
+                value: formatDate(reservation.expiryDate),
+              },
+            ]}
           />
-          <VehicleCard vehicle={reservation.vehicle} />
-        </div>
-      </div>
+        </SectionCard>
+        <SectionCard title="Notes">
+          {reservation.notes ? (
+            <p className="max-w-prose text-sm break-words whitespace-pre-line">
+              {reservation.notes}
+            </p>
+          ) : (
+            <p className="text-muted-foreground text-sm">No notes</p>
+          )}
+        </SectionCard>
+        {files.length > 0 && (
+          <SectionCard title="Documents" flush>
+            <FileList files={files} />
+          </SectionCard>
+        )}
+      </SplitLayout>
 
       {dialog === "edit" && (
         <EditReservationDialog reservation={reservation} onClose={close} />

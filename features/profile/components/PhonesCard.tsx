@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Smartphone } from "lucide-react";
-import { ConfirmationDialog, SideCard } from "@/components/common";
+import { ConfirmationDialog, SectionCard } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import {
   useDevices,
@@ -22,12 +22,12 @@ export function PhonesCard() {
   const [removing, setRemoving] = useState<Device>();
 
   return (
-    <SideCard title="Phones">
+    <SectionCard title="Phones">
       {devices && devices.length > 0 ? (
         <ul className="divide-y">
           {devices.map((device) => (
             <li key={device.id} className="flex items-center gap-3 py-2">
-              <Smartphone className="text-muted-foreground h-5 w-5 shrink-0" />
+              <Smartphone className="text-link size-5 shrink-0" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{nameOf(device)}</p>
                 <p className="text-muted-foreground text-xs">
@@ -67,6 +67,6 @@ export function PhonesCard() {
           setRemoving(undefined);
         }}
       />
-    </SideCard>
+    </SectionCard>
   );
 }

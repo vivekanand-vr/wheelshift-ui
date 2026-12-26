@@ -3,30 +3,17 @@ import { cn } from "@/lib/utils";
 interface ContainerProps {
   children: React.ReactNode;
   className?: string;
-  size?: "sm" | "md" | "lg" | "xl" | "full";
 }
 
-const sizeClasses = {
-  sm: "max-w-3xl",
-  md: "max-w-5xl",
-  lg: "max-w-7xl",
-  xl: "max-w-[1400px]",
-  full: "max-w-full",
-};
-
 /**
- * Container component for consistent spacing and max-width
+ * The frame of every page. It takes the full width beside the menu and sets the
+ * space between the parts, so pages add no margins or widths of their own.
  */
-export function Container({
-  children,
-  className,
-  size = "xl",
-}: ContainerProps) {
+export function Container({ children, className }: ContainerProps) {
   return (
     <div
       className={cn(
-        "mx-auto w-full px-4 py-6 sm:px-6 lg:px-8",
-        sizeClasses[size],
+        "flex w-full flex-col gap-5 px-4 py-5 sm:px-6 lg:py-6",
         className
       )}
     >

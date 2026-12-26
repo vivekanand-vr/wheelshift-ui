@@ -40,7 +40,7 @@ function TaskCard({ task, moves, onMove, onOpen }: TaskCardProps) {
   return (
     <Card
       className={cn(
-        "hover:border-ring relative gap-3 p-4 text-sm shadow-xs transition-colors",
+        "hover:border-primary/50 relative gap-3 p-4 text-sm transition-[border-color,box-shadow] hover:shadow-md",
         moves.length > 0 && "md:cursor-grab"
       )}
     >
@@ -125,7 +125,7 @@ function Column({ status, total, drop, className, children }: ColumnProps) {
       ref={setNodeRef}
       aria-label={enumLabel(status)}
       className={cn(
-        "bg-muted/50 min-h-60 flex-col gap-3 rounded-lg border border-transparent p-3 transition-colors",
+        "bg-secondary/60 min-h-60 flex-col gap-3 rounded-xl border border-transparent p-3 transition-colors",
         drop === "refused" && "opacity-50",
         drop === "allowed" && "border-ring border-dashed",
         isOver && "bg-accent",
@@ -138,7 +138,7 @@ function Column({ status, total, drop, className, children }: ColumnProps) {
           aria-hidden
         />
         {enumLabel(status)}
-        <span className="text-muted-foreground ml-auto font-normal tabular-nums">
+        <span className="bg-card text-muted-foreground ml-auto min-w-6 rounded-full border px-1.5 text-center text-xs leading-5 font-medium tabular-nums">
           {total}
         </span>
       </h2>
@@ -186,7 +186,7 @@ export function TaskBoard({ board, movesOf, onMove, onOpen }: TaskBoardProps) {
           <Button
             key={status}
             size="sm"
-            variant={status === shown ? "secondary" : "outline"}
+            variant="outline"
             aria-pressed={status === shown}
             onClick={() => setShown(status)}
           >

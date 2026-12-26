@@ -9,7 +9,7 @@ import { WebVitalsReporter } from "@/components/web-vitals-reporter";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"], // the rupee sign is in latin-ext
 });
 
 const geistMono = Geist_Mono({
@@ -28,10 +28,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    // The font variables belong here: Tailwind sets the font on this element
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className="antialiased">
         <ReduxProvider>
           <ThemeProvider>
             <ReactQueryProvider>

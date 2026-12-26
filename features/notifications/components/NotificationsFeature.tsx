@@ -28,7 +28,7 @@ export function NotificationsFeature() {
   const markAll = useMarkAllRead();
 
   return (
-    <Container className="mx-0 max-w-3xl space-y-4">
+    <Container>
       <PageHeader
         title="Notifications"
         description={unread > 0 ? `${unread} unread` : "All read"}
@@ -63,7 +63,7 @@ export function NotificationsFeature() {
         <Skeleton className="h-96" />
       ) : data.totalElements === 0 ? (
         <EmptyState
-          icon={<Bell className="h-10 w-10" />}
+          icon={<Bell />}
           title="No notifications yet"
           description="Tasks, leads and other work given to you will show up here"
         />
@@ -76,7 +76,7 @@ export function NotificationsFeature() {
         >
           {groupByDay(data.content).map(({ day, label, items }) => (
             <section key={day} aria-label={label}>
-              <h2 className="bg-muted/50 text-muted-foreground border-b px-4 py-2 text-xs font-medium">
+              <h2 className="bg-muted/60 text-muted-foreground border-b px-5 py-2 text-xs font-medium">
                 {label}
               </h2>
               <ul className="divide-y border-b">

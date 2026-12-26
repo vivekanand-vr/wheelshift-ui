@@ -205,8 +205,8 @@ export function EventFormDialog({ event, day, onClose }: EventFormDialogProps) {
       title={event ? "Edit appointment" : "New appointment"}
       description="Attendees get a reminder before it starts"
     >
-      <FieldInputs fields={EVENT_FIELDS.title} className="sm:grid-cols-1" />
-      <FieldInputs fields={EVENT_FIELDS.type} className="sm:grid-cols-1" />
+      <FieldInputs fields={EVENT_FIELDS.title} columns={1} />
+      <FieldInputs fields={EVENT_FIELDS.type} columns={1} />
       <FieldInputs fields={EVENT_FIELDS.times} />
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <FormField
@@ -266,7 +266,7 @@ export function EventFormDialog({ event, day, onClose }: EventFormDialogProps) {
           </FormItem>
         )}
       />
-      <FieldInputs fields={EVENT_FIELDS.place} className="sm:grid-cols-1" />
+      <FieldInputs fields={EVENT_FIELDS.place} columns={1} />
       <FieldInputs fields={EVENT_FIELDS.notes} />
       <FormField
         control={form.control}

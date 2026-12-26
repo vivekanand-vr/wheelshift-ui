@@ -32,7 +32,7 @@ export function InspectorDashboard({ data }: { data: InspectorDashboardData }) {
   } = data;
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       <KpiGrid>
         <KpiCard
           label="Vehicles to inspect"
@@ -45,6 +45,7 @@ export function InspectorDashboard({ data }: { data: InspectorDashboardData }) {
           label="Completed this month"
           value={formatNumber(stats?.completedThisMonth)}
           icon={ClipboardCheck}
+          tone="info"
           detail={`${formatNumber(stats?.totalCompleted)} in total`}
           href="/inspections"
         />
@@ -52,11 +53,13 @@ export function InspectorDashboard({ data }: { data: InspectorDashboardData }) {
           label="Pass rate"
           value={formatPercent(stats?.passRate)}
           icon={CheckCircle2}
+          tone="success"
         />
         <KpiCard
           label="Average repair cost"
           value={formatMoney(stats?.avgRepairCost)}
           icon={Wrench}
+          tone="warning"
         />
       </KpiGrid>
 

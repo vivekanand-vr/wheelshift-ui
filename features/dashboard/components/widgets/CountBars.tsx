@@ -26,9 +26,9 @@ export function CountBars({ counts, labels = "enum", empty }: CountBarsProps) {
             {labels === "enum" ? enumLabel(name) : name}
           </dt>
           <dd className="font-medium tabular-nums">{formatNumber(count)}</dd>
-          <dd className="bg-muted col-span-2 h-2 rounded-full" aria-hidden>
+          <dd className="bg-secondary col-span-2 h-2 rounded-full" aria-hidden>
             <div
-              className="bg-primary-600 dark:bg-primary-500 h-2 rounded-full"
+              className="bg-chart-1 h-2 rounded-full"
               style={{ width: `${(count / max) * 100}%` }}
             />
           </dd>

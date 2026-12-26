@@ -26,8 +26,8 @@ import { ResultBadge } from "./ResultBadge";
 type FilterKey = "show" | "startDate" | "endDate";
 
 const DATES: FilterDefinition<FilterKey>[] = [
-  { key: "startDate", label: "From date", type: "date", className: "w-40" },
-  { key: "endDate", label: "To date", type: "date", className: "w-40" },
+  { key: "startDate", label: "From date", type: "date" },
+  { key: "endDate", label: "To date", type: "date" },
 ];
 
 const FILTERS: Record<VehicleKind, FilterDefinition<FilterKey>[]> = {
@@ -128,7 +128,7 @@ export function InspectionHistory({ kind }: { kind: VehicleKind }) {
         rowKey={({ id }) => id}
         noun="inspections"
         empty={{
-          icon: <ClipboardCheck className="h-10 w-10" />,
+          icon: <ClipboardCheck />,
           description: `Inspections of ${VEHICLE_KINDS[kind].nouns} will show here.`,
         }}
         onRowClick={({ id }) => router.push(inspectionPath(kind, id))}
